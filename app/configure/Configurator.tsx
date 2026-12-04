@@ -164,7 +164,13 @@ export function Configurator() {
   };
 
   const fullCode = encodeBuild(build);
-  const share = typeof window !== "undefined" ? `${window.location.origin}/configure?b=${encodeURIComponent(fullCode)}` : "";
+  // The artifact build cannot carry query strings in a link, so it shares the full code instead.
+  const isArtifact = process.env.NEXT_PUBLIC_ARTIFACT === "1";
+  const share = isArtifact
+    ? fullCode
+    : typeof window !== "undefined"
+      ? `${window.location.origin}/configure?b=${encodeURIComponent(fullCode)}`
+      : "";
   const vehicleParam = check.vehicle ? `&vehicle=${encodeURIComponent(check.vehicle.label)}` : "";
   const enquireHref = `/enquire?model=${build.model}&b=${encodeURIComponent(fullCode)}${vehicleParam}&intent=quote`;
   const advisorHref = `/enquire?model=${build.model}&b=${encodeURIComponent(fullCode)}${vehicleParam}&intent=advisor`;
@@ -417,7 +423,7 @@ export function Configurator() {
           for an advisor. No sign-in is needed.
         </p>
         <div className="field">
-          <label htmlFor="share-link">Share link</label>
+          <label htmlFor="share-link">{isArtifact ? "Full build code (paste into Load on any device)" : "Share link"}</label>
           <input id="share-link" className="input" readOnly value={share} onFocus={(e) => e.currentTarget.select()} />
         </div>
         <div className={styles.row}>
@@ -434,10 +440,10 @@ export function Configurator() {
               }
             }}
           >
-            Copy link
+            {isArtifact ? "Copy code" : "Copy link"}
           </button>
           <span role="status" className={styles.savedNote}>
-            {copied ? "Link copied." : ""}
+            {copied ? (isArtifact ? "Code copied." : "Link copied.") : ""}
           </span>
         </div>
       </dialog>

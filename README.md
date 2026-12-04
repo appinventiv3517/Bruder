@@ -45,3 +45,13 @@ Then set the chosen paths in `lib/assets.ts`. The script never recolours the log
 - `lib/build.ts`: compatibility rules, totals, the tow check (demo method) and build codes
 - `lib/assets.ts`: logo and image slots
 - `app/configure/*`: the configurator
+
+## Artifact build
+
+The same pages also build as a single hash-routed page for hosting as a claude.ai artifact (routes such as `#configure` and `#model-exp-7`):
+
+```bash
+npm run build:artifact   # writes artifact/dist/{index.html, app.js, app.css}
+```
+
+`artifact/` holds the entry, a small hash router and shims for `next/link`, `next/navigation` and `next/image`. In this build the Save dialog shares the full build code rather than a link, because the artifact frame does not pass query strings.

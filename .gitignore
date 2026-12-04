@@ -7,3 +7,4 @@ next-env.d.ts
 /screenshots/
 # Source files supplied by the client are imported locally, not committed
 /source-assets/
+/artifact/dist/
