@@ -63,8 +63,63 @@
   width: clamp(240px, 34vw, 520px);
   filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.6));
 }
-.paused .ridge {
+.paused .ridge,
+.paused .photo {
   animation-play-state: paused;
+}
+/* Breathing landscape: slow, weighted drift, per the guide's Hero page */
+.photo {
+  position: absolute;
+  inset: -4%;
+  animation: breathe 48s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  will-change: transform;
+}
+.photoImg {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.35) 45%, rgba(5, 5, 5, 0) 70%),
+    linear-gradient(180deg, rgba(11, 11, 11, 0.45) 0%, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.2) 70%, #0b0b0b 100%);
+}
+@keyframes breathe {
+  from {
+    transform: scale(1.02) translate3d(-1.2%, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(1.2%, -1.2%, 0);
+  }
+}
+.content > * {
+  animation: rise 1.1s var(--ease) both;
+}
+.content > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+.content > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+.content > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+.content > :nth-child(5) {
+  animation-delay: 0.48s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.credit {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.3em 0.6em;
+  border-radius: var(--radius-ui);
 }
 @keyframes drift {
   from {
@@ -81,13 +136,7 @@
   gap: var(--s5);
   position: relative;
 }
-.content::before {
-  content: "";
-  position: absolute;
-  inset: -20% 30% -10% -10%;
-  z-index: -1;
-  background: radial-gradient(ellipse at 20% 70%, rgba(0, 0, 0, 0.7), transparent 70%);
-}
+
 .title {
   max-width: 14ch;
 }
@@ -125,6 +174,12 @@
   cursor: pointer;
 }
 @media (max-width: 760px) {
+  .photoImg {
+    object-position: 30% 55%;
+  }
+  .shade {
+    background: linear-gradient(180deg, rgba(11, 11, 11, 0.35) 0%, rgba(11, 11, 11, 0.25) 30%, rgba(11, 11, 11, 0.82) 62%, #0b0b0b 100%);
+  }
   .trailer {
     right: -6%;
     bottom: 15%;
@@ -139,7 +194,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ridge {
+  .ridge,
+  .photo,
+  .content > * {
     animation: none;
   }
 }

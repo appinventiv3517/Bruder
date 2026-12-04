@@ -12,10 +12,13 @@ const QUESTIONS = [
     title: "Phasing",
     body: "The brief places Tow-Match in Phase 1, Spec Your Build in Phase 2 and deposits in Phase 3. The client now treats the configurator as the immediate design priority. Does configurator-first change what launches in Phase 1?",
   },
-  { title: "CRM", body: "EGM or HubSpot. The enquiry payload in this prototype is CRM-neutral until this is decided." },
+  {
+    title: "CRM",
+    body: "The brief names EGM as the CRM in its integrations table and acceptance criteria, but lists HubSpot access as a dependency. Which is it? The enquiry payload in this prototype is CRM-neutral until this is decided.",
+  },
   {
     title: "Accent colour",
-    body: "The brand guide sets red (#FE0000). The brief asks for a single warm accent. The prototype uses the brand red as its only accent. Please confirm.",
+    body: "The brand guide sets red (#FE0000). The brief asks for a single warm accent and monumental condensed typography, while the guide sets Tenor Sans and Jost. The prototype follows the guide: brand red as the only accent, Tenor Sans headings. Please confirm.",
   },
   {
     title: "Tow-Match scope",
@@ -35,7 +38,7 @@ const QUESTIONS = [
 const FLAGS = [
   {
     title: "Logo colour",
-    body: "The supplied logo files are CMYK. Their red renders at about #E02A27, not the guide's #FE0000. The files must not be recoloured by the web team, so an RGB master from the brand owner is needed.",
+    body: "The supplied logo files are CMYK. Their red renders at about #E02827, not the guide's #FE0000, and the light-background wordmark's black renders as #231F20, not #000000. The files are used as supplied; an RGB master from the brand owner is needed.",
   },
   {
     title: "Brand grey on dark",
@@ -50,12 +53,16 @@ const FLAGS = [
     body: "The tow states add a functional amber and a lighter red outside the brand palette. Each is always paired with an icon and a text label.",
   },
   {
+    title: "Logo choice",
+    body: "Following the guide, the header and footer use the main wordmark (dark-background version). The kangaroo symbol, the vertical social mark and the Destination Unknown Group lockup are not used on the site. The previous logo folder is ignored.",
+  },
+  {
     title: "Heading case",
     body: "The guide says headings are capitalised. The prototype writes headings in title case and displays them in capitals. Please confirm which is meant.",
   },
   {
     title: "Proof points",
-    body: "Australian Defence Force use, six continents and Cape to Cape appear in the brief without sources. They are marked Copy to verify wherever they appear.",
+    body: "The brief asks for Australian Defence Force use, six continents and the 20,000 km Cape to Cape world record to be stated as facts, and quotes 1,600W of solar and a 900Ah lithium system. No sources were supplied, so these are marked Copy to verify, and the configurator uses demo figures instead.",
   },
   {
     title: "Live site data",
@@ -64,9 +71,10 @@ const FLAGS = [
 ];
 
 const MISSING = [
-  "Logo files (lOGO.zip) and the two brief and brand guide PDFs were not available in the build environment. The header shows a labelled logo placeholder.",
-  "Approved photography. Slots are mapped to the brand guide images (beach sunset hero, red earth, river crossing, pine forest, interior bench, BRUDER emboss, leather) and render as labelled placeholders until imported.",
-  "Model renders, studio photography and option imagery for every model.",
+  "Model-specific photography and renders. Model cards and model pages use brand guide photographs marked Representative image, as the guide does not say which model each photograph shows.",
+  "Option imagery for finishes, power and water, and exterior details, plus engineering photography. These render as labelled placeholders.",
+  "Hero film (the Cape to Cape film is a dependency in the brief). The home hero uses the guide's beach sunset photograph with slow, breathing motion.",
+  "Higher-resolution originals. The guide's photographs are compressed for the PDF, at most about 1,670 pixels wide.",
   "Specifications, masses, ratings and prices for all six models and every option.",
   "Option list, compatibility rules and availability by model and region.",
   "Tow vehicle database and its licence, by market.",

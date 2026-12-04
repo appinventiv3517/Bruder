@@ -4,6 +4,7 @@ import { MODELS, modelBySlug } from "@/lib/data";
 import { Media } from "@/components/Media";
 import { Moodboard } from "@/components/Moodboard";
 import { SpecTable } from "./SpecTable";
+import { KeyFigures } from "./KeyFigures";
 import styles from "./detail.module.css";
 
 const PROOF = [
@@ -46,7 +47,7 @@ export function ModelView({ slug }: { slug: string }) {
               </Link>
             </div>
           </div>
-          <Media slot="modelRender" kind="engineering" ratio="16 / 10" priority label={`${m.id} hero image or render`} sizes="(max-width: 1000px) 100vw, 60vw" />
+          <Media slot={m.id} kind="engineering" ratio="16 / 10" priority sizes="(max-width: 1000px) 100vw, 60vw" />
         </div>
       </section>
 
@@ -64,6 +65,8 @@ export function ModelView({ slug }: { slug: string }) {
           <Moodboard wide="hero" life="interior" macro="leather" />
         </div>
       </section>
+
+      <KeyFigures id={m.id} />
 
       <section className={`section ${styles.proof}`} aria-labelledby="proof-title">
         <div className="container">

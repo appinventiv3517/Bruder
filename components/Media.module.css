@@ -70,3 +70,14 @@
 .leather {
   background: radial-gradient(ellipse at 40% 50%, #6b432a 0%, #3a2418 55%, #1a110b 100%);
 }
+.note {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.25em 0.55em;
+  background: rgba(0, 0, 0, 0.72);
+  color: #e6e6e3;
+  border-radius: var(--radius-ui);
+}

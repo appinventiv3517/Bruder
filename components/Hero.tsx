@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Image from "next/image";
+import { IMAGES } from "@/lib/assets";
 import { useRegion } from "./RegionProvider";
 import styles from "./Hero.module.css";
 
@@ -40,15 +42,24 @@ export function Hero() {
 
   return (
     <section className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title">
-      <div className={styles.scene} aria-hidden="true">
-        <div className={styles.sky} />
-        <div className={styles.sun} />
-        <Ridge className={`${styles.ridge} ${styles.far}`} d="M0 220 C150 150 260 190 400 140 S700 170 860 120 1100 200 1200 170 L1200 300 L0 300Z" />
-        <Ridge className={`${styles.ridge} ${styles.mid}`} d="M0 240 C120 200 300 230 450 190 S760 240 900 205 1120 230 1200 215 L1200 300 L0 300Z" />
-        <Ridge className={`${styles.ridge} ${styles.near}`} d="M0 270 C200 255 380 275 600 262 S980 280 1200 268 L1200 300 L0 300Z" />
-        <div className={styles.ground} />
-        <TrailerSilhouette />
-      </div>
+      {IMAGES.hero.src ? (
+        <div className={styles.scene}>
+          <div className={styles.photo}>
+            <Image src={IMAGES.hero.src} alt={IMAGES.hero.alt} fill priority sizes="100vw" className={styles.photoImg} />
+          </div>
+          <div className={styles.shade} aria-hidden="true" />
+        </div>
+      ) : (
+        <div className={styles.scene} aria-hidden="true">
+          <div className={styles.sky} />
+          <div className={styles.sun} />
+          <Ridge className={`${styles.ridge} ${styles.far}`} d="M0 220 C150 150 260 190 400 140 S700 170 860 120 1100 200 1200 170 L1200 300 L0 300Z" />
+          <Ridge className={`${styles.ridge} ${styles.mid}`} d="M0 240 C120 200 300 230 450 190 S760 240 900 205 1120 230 1200 215 L1200 300 L0 300Z" />
+          <Ridge className={`${styles.ridge} ${styles.near}`} d="M0 270 C200 255 380 275 600 262 S980 280 1200 268 L1200 300 L0 300Z" />
+          <div className={styles.ground} />
+          <TrailerSilhouette />
+        </div>
+      )}
 
       <div className={`container ${styles.content}`}>
         <p className="eyebrow">Off-road trailers and campers</p>
@@ -73,7 +84,7 @@ export function Hero() {
       </div>
 
       <div className={styles.meta}>
-        <span className="tag tag-verify">Placeholder scene. Hero film or photograph pending</span>
+        <span className={styles.credit}>{IMAGES.hero.src ? "Brand guide photography. Hero film to follow" : "Placeholder scene. Hero film or photograph pending"}</span>
         <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
           {paused ? "Play background motion" : "Pause background motion"}
         </button>

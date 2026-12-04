@@ -1,7 +1,7 @@
 // Bundles the prototype into a single hash-routed page for a claude.ai artifact.
 // Output: artifact/dist/{index.html, app.js, app.css}
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,4 +34,6 @@ await build({
 });
 
 copyFileSync(resolve(root, "artifact/index.html"), resolve(out, "index.html"));
+cpSync(resolve(root, "public/brand"), resolve(out, "brand"), { recursive: true });
+cpSync(resolve(root, "public/images/guide"), resolve(out, "images/guide"), { recursive: true });
 console.log("Artifact built in artifact/dist");

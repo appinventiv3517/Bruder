@@ -33,7 +33,7 @@ export default function Home() {
               How a Bruder is engineered
             </Link>
           </div>
-          <Moodboard wide="redEarth" life="interior" macro="emboss" caption="Landscape, interior, detail. Approved brand photography to be placed." />
+          <Moodboard wide="redEarth" life="bench" macro="emboss" caption="Landscape, interior, detail. Brand guide photography." />
         </div>
       </section>
 

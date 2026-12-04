@@ -115,7 +115,7 @@ export function Stage({ build, focusOption }: { build: Build; focusOption?: stri
         {view === "materials" && <Materials build={build} />}
         {view === "detail" && (
           <Media
-            slot={focus?.image ?? "modelRender"}
+            slot={focus?.image ?? build.model}
             kind="engineering"
             ratio="16 / 9"
             label={focus ? `${focus.label} detail` : `${build.model} detail`}

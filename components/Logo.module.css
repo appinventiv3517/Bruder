@@ -1,6 +1,7 @@
 .img {
-  height: 28px;
-  width: auto;
+  display: block;
+  height: auto;
+  max-width: 100%;
 }
 .placeholder {
   display: inline-grid;

@@ -2,14 +2,14 @@ import { LOGO } from "@/lib/assets";
 import styles from "./Logo.module.css";
 
 /**
- * Renders the supplied wordmark file untouched. Until the file is imported, it
- * shows a labelled placeholder. The wordmark is never redrawn in code.
+ * Renders the supplied wordmark file untouched. The wordmark is never redrawn
+ * or recoloured in code.
  */
-export function Logo({ variant = "onDark" }: { variant?: "onDark" | "onLight" }) {
+export function Logo({ variant = "onDark", height = 28 }: { variant?: "onDark" | "onLight"; height?: number }) {
   const src = LOGO[variant];
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="Bruder RV" className={styles.img} width={148} height={32} />;
+    return <img src={src} alt="Bruder" className={styles.img} width={Math.round(height * LOGO.ratio)} height={height} />;
   }
   return (
     <span className={styles.placeholder} title="Logo file not yet imported. See Project notes.">

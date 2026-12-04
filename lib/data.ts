@@ -203,7 +203,7 @@ export const OPTIONS: Option[] = [
   { id: "filtration", code: "WF", category: "power", label: "Water filtration", detail: "Drinking-water filter on the galley tap", mass: 4, price: 900, image: "power" },
 
   // Interior
-  { id: "uph-fabric", code: "UF", category: "interior", group: "upholstery", label: "Charcoal fabric", detail: "Standard", mass: 0, price: 0, standard: true, swatch: "#3a3a3a", image: "interior" },
+  { id: "uph-fabric", code: "UF", category: "interior", group: "upholstery", label: "Charcoal fabric", detail: "Standard", mass: 0, price: 0, standard: true, swatch: "#3a3a3a", image: "bench" },
   { id: "uph-saddle", code: "US", category: "interior", group: "upholstery", label: "Saddle leather", detail: "Hide upholstery", mass: 3, price: 5500, swatch: "#8a5a3b", image: "leather" },
   { id: "uph-black", code: "UB", category: "interior", group: "upholstery", label: "Black leather", detail: "Hide upholstery", mass: 3, price: 5500, swatch: "#141414", image: "leather" },
   { id: "cab-oak", code: "CO", category: "interior", group: "cabinetry", label: "Light oak cabinetry", detail: "Standard", mass: 0, price: 0, standard: true, swatch: "#b59a76", image: "interior" },
@@ -212,8 +212,8 @@ export const OPTIONS: Option[] = [
   // Comfort
   { id: "heater", code: "DH", category: "comfort", label: "Diesel heater", detail: "Space and water heating", mass: 9, price: 3800, image: "interior" },
   { id: "aircon", code: "AC", category: "comfort", label: "Roof air conditioner", detail: "Needs the larger battery to run off-grid", mass: 32, price: 6500, requires: ["battery-400"], image: "interior" },
-  { id: "induction", code: "IN", category: "comfort", label: "Induction cooktop", detail: "Replaces gas burners inside", mass: 5, price: 1900, requires: ["battery-400"], image: "interior" },
-  { id: "ext-kitchen", code: "EK", category: "comfort", label: "External slide-out kitchen", detail: "Gas burner and bench", mass: 40, price: 4500, image: "lifestyle" },
+  { id: "induction", code: "IN", category: "comfort", label: "Induction cooktop", detail: "Replaces gas burners inside", mass: 5, price: 1900, requires: ["battery-400"], image: "interiorDark" },
+  { id: "ext-kitchen", code: "EK", category: "comfort", label: "External slide-out kitchen", detail: "Gas burner and bench", mass: 40, price: 4500, image: "kitchen" },
   { id: "washer", code: "WM", category: "comfort", label: "Washing machine", detail: "Compact front loader", mass: 26, price: 2800, models: ["ADX-21", "ADX-18", "EXP-10", "EXP-8"], image: "interior" },
 ];
 

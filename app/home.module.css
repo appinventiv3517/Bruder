@@ -8,6 +8,7 @@
   display: grid;
   gap: var(--s5);
   align-content: start;
+  justify-items: start;
 }
 .range {
   background: #070707;

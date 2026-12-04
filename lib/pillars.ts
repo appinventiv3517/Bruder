@@ -37,7 +37,7 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
     lede: "Two series built on one approach. ADX models are planned for sustained remote travel. EXP models carry the same engineering in lighter, shorter bodies.",
     image: "redEarth",
     kind: "engineering",
-    board: ["redEarth", "interior", "emboss"],
+    board: ["redEarth", "bench", "emboss"],
     sections: [
       { type: "range", title: "The Range", intro: "Choose a model to see its story, engineering and specifications." },
       {
@@ -58,7 +58,7 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
     lede: "Specify your Bruder and see, as you go, how each choice affects mass and how the build sits against your tow vehicle ratings.",
     image: "river",
     kind: "engineering",
-    board: ["river", "lifestyle", "chassis"],
+    board: ["river", "interiorBright", "emboss"],
     sections: [
       {
         type: "steps",
@@ -78,9 +78,9 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
     title: "Engineering",
     summary: "The chassis, suspension and systems behind each model.",
     lede: "The engineering comes first. This section will carry the measured facts that prove it, each with its source and date.",
-    image: "chassis",
+    image: "rockCrawl",
     kind: "engineering",
-    board: ["river", "chassis", "emboss"],
+    board: ["rockCrawl", "interiorDark", "emboss"],
     sections: [
       {
         type: "blocks",
@@ -89,7 +89,7 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
         kind: "engineering",
         items: [
           { title: "Chassis", body: "Construction, material and testing method. Specification to be supplied.", verify: true, image: "chassis" },
-          { title: "Suspension", body: "Travel, configuration and load rating. Specification to be supplied.", verify: true, image: "chassis" },
+          { title: "Suspension", body: "Travel, configuration and load rating. Specification to be supplied.", verify: true, image: "dune" },
           { title: "Coupling", body: "Articulation and rated capacity. Specification to be supplied.", verify: true, image: "macroDetail" },
           { title: "Body and sealing", body: "Panel construction and dust sealing method. Specification to be supplied.", verify: true, image: "emboss" },
         ],
@@ -104,7 +104,7 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
     lede: "Where owners have taken their Bruders, and what the trailer carried through.",
     image: "hero",
     kind: "lifestyle",
-    board: ["hero", "forest", "leather"],
+    board: ["hero", "lifestyle", "leather"],
     sections: [
       {
         type: "blocks",
@@ -144,16 +144,16 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
     title: "Discover",
     summary: "Guides, owner stories and news from Bruder.",
     lede: "Practical guides for remote travel, stories from owners and news from the workshop.",
-    image: "forest",
+    image: "dune",
     kind: "lifestyle",
-    board: ["forest", "lifestyle", "macroDetail"],
+    board: ["dune", "bedroom", "emboss"],
     sections: [
       {
         type: "blocks",
         title: "Latest",
         kind: "lifestyle",
         items: [
-          { title: "Guide: understanding tow ratings", body: "What each limit means and where to find it for your vehicle. Article placeholder.", image: "chassis" },
+          { title: "Guide: understanding tow ratings", body: "What each limit means and where to find it for your vehicle. Article placeholder.", image: "redAerial" },
           { title: "Owner story", body: "Article placeholder for an owner journey.", image: "redEarth" },
           { title: "From the workshop", body: "Article placeholder for build and engineering news.", image: "emboss" },
         ],

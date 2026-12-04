@@ -48,3 +48,36 @@
     grid-row: 3;
   }
 }
+
+/* Layers arrive in order: landscape, lifestyle, then the macro detail */
+.armed .wide,
+.armed .life,
+.armed .macro {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.wide,
+.life,
+.macro {
+  transition: opacity 1.2s var(--ease), transform 1.4s var(--ease);
+}
+.life {
+  transition-delay: 0.25s;
+}
+.macro {
+  transition-delay: 0.5s;
+}
+.armed.seen .wide,
+.armed.seen .life,
+.armed.seen .macro {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .armed .wide,
+  .armed .life,
+  .armed .macro {
+    opacity: 1;
+    transform: none;
+  }
+}
