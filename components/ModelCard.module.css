@@ -1,0 +1,61 @@
+.card {
+  position: relative;
+  display: grid;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color var(--med) var(--ease);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.body {
+  padding: var(--s5);
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+}
+.family {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+.name {
+  font-size: 2rem;
+  letter-spacing: 0.06em;
+}
+.link {
+  text-decoration: none;
+}
+/* Whole card is clickable via the heading link, without nesting interactive content */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.line {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+.facts {
+  display: flex;
+  gap: var(--s5);
+  margin: 0;
+  font-size: var(--size-small);
+}
+.facts dt {
+  color: var(--text-subtle);
+  font-size: var(--size-xs);
+}
+.facts dd {
+  margin: 0;
+}
+.body :is(button, a:not(.link), label, input) {
+  position: relative;
+  z-index: 1;
+}

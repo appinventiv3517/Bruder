@@ -1,0 +1,72 @@
+.media {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--surface);
+}
+.eng {
+  border-radius: var(--radius-eng);
+}
+.life {
+  border-radius: var(--radius-life);
+}
+.img {
+  object-fit: cover;
+}
+
+.placeholder {
+  isolation: isolate;
+}
+.placeholder::after {
+  /* Fine grain so placeholders read as photographic tone, not flat UI */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+.caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 34ch;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+}
+.kicker {
+  font-weight: 500;
+  color: #fff;
+}
+.src {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.dusk {
+  background: linear-gradient(180deg, #1a1c2c 0%, #4a2f3a 38%, #b45a2c 58%, #2a1a14 60%, #120d0b 100%);
+}
+.earth {
+  background: linear-gradient(180deg, #2c1f24 0%, #a24a22 46%, #6b2a16 62%, #3a160c 100%);
+}
+.river {
+  background: linear-gradient(180deg, #2b3338 0%, #57666b 42%, #313d3f 55%, #1a2224 100%);
+}
+.forest {
+  background: linear-gradient(180deg, #1d2620 0%, #2f3d2f 40%, #1a2219 70%, #0e120e 100%);
+}
+.interior {
+  background: radial-gradient(ellipse at 30% 40%, #5a4636 0%, #2a211b 55%, #141110 100%);
+}
+.macro {
+  background: radial-gradient(ellipse at 60% 40%, #4b4b4b 0%, #222 55%, #0f0f0f 100%);
+}
+.leather {
+  background: radial-gradient(ellipse at 40% 50%, #6b432a 0%, #3a2418 55%, #1a110b 100%);
+}

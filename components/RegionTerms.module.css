@@ -1,0 +1,27 @@
+.wrap {
+  display: grid;
+  gap: var(--s4);
+}
+.note {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+.list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s4);
+}
+.list > div {
+  border-top: 1px solid var(--line-strong);
+  padding-top: var(--s4);
+}
+.list dt {
+  font-weight: 500;
+  margin-bottom: var(--s2);
+}
+.list dd {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+}

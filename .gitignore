@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+/screenshots/
+# Source files supplied by the client are imported locally, not committed
+/source-assets/

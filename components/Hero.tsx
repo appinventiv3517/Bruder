@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRegion } from "./RegionProvider";
+import styles from "./Hero.module.css";
+
+/** Repeating ridge path, drawn twice for a seamless horizontal loop. */
+function Ridge({ d, className }: { d: string; className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 2400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d={d} />
+      <path d={d} transform="translate(1200 0)" />
+    </svg>
+  );
+}
+
+/**
+ * Generic, deliberately simplified trailer silhouette. It is a placeholder for
+ * approved photography or film, not a representation of any Bruder model.
+ */
+function TrailerSilhouette() {
+  return (
+    <svg className={styles.trailer} viewBox="0 0 520 210" aria-hidden="true" focusable="false">
+      <path d="M40 40 L380 34 L440 70 L452 150 L40 154 Z" fill="#0d0d0d" stroke="#2a2a2a" />
+      <path d="M380 34 L440 70 L380 72 Z" fill="#161616" />
+      <rect x="120" y="66" width="90" height="34" fill="#1d1d1d" />
+      <rect x="240" y="66" width="70" height="34" fill="#1d1d1d" />
+      <path d="M452 140 L512 150 L512 156 L452 156 Z" fill="#0d0d0d" />
+      <circle cx="210" cy="168" r="38" fill="#070707" stroke="#262626" strokeWidth="3" />
+      <circle cx="210" cy="168" r="16" fill="#151515" />
+      <rect x="30" y="150" width="430" height="8" fill="#050505" />
+    </svg>
+  );
+}
+
+export function Hero() {
+  const { region } = useRegion();
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <section className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title">
+      <div className={styles.scene} aria-hidden="true">
+        <div className={styles.sky} />
+        <div className={styles.sun} />
+        <Ridge className={`${styles.ridge} ${styles.far}`} d="M0 220 C150 150 260 190 400 140 S700 170 860 120 1100 200 1200 170 L1200 300 L0 300Z" />
+        <Ridge className={`${styles.ridge} ${styles.mid}`} d="M0 240 C120 200 300 230 450 190 S760 240 900 205 1120 230 1200 215 L1200 300 L0 300Z" />
+        <Ridge className={`${styles.ridge} ${styles.near}`} d="M0 270 C200 255 380 275 600 262 S980 280 1200 268 L1200 300 L0 300Z" />
+        <div className={styles.ground} />
+        <TrailerSilhouette />
+      </div>
+
+      <div className={`container ${styles.content}`}>
+        <p className="eyebrow">Off-road trailers and campers</p>
+        <h1 id="hero-title" className={styles.title}>
+          Built For The Places Roads Stop
+        </h1>
+        <p className={styles.lede}>
+          Six models, one standard of engineering. See what each one carries, configure your own, and check it against your tow
+          vehicle before you speak to us.
+        </p>
+        <div className={styles.ctas}>
+          <Link href="/configure" className="btn">
+            Configure your Bruder
+          </Link>
+          <Link href="/models" className="btn btn-ghost">
+            Explore the range
+          </Link>
+        </div>
+        <p className={styles.region}>
+          Showing availability for <strong>{region.label}</strong>. Change region in the header.
+        </p>
+      </div>
+
+      <div className={styles.meta}>
+        <span className="tag tag-verify">Placeholder scene. Hero film or photograph pending</span>
+        <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
+          {paused ? "Play background motion" : "Pause background motion"}
+        </button>
+      </div>
+    </section>
+  );
+}

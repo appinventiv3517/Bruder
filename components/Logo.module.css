@@ -1,0 +1,20 @@
+.img {
+  height: 28px;
+  width: auto;
+}
+.placeholder {
+  display: inline-grid;
+  border: 1px dashed var(--line-strong);
+  padding: 4px 10px 3px;
+  line-height: 1.1;
+}
+.name {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+.note {
+  font-size: 0.6875rem;
+  color: var(--text-subtle);
+}
