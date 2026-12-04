@@ -1,133 +1,168 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { Build, totals } from "@/lib/build";
-import { formatMass, optionById } from "@/lib/data";
+import { CategoryId, Option, formatMass, optionById } from "@/lib/data";
+import { IMAGES } from "@/lib/assets";
 import { useRegion } from "@/components/RegionProvider";
 import { Media } from "@/components/Media";
 import styles from "./configure.module.css";
 
-type View = "exterior" | "materials" | "detail";
+type View = "studio" | "location" | "interior" | "detail";
 
 /**
- * Schematic stage. It reacts to the build, but it is not a model render: the
- * shapes are generic and labelled as a placeholder until renders are supplied.
+ * Option zones on the brand guide studio photograph (a rear three-quarter
+ * view). Positions are percentages of the image. The photograph shows a
+ * Bruder, not the selected specification: renders per model and finish are
+ * still to be supplied.
  */
-function Schematic({ build }: { build: Build }) {
-  const t = totals(build);
-  const has = (id: string) => build.options.includes(id);
-  const finish = build.options.map(optionById).find((o) => o?.group === "finish")?.swatch ?? "#6f7173";
-  const len = 260 + ((t.model.lengthMm - 4400) / 3000) * 260; // 260 to 520
-  const x0 = 70;
-  const x1 = x0 + len;
-  const lift = has("susp-long") ? 10 : 0;
-  const wr = has("wheels-17") ? 34 : 30;
-  const top = 70 - lift;
-  const base = 182 - lift;
-  const axle = x0 + len * 0.55;
+const ZONES: Array<{ id: string; label: string; x: number; y: number; options: string[]; step: CategoryId }> = [
+  { id: "roof", label: "Roof", x: 60, y: 21, options: ["roof-rack", "solar-200", "solar-400", "aircon"], step: "power" },
+  { id: "side", label: "Side lockers", x: 66, y: 44, options: ["ext-kitchen", "water-2", "filtration"], step: "comfort" },
+  { id: "rear", label: "Rear", x: 27, y: 49, options: ["spare-2"], step: "chassis" },
+  { id: "running", label: "Running gear", x: 64, y: 70, options: ["susp-std", "susp-long", "wheels-16", "wheels-17"], step: "chassis" },
+  { id: "front", label: "Front", x: 80, y: 41, options: ["stone-guard", "coupling-hd"], step: "exterior" },
+];
 
-  return (
-    <svg viewBox="0 0 720 300" className={styles.schematic} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
-        </linearGradient>
-      </defs>
-      <ellipse cx={(x0 + x1) / 2} cy="262" rx={len * 0.62} ry="12" fill="#000" opacity="0.6" />
-      {/* drawbar */}
-      <path d={`M${x1} ${base - 14} L${x1 + 80} ${base + 6} L${x1 + 80} ${base + 12} L${x1} ${base}`} fill="#3a3a3a" />
-      <rect x={x1 + 74} y={base + 2} width="18" height="14" fill={has("coupling-hd") ? "#c9c9c9" : "#3a3a3a"} />
-      {/* body */}
-      <path d={`M${x0} ${top + 10} L${x1 - 60} ${top} L${x1} ${top + 40} L${x1} ${base} L${x0} ${base} Z`} fill={finish} />
-      <path d={`M${x0} ${top + 10} L${x1 - 60} ${top} L${x1} ${top + 40} L${x1} ${base} L${x0} ${base} Z`} fill="url(#shade)" />
-      {/* windows */}
-      <rect x={x0 + len * 0.18} y={top + 30} width={len * 0.18} height="34" fill="#0c0c0c" opacity="0.85" />
-      <rect x={x0 + len * 0.5} y={top + 30} width={len * 0.14} height="34" fill="#0c0c0c" opacity="0.85" />
-      {/* door */}
-      <rect x={x0 + len * 0.72} y={top + 26} width="34" height={base - top - 40} fill="none" stroke="#000" strokeOpacity="0.4" />
-      {/* stone guard */}
-      {has("stone-guard") && <path d={`M${x1 - 4} ${top + 46} L${x1 + 8} ${top + 52} L${x1 + 8} ${base - 6} L${x1 - 4} ${base - 6} Z`} fill="#8a8a8a" />}
-      {/* roof items */}
-      {has("roof-rack") && <rect x={x0 + 20} y={top - 6} width={len - 110} height="6" fill="#9a9a9a" />}
-      {!has("roof-rack") && (
-        <g fill="#1d2a3a" stroke="#4a6a8a" strokeWidth="1">
-          <rect x={x0 + 24} y={top + 2} width={has("solar-400") ? len * 0.62 : len * 0.3} height="5" />
-        </g>
-      )}
-      {has("aircon") && <rect x={x0 + len * 0.42} y={top - 18} width="56" height="16" fill="#d8d8d8" />}
-      {/* external kitchen */}
-      {has("ext-kitchen") && <rect x={x0 + len * 0.06} y={base - 46} width={len * 0.16} height="24" fill="#bdbdbd" stroke="#000" strokeOpacity="0.4" />}
-      {/* second water tank under body */}
-      {has("water-2") && <rect x={x0 + len * 0.1} y={base} width={len * 0.22} height="12" fill="#2e2e2e" />}
-      {/* spare wheels at rear */}
-      <circle cx={x0 - 12} cy={base - 50} r={wr * 0.85} fill="#0b0b0b" stroke="#333" strokeWidth="3" />
-      {has("spare-2") && <circle cx={x0 - 18} cy={base - 50} r={wr * 0.85} fill="#0b0b0b" stroke="#444" strokeWidth="3" opacity="0.9" transform="translate(-10 0)" />}
-      {/* running gear */}
-      <rect x={axle - 50} y={base} width="100" height={10 + lift} fill="#151515" />
-      <circle cx={axle} cy={base + 30 + lift} r={wr} fill="#0b0b0b" stroke="#2f2f2f" strokeWidth="4" />
-      <circle cx={axle} cy={base + 30 + lift} r={wr * 0.45} fill="#1f1f1f" />
-    </svg>
-  );
+const SCENES = ["hero", "redEarth", "river", "forest", "dune"] as const;
+const SCENE_NAMES: Record<(typeof SCENES)[number], string> = { hero: "Beach", redEarth: "Red earth", river: "River", forest: "Forest", dune: "Dunes" };
+
+function Photo({ slot, priority }: { slot: string; priority?: boolean }) {
+  const img = IMAGES[slot];
+  if (!img?.src) return null;
+  return <Image src={img.src} alt={img.alt} fill priority={priority} sizes="(max-width: 1000px) 100vw, 65vw" className={styles.stageImg} />;
 }
 
-function Materials({ build }: { build: Build }) {
-  const picks = ["finish", "upholstery", "cabinetry"].map((g) => build.options.map(optionById).find((o) => o?.group === g));
-  return (
-    <div className={styles.materials}>
-      {picks.map(
-        (o) =>
-          o && (
-            <figure key={o.id} className={styles.swatchTile}>
-              <span className={styles.swatchFill} style={{ background: o.swatch }} />
-              <figcaption>
-                <span className={styles.swatchGroup}>{o.group === "finish" ? "Exterior" : o.group === "upholstery" ? "Upholstery" : "Cabinetry"}</span>
-                {o.label}
-              </figcaption>
-            </figure>
-          ),
-      )}
-    </div>
-  );
-}
-
-export function Stage({ build, focusOption }: { build: Build; focusOption?: string }) {
+export function Stage({ build, focusOption, onJump }: { build: Build; focusOption?: string; onJump?: (step: CategoryId) => void }) {
   const { region } = useRegion();
-  const [view, setView] = useState<View>("exterior");
+  const [view, setView] = useState<View>("studio");
+  const [scene, setScene] = useState<(typeof SCENES)[number]>("hero");
+  const [flash, setFlash] = useState<string[]>([]);
+  const prev = useRef(build.options);
   const t = totals(build);
   const focus = focusOption ? optionById(focusOption) : undefined;
+  const pick = (g: string) => build.options.map(optionById).find((o) => o?.group === g) as Option | undefined;
+  const finish = pick("finish");
+
+  // Pulse the zones whose options just changed.
+  useEffect(() => {
+    const before = new Set(prev.current);
+    const after = new Set(build.options);
+    const changed = [...before, ...after].filter((id) => before.has(id) !== after.has(id));
+    prev.current = build.options;
+    const zones = ZONES.filter((z) => z.options.some((o) => changed.includes(o))).map((z) => z.id);
+    if (!zones.length) return;
+    setFlash(zones);
+    const id = window.setTimeout(() => setFlash([]), 1400);
+    return () => window.clearTimeout(id);
+  }, [build.options]);
+
+  const caption: Record<View, string> = {
+    studio: "Brand photograph of a Bruder. It does not show the selected model or finish. Renders to be supplied",
+    location: "Brand guide photography. Representative, not the selected specification",
+    interior: "Brand photograph. Swatches show your selected materials",
+    detail: focus?.image && IMAGES[focus.image]?.src ? "Brand guide photography" : "Option imagery not supplied",
+  };
 
   return (
     <div className={styles.stage}>
       <div className={styles.stageHead}>
         <p className={styles.stageModel}>{build.model}</p>
         <div role="group" aria-label="Stage view" className={styles.views}>
-          {(["exterior", "materials", "detail"] as View[]).map((v) => (
+          {(
+            [
+              ["studio", "Studio"],
+              ["location", "On location"],
+              ["interior", "Interior"],
+              ["detail", "Detail"],
+            ] as Array<[View, string]>
+          ).map(([v, label]) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === "exterior" ? "Exterior" : v === "materials" ? "Materials" : "Detail"}
+              {label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className={styles.stageBody}>
-        {view === "exterior" && <Schematic build={build} />}
-        {view === "materials" && <Materials build={build} />}
+      <div className={styles.stageBody} key={view}>
+        {view === "studio" && (
+          <div className={styles.studio}>
+            <Photo slot="studio" priority />
+            {ZONES.map((z) => {
+              const chosen = z.options.map(optionById).filter((o): o is Option => !!o && build.options.includes(o.id));
+              const extras = chosen.filter((o) => !o.standard).length;
+              const tipId = `zone-${z.id}`;
+              return (
+                <button
+                  key={z.id}
+                  type="button"
+                  className={`${styles.hotspot} ${extras ? styles.hotOn : ""} ${flash.includes(z.id) ? styles.hotFlash : ""}`}
+                  style={{ left: `${z.x}%`, top: `${z.y}%` }}
+                  onClick={() => onJump?.(z.step)}
+                  aria-describedby={tipId}
+                >
+                  <span className={styles.hotDot} aria-hidden="true">
+                    {extras || ""}
+                  </span>
+                  <span className="visually-hidden">{z.label}. Go to options</span>
+                  <span id={tipId} role="tooltip" className={styles.hotTip}>
+                    <strong>{z.label}</strong>
+                    {chosen.length ? chosen.map((o) => <span key={o.id}>{o.label}</span>) : <span>Standard</span>}
+                  </span>
+                </button>
+              );
+            })}
+            {finish && (
+              <p className={styles.finishChip}>
+                <span className={styles.chipSwatch} style={{ background: finish.swatch }} aria-hidden="true" />
+                {finish.label}
+              </p>
+            )}
+          </div>
+        )}
+
+        {view === "location" && (
+          <div className={styles.location}>
+            <div className={styles.photoFrame}>
+              <Photo slot={scene} />
+            </div>
+            <div role="group" aria-label="Location" className={styles.sceneTabs}>
+              {SCENES.map((s) => (
+                <button key={s} type="button" aria-pressed={scene === s} onClick={() => setScene(s)}>
+                  {SCENE_NAMES[s]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {view === "interior" && (
+          <div className={styles.photoFrame}>
+            <Photo slot={pick("upholstery")?.id === "uph-fabric" ? "interiorBright" : "interior"} />
+            <div className={styles.matStrip}>
+              {(["upholstery", "cabinetry", "finish"] as const).map((g) => {
+                const o = pick(g);
+                return (
+                  o && (
+                    <p key={g} className={styles.finishChip}>
+                      <span className={styles.chipSwatch} style={{ background: o.swatch }} aria-hidden="true" />
+                      {o.label}
+                    </p>
+                  )
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {view === "detail" && (
-          <Media
-            slot={focus?.image ?? build.model}
-            kind="engineering"
-            ratio="16 / 9"
-            label={focus ? `${focus.label} detail` : `${build.model} detail`}
-            sizes="(max-width: 1000px) 100vw, 60vw"
-          />
+          <Media slot={focus?.image ?? build.model} kind="engineering" ratio="16 / 9" label={focus ? `${focus.label} detail` : `${build.model} detail`} sizes="(max-width: 1000px) 100vw, 60vw" />
         )}
       </div>
 
       <div className={styles.stageFoot}>
-        <span className="tag tag-verify">
-          {view === "exterior" ? "Schematic placeholder. Not a Bruder render" : view === "materials" ? "Indicative colours. Physical samples to follow" : "Option imagery not supplied"}
-        </span>
+        <span className={styles.stageNote}>{caption[view]}</span>
         <span className={styles.stageMass}>
           Estimated build tare <strong>{formatMass(t.buildTare, region.units)}</strong> <span className="tag tag-demo">Demo</span>
         </span>

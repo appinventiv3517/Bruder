@@ -212,7 +212,7 @@ export function Configurator() {
 
       <div className={styles.layout}>
         <div className={styles.stageCol}>
-          <Stage build={build} focusOption={lastOption} />
+          <Stage build={build} focusOption={lastOption} onJump={(id) => goTo(STEPS.findIndex((st) => st.id === id))} />
           <div className={styles.stageTow}>
             <TowPanel check={check} compact headingLevel={2} onAddVehicle={() => goTo(STEPS.findIndex((s) => s.id === "tow"))} />
           </div>

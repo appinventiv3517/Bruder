@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s5);
-  background: radial-gradient(ellipse at 50% 30%, #1d1d1d 0%, #0b0b0b 70%);
+  background: #080808;
   scrollbar-width: thin;
 }
 .panel {
@@ -68,16 +68,167 @@
 }
 .stageBody {
   min-width: 0;
-  min-height: 240px;
+  animation: viewIn 600ms var(--ease);
+}
+.stageBody > * {
+  width: 100%;
+}
+@keyframes viewIn {
+  from {
+    opacity: 0;
+  }
+}
+.stageImg {
+  object-fit: cover;
+}
+/* Studio photograph blends into the stage: its own background is near-black */
+.studio {
+  position: relative;
+  aspect-ratio: 1152 / 683;
+  max-height: 58svh;
+  margin-inline: auto;
+}
+.studio .stageImg {
+  /* Fade to transparent exactly at each edge so the photograph has no frame */
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%);
+}
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
 }
-.schematic {
+.hotDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.55);
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35);
+  transition: transform var(--med) var(--ease), background var(--med) var(--ease);
+}
+.hotOn .hotDot {
+  background: #fff;
+}
+.hotspot:hover .hotDot,
+.hotspot:focus-visible .hotDot {
+  transform: scale(1.15);
+}
+.hotspot:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-radius: 50%;
+}
+.hotFlash .hotDot {
+  animation: pulse 1.2s var(--ease);
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 0, 0, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgba(254, 0, 0, 0);
+  }
+}
+.hotTip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  min-width: 170px;
+  padding: var(--s2) var(--s3);
+  background: rgba(8, 8, 8, 0.94);
+  border: 1px solid var(--line-strong);
+  font-size: var(--size-xs);
+  text-align: left;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--med) var(--ease);
+}
+.hotTip strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.hotspot:hover .hotTip,
+.hotspot:focus-visible .hotTip {
+  opacity: 1;
+}
+.finishChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--size-xs);
+  padding: 0.35em 0.7em 0.35em 0.4em;
+  background: rgba(8, 8, 8, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.studio > .finishChip {
+  position: absolute;
+  left: 0;
+  bottom: 4%;
+}
+.chipSwatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.photoFrame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  max-height: 58svh;
   width: 100%;
-  max-height: 46svh;
 }
-.schematic * {
-  transition: all var(--slow) var(--ease);
+.matStrip {
+  position: absolute;
+  left: var(--s3);
+  bottom: var(--s3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.location {
+  display: grid;
+  gap: var(--s3);
+}
+.sceneTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.sceneTabs button {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+.sceneTabs button[aria-pressed="true"] {
+  background: var(--brand-white);
+  color: #000;
+  border-color: var(--brand-white);
 }
 .stageFoot {
   display: flex;
@@ -88,33 +239,13 @@
   font-size: var(--size-small);
   color: var(--text-muted);
 }
-.stageMass strong {
-  color: var(--text);
-}
-.materials {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s4);
-}
-.swatchTile {
-  margin: 0;
-  display: grid;
-  gap: var(--s3);
-}
-.swatchFill {
-  display: block;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--radius-life);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 40px rgba(0, 0, 0, 0.5);
-}
-.swatchTile figcaption {
-  display: grid;
-  font-size: 1rem;
-}
-.swatchGroup {
+.stageNote {
   font-size: var(--size-xs);
   color: var(--text-subtle);
+  max-width: 52ch;
+}
+.stageMass strong {
+  color: var(--text);
 }
 
 /* ---------- Steps ---------- */
@@ -835,8 +966,8 @@
   .optThumb {
     width: 56px;
   }
-  .materials {
-    gap: var(--s2);
+  .hotTip {
+    min-width: 140px;
   }
   .limits thead th:first-child {
     width: 40%;
