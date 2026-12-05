@@ -8,3 +8,4 @@ next-env.d.ts
 # Source files supplied by the client are imported locally, not committed
 /source-assets/
 /artifact/dist/
+/artifact/standalone/

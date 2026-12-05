@@ -15,8 +15,15 @@
  * labelled placeholder, or use a brand photograph marked as representative.
  */
 
-/** Root-relative in the Next app; relative in the artifact build. */
-export const asset = (p: string) => (process.env.NEXT_PUBLIC_ARTIFACT === "1" ? p.replace(/^\//, "") : p);
+/**
+ * Root-relative in the Next app; relative in the artifact build. The
+ * standalone single-file build embeds every file and supplies them as data
+ * URIs in window.__BRUDER_ASSETS, keyed by root-relative path.
+ */
+const embedded = (): Record<string, string> | undefined =>
+  typeof window === "undefined" ? undefined : (window as unknown as { __BRUDER_ASSETS?: Record<string, string> }).__BRUDER_ASSETS;
+export const asset = (p: string) =>
+  process.env.NEXT_PUBLIC_ARTIFACT === "1" ? (embedded()?.[p] ?? p.replace(/^\//, "")) : p;
 
 export interface ImageSlot {
   src: string | null;
