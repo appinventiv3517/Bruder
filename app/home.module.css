@@ -12,35 +12,7 @@
 /* Proof statement, set large */
 .statement {
   padding-block: clamp(5rem, 12vw, 10rem);
-}
-.statementText {
-  font-family: var(--font-heading);
-  text-transform: uppercase;
-  font-size: clamp(2rem, 0.8rem + 4.6vw, 5.5rem);
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  display: grid;
-}
-.sline {
-  display: block;
-}
-.sline:nth-child(2) {
-  color: var(--text-muted);
-  padding-left: 8vw;
-}
-.sline:nth-child(3) {
-  padding-left: 16vw;
-}
-@media (max-width: 760px) {
-  .sline:nth-child(n) {
-    padding-left: 0;
-  }
-}
-/* Each word lights as the block rises from 85% to 25% of the screen height.
-   With no script, --sn falls back to 1 and every word is lit. */
-.word {
-  opacity: clamp(0.16, calc((var(--sn, 1) - 0.15) * 1.7 * var(--n) - var(--i)), 1);
-  transition: opacity 0.25s linear;
+  overflow-x: clip;
 }
 .statementNote {
   margin-top: var(--s6);

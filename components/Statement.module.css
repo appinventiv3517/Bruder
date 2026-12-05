@@ -1,0 +1,102 @@
+.text {
+  margin: 0;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(2rem, 0.8rem + 4.6vw, 5.5rem);
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  display: grid;
+  gap: 0.08em;
+}
+
+/* Lines slide in from alternating sides to their stepped positions. */
+.line {
+  display: block;
+  translate: calc((1 - var(--sn, 1)) * -14vw) 0;
+}
+.line:nth-child(2) {
+  color: #cfcfca;
+  padding-left: 8vw;
+  translate: calc((1 - var(--sn, 1)) * 14vw) 0;
+}
+.line:nth-child(3) {
+  padding-left: 16vw;
+}
+@media (max-width: 760px) {
+  .line:nth-child(n) {
+    padding-left: 0;
+  }
+}
+
+.group {
+  white-space: nowrap;
+}
+
+/*
+ * --l is how lit a word is, 0 to 1. Words light in order as the block rises
+ * from about 85% to 25% of the screen height. With no script --sn falls back
+ * to 1, so every word is fully lit.
+ */
+.word,
+.pill,
+.dots i {
+  --l: clamp(0, calc((var(--sn, 1) - 0.15) * 1.7 * var(--n) - var(--i)), 1);
+}
+.word {
+  display: inline-block;
+  position: relative;
+  opacity: max(0.14, var(--l));
+  translate: 0 calc((1 - var(--l)) * 0.28em);
+  filter: blur(calc((1 - var(--l)) * 6px));
+  transition: opacity 0.3s linear, translate 0.4s var(--ease), filter 0.3s linear;
+}
+
+/* Key phrases: a red line draws under them once lit. */
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: 0.02em;
+  height: 0.06em;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(clamp(0, calc(var(--l) * 1.6 - 0.6), 1));
+  transition: transform 0.4s var(--ease);
+}
+
+/* A photograph opens up between the words. */
+.pill {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.06em;
+  height: 0.78em;
+  width: calc(var(--l) * 1.9em);
+  margin-left: calc(var(--l) * 0.28em);
+  border-radius: 999px;
+  overflow: hidden;
+  transition: width 0.5s var(--ease), margin 0.5s var(--ease);
+}
+.pillImg {
+  object-fit: cover;
+  scale: calc(1.5 - var(--l) * 0.5);
+  transition: scale 0.8s var(--ease);
+}
+
+/* Six continents, counted as dots. */
+.dots {
+  display: inline-flex;
+  gap: 0.12em;
+  margin-left: 0.3em;
+  vertical-align: 0.12em;
+}
+.dots i {
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  border: 0.03em solid rgba(255, 255, 255, 0.45);
+  background: rgb(254 0 0 / var(--l));
+  border-color: rgb(254 0 0 / max(0.45, var(--l)));
+  scale: calc(0.6 + var(--l) * 0.4);
+  transition: background 0.3s linear, scale 0.4s var(--ease);
+}

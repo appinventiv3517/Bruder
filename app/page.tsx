@@ -8,12 +8,10 @@ import { RegionFeature } from "@/components/RegionFeature";
 import { CaptureButton, CaptureForm } from "@/components/Capture";
 import { Media } from "@/components/Media";
 import { Marquee } from "@/components/Marquee";
+import { Statement } from "@/components/Statement";
 import type { CSSProperties } from "react";
 import styles from "./home.module.css";
 
-const STATEMENT = ["Engineered in Australia.", "Tested across six continents.", "Trusted by the Australian Defence Force."];
-const WORDS = STATEMENT.map((l) => l.split(" "));
-const WORD_COUNT = WORDS.flat().length;
 
 export default function Home() {
   return (
@@ -22,21 +20,7 @@ export default function Home() {
 
       <section className={styles.statement} aria-label="Proof">
         <div className="container">
-          {/* Words light up one by one as the reader scrolls through them. */}
-          <p className={styles.statementText} data-scrub data-fx="off" style={{ "--n": WORD_COUNT } as CSSProperties}>
-            {WORDS.map((line, li) => {
-              const start = WORDS.slice(0, li).flat().length;
-              return (
-                <span key={li} className={styles.sline}>
-                  {line.map((w, wi) => (
-                    <span key={wi} className={styles.word} style={{ "--i": start + wi } as CSSProperties}>
-                      {w}{" "}
-                    </span>
-                  ))}
-                </span>
-              );
-            })}
-          </p>
+          <Statement />
           <p className={styles.statementNote}>
             <span className="tag tag-verify">Claims to verify</span> Each statement needs a source before launch: Defence scope and dates, and the continents covered.
           </p>
