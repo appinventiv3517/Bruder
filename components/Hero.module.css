@@ -2,7 +2,7 @@
   position: relative;
   min-height: 100svh;
   display: grid;
-  align-items: end;
+  align-items: stretch;
   overflow: hidden;
   isolation: isolate;
 }
@@ -76,14 +76,16 @@
 }
 .photoImg {
   object-fit: cover;
-  object-position: 50% 60%;
+  object-position: 50% 58%;
 }
+/* Darken only the sky above and the water below; the middle band, where the
+   trailer and vehicle stand, stays as photographed. */
 .shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.35) 45%, rgba(5, 5, 5, 0) 70%),
-    linear-gradient(180deg, rgba(11, 11, 11, 0.45) 0%, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.2) 70%, #0b0b0b 100%);
+    linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.38) 26%, rgba(8, 8, 8, 0) 42%, rgba(8, 8, 8, 0) 66%, rgba(8, 8, 8, 0.55) 80%, #0b0b0b 100%),
+    linear-gradient(90deg, rgba(5, 5, 5, 0.4) 0%, rgba(5, 5, 5, 0) 45%);
 }
 @keyframes breathe {
   from {
@@ -93,20 +95,18 @@
     transform: scale(1.12) translate3d(1.2%, -1.2%, 0);
   }
 }
-.content > * {
+.top > *,
+.bottom > * {
   animation: rise 1.1s var(--ease) both;
 }
-.content > :nth-child(2) {
+.top > :nth-child(2) {
   animation-delay: 0.12s;
 }
-.content > :nth-child(3) {
-  animation-delay: 0.24s;
+.bottom > :nth-child(1) {
+  animation-delay: 0.3s;
 }
-.content > :nth-child(4) {
-  animation-delay: 0.36s;
-}
-.content > :nth-child(5) {
-  animation-delay: 0.48s;
+.bottom > :nth-child(2) {
+  animation-delay: 0.42s;
 }
 @keyframes rise {
   from {
@@ -131,14 +131,28 @@
 }
 
 .content {
-  padding-block: var(--s9) clamp(6rem, 12vh, 9rem);
+  padding-block: calc(var(--header-h) + clamp(1.5rem, 5vh, 3.5rem)) clamp(5.5rem, 10vh, 8rem);
   display: grid;
-  gap: var(--s5);
+  grid-template-rows: auto 1fr auto;
   position: relative;
+}
+.top,
+.bottom {
+  display: grid;
+  gap: var(--s4);
+}
+.bottom {
+  grid-row: 3;
+  gap: var(--s5);
 }
 
 .title {
-  max-width: 14ch;
+  font-size: clamp(2.5rem, min(1.2rem + 4.2vw, 8.6svh), 5.75rem);
+  line-height: 1.02;
+  max-width: 22ch;
+}
+.nowrap {
+  white-space: nowrap;
 }
 .lede {
   max-width: 48ch;
@@ -173,12 +187,18 @@
   font-size: 0.8125rem;
   cursor: pointer;
 }
+/* Tall screens crop the sides: keep the trailer and vehicle centred. */
+@media (max-aspect-ratio: 1/1) {
+  .photoImg {
+    object-position: 43% 58%;
+  }
+}
 @media (max-width: 760px) {
   .photoImg {
-    object-position: 30% 55%;
+    object-position: 33% 56%;
   }
   .shade {
-    background: linear-gradient(180deg, rgba(11, 11, 11, 0.35) 0%, rgba(11, 11, 11, 0.25) 30%, rgba(11, 11, 11, 0.82) 62%, #0b0b0b 100%);
+    background: linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.4) 30%, rgba(8, 8, 8, 0) 42%, rgba(8, 8, 8, 0) 60%, rgba(8, 8, 8, 0.8) 74%, #0b0b0b 100%);
   }
   .trailer {
     right: -6%;
@@ -188,6 +208,25 @@
   .content {
     padding-bottom: 7rem;
   }
+  .title {
+    max-width: 12ch;
+  }
+  .ctas {
+    flex-wrap: nowrap;
+  }
+  .ctas > * {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+  .meta {
+    flex-wrap: nowrap;
+  }
+  .credit {
+    font-size: 0.6875rem;
+  }
+  .pause {
+    white-space: nowrap;
+  }
   .meta {
     left: var(--gutter);
     justify-content: flex-start;
@@ -196,7 +235,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ridge,
   .photo,
-  .content > * {
+  .top > *,
+  .bottom > * {
     animation: none;
   }
 }

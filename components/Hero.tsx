@@ -62,11 +62,16 @@ export function Hero() {
         </div>
       )}
 
+      {/* Headline sits in the sky and the actions on the water, so the
+          trailer and vehicle in the middle band are never covered. */}
       <div className={`container ${styles.content}`}>
-        <p className="eyebrow">Expedition trailers, engineered in Australia</p>
-        <h1 id="hero-title" className={styles.title}>
-          Built For The Places Roads Stop
-        </h1>
+        <div className={styles.top}>
+          <p className="eyebrow">Expedition trailers, engineered in Australia</p>
+          <h1 id="hero-title" className={styles.title}>
+            Built For The Places <span className={styles.nowrap}>Roads Stop</span>
+          </h1>
+        </div>
+        <div className={styles.bottom}>
         <p className={styles.lede}>{REGION_CONTENT[region.id].heroLine}</p>
         <div className={styles.ctas}>
           <Link href="#range" className="btn">
@@ -75,6 +80,7 @@ export function Hero() {
           <Link href="/tow-match" className="btn btn-ghost">
             Check your tow
           </Link>
+        </div>
         </div>
       </div>
 
