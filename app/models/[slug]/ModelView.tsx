@@ -22,7 +22,7 @@ export function ModelView({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className={styles.cine} aria-labelledby="model-title">
+      <section className={styles.cine} aria-labelledby="model-title" data-fx="off">
         {hero.src && <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} />}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>
@@ -165,7 +165,7 @@ export function ModelView({ slug }: { slug: string }) {
         </ul>
       </nav>
 
-      <div className={styles.stickyCta}>
+      <div className={styles.stickyCta} data-fx="off">
         <span className={styles.stickyName}>{m.id}</span>
         <Link href={`/tow-match?model=${m.id}`} className="btn btn-ghost">
           Tow-Match

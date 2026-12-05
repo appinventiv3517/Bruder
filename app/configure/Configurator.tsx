@@ -204,7 +204,7 @@ export function Configurator() {
   const stepNo = `Step ${step + 1} of ${STEPS.length}`;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-fx="off">
       <h1 className="visually-hidden">Configure your Bruder</h1>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announce}

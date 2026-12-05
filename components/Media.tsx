@@ -22,7 +22,7 @@ export function Media({ slot, kind = "lifestyle", ratio = "16 / 9", priority, cl
 
   if (img.src) {
     return (
-      <div className={cls} style={{ aspectRatio: ratio }}>
+      <div className={cls} style={{ aspectRatio: ratio }} data-media="">
         <Image src={img.src} alt={img.alt} fill sizes={sizes} priority={priority} className={styles.img} />
         {img.note && !compact && <span className={styles.note}>{img.note}</span>}
       </div>
@@ -30,7 +30,7 @@ export function Media({ slot, kind = "lifestyle", ratio = "16 / 9", priority, cl
   }
 
   return (
-    <div className={`${cls} ${styles.placeholder} ${styles[img.tone]}`} style={{ aspectRatio: ratio }} role="img" aria-label={`Image placeholder: ${label ?? img.alt}`}>
+    <div className={`${cls} ${styles.placeholder} ${styles[img.tone]}`} style={{ aspectRatio: ratio }} data-media="" role="img" aria-label={`Image placeholder: ${label ?? img.alt}`}>
       {!compact && (
         <span className={styles.caption} aria-hidden="true">
           <span className={styles.kicker}>Image placeholder</span>

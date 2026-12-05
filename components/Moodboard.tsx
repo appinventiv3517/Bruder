@@ -20,7 +20,7 @@ export function Moodboard({ wide, life, macro, caption }: Props) {
   const [armed, setArmed] = useState(false);
   useEffect(() => setArmed(true), []);
   return (
-    <figure ref={ref} className={`${styles.board} ${armed ? styles.armed : ""} ${seen ? styles.seen : ""}`}>
+    <figure ref={ref} data-fx="off" className={`${styles.board} ${armed ? styles.armed : ""} ${seen ? styles.seen : ""}`}>
       <div className={styles.wide}>
         <Media slot={wide} kind="engineering" ratio="16 / 9" sizes="(max-width: 760px) 100vw, 70vw" />
       </div>

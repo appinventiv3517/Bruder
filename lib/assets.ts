@@ -6,10 +6,11 @@
  * wordmark, and each viewBox was cropped to the mark. No path or colour was
  * changed. The files are CMYK, so the red renders at about #E02827.
  *
- * Photography: the original JPEGs embedded in the New Bruder RV Brand
- * Guidelines PDF (pdfimages), copied without re-encoding. The largest is
- * 1,672 px wide and several are under 900 px, so components only fill the
- * screen with photographs at least 1,400 px wide (see `isLarge`). Model-specific renders and
+ * Photography: extracted from the full-resolution New Bruder RV Brand
+ * Guidelines PDF (75 MB, pdfimages), cropped to the framing used in the
+ * guide, at most 2,400 px wide, JPEG quality 86. Several are still under
+ * 1,400 px, so components only fill the screen with photographs at least
+ * that wide (see `isLarge`). Model-specific renders and
  * option imagery were not supplied: slots for them stay null and render a
  * labelled placeholder, or use a brand photograph marked as representative.
  */
@@ -76,9 +77,9 @@ export const IMAGES: Record<string, ImageSlot> = {
 
 /** Native widths of the supplied photographs. */
 const WIDTHS: Record<string, number> = {
-  hero: 1672, interior: 1672, lifestyle: 1672, grassDusk: 1536, dust: 1452, redEarth: 1440, river: 1441, dune: 1440,
-  bedroom: 1440, interiorBright: 1440, rockCrawl: 1440, chassis: 1440, kitchen: 1179, studio: 1152, beachConvoy: 882,
-  interiorDark: 816, forest: 800, emboss: 651, redAerial: 515, leather: 514, bench: 412,
+  hero: 1672, interior: 1672, lifestyle: 1672, grassDusk: 1536, dust: 2400, redEarth: 2400, river: 2400, dune: 2400,
+  bedroom: 2400, interiorBright: 2400, rockCrawl: 2400, chassis: 2400, interiorDark: 2304, emboss: 2048, bench: 2400,
+  redAerial: 1388, leather: 1218, kitchen: 1179, studio: 1152, beachConvoy: 882, forest: 800,
 };
 for (const [k, w] of Object.entries(WIDTHS)) if (IMAGES[k]) IMAGES[k].w = w;
 

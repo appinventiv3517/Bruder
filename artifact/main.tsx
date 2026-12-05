@@ -9,6 +9,7 @@ import "../app/globals.css";
 import { RegionProvider } from "@/components/RegionProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ScrollFX } from "@/components/ScrollFX";
 import Home from "../app/page";
 import ModelsPage from "../app/models/page";
 import { ModelView } from "../app/models/[slug]/ModelView";
@@ -124,6 +125,7 @@ function App() {
           </Boundary>
         </main>
         <Footer />
+        <ScrollFX />
       </RegionProvider>
     </>
   );

@@ -18,13 +18,13 @@ export default function Home() {
 
       <section className={styles.statement} aria-label="Proof">
         <div className="container">
-          <p className={styles.statementText}>
-            {STATEMENT.map((l, i) => (
-              <span key={l} style={{ animationDelay: `${i * 0.18}s` }}>
+          <div className={styles.statementText}>
+            {STATEMENT.map((l) => (
+              <span key={l} data-reveal="title">
                 {l}
               </span>
             ))}
-          </p>
+          </div>
           <p className={styles.statementNote}>
             <span className="tag tag-verify">Claims to verify</span> Each statement needs a source before launch: Defence scope and dates, and the continents covered.
           </p>
@@ -115,6 +115,48 @@ export default function Home() {
             <p className="lede">The question every buyer asks first. Choose a Bruder, how you will travel and your vehicle. Tow-Match adds the mass of every option and answers instantly.</p>
           </div>
           <TowQuick />
+        </div>
+      </section>
+
+      <section className={styles.spec} aria-labelledby="spec-title">
+        <div className={`container ${styles.specInner}`}>
+          <div className={styles.specText}>
+            <p className="eyebrow">Spec Your Build</p>
+            <h2 id="spec-title" className={styles.big}>
+              Configure Every Detail
+            </h2>
+            <p className="lede">Choose a model, then the finish, running gear, power, interior and appliances. Every option shows its mass and price, the rules that link options are explained as you go, and the tow check updates with each choice.</p>
+            <ol className={styles.specSteps}>
+              {["Model", "Exterior", "Chassis and suspension", "Power and water", "Interior", "Appliances and comfort", "Tow vehicle", "Summary and build code"].map((s, i) => (
+                <li key={s}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+            <div className={styles.row}>
+              <Link href="/configure" className="btn">
+                Start your build
+              </Link>
+              <Link href="/configure?model=ADX-18" className="btn btn-ghost">
+                Spec the ADX-18
+              </Link>
+            </div>
+          </div>
+          <Link href="/configure" className={styles.specVisual} aria-label="Open the configurator">
+            <Media slot="studio" kind="engineering" ratio="1152 / 683" sizes="(max-width: 860px) 100vw, 55vw" />
+            {[
+              ["Roof", 60, 21],
+              ["Side lockers", 66, 44],
+              ["Rear", 27, 49],
+              ["Running gear", 64, 70],
+            ].map(([l, x, y]) => (
+              <span key={l as string} className={styles.dot} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
+                <i />
+                <b>{l}</b>
+              </span>
+            ))}
+          </Link>
         </div>
       </section>
 

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { IMAGES } from "@/lib/assets";
+import { IMAGES, isLarge } from "@/lib/assets";
 import { CountUp } from "./CountUp";
 import styles from "./ScrollStory.module.css";
 
@@ -65,18 +65,22 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
   const cur = chapters[active];
 
   return (
-    <section ref={root} className={styles.story} aria-label={label}>
+    <section ref={root} className={styles.story} aria-label={label} data-fx="off">
       <div className={styles.stage} aria-hidden="true">
         {slots.map((slot, i) => {
           const img = IMAGES[slot];
           const on = cur.image === slot;
           // Keep the framing of the last chapter that used this image.
           const cam = (on ? cur : [...chapters].reverse().find((c) => c.image === slot))?.camera ?? { zoom: 1, x: 50, y: 50 };
+          // Small photographs are framed on black at close to their own size,
+          // never stretched to the screen, and the camera zooms only a little.
+          const large = isLarge(slot);
+          const zoom = large ? Math.min(cam.zoom, 1.2) : Math.min(cam.zoom, 1.45);
           return img?.src ? (
-            <div key={slot} className={`${styles.layer} ${on ? styles.on : ""}`}>
+            <div key={slot} className={`${styles.layer} ${on ? styles.on : ""} ${large ? "" : styles.framed}`}>
               <div
                 className={styles.camera}
-                style={{ transform: `scale(${cam.zoom})`, transformOrigin: `${cam.x}% ${cam.y}%` }}
+                style={{ transform: `scale(${zoom})`, transformOrigin: `${cam.x}% ${cam.y}%`, ...(large ? {} : { maxWidth: `${img.w}px` }) }}
               >
                 <Image src={img.src} alt="" fill sizes="100vw" className={styles.img} priority={i === 0} />
               </div>

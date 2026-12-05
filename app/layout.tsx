@@ -7,6 +7,7 @@ import "./globals.css";
 import { RegionProvider } from "@/components/RegionProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ScrollFX } from "@/components/ScrollFX";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://example.invalid"),
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <Footer />
+          <ScrollFX />
         </RegionProvider>
       </body>
     </html>

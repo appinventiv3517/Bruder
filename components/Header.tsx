@@ -17,7 +17,7 @@ function RegionSelect({ id }: { id: string }) {
       <label htmlFor={id} className={styles.regionLabel}>
         Region
       </label>
-      <select id={id} className={styles.regionSelect} value={region.id} onChange={(e) => setRegion(e.target.value as RegionId)}>
+      <select id={id} className={`select ${styles.regionSelect}`} value={region.id} onChange={(e) => setRegion(e.target.value as RegionId)}>
         {REGIONS.map((r) => (
           <option key={r.id} value={r.id}>
             {r.label}
@@ -39,7 +39,7 @@ function SoundToggle() {
       title="Ambient sound placeholder. No audio file is loaded."
     >
       <Sound on={on} />
-      <span className={styles.iconLabel}>{on ? "Sound on" : "Sound off"}</span>
+      <span className="visually-hidden">{on ? "Sound on" : "Sound off"}</span>
     </button>
   );
 }
@@ -127,6 +127,9 @@ export function Header() {
           <Link href="/tow-match" className={`btn btn-ghost ${styles.cta}`}>
             Tow-Match
           </Link>
+          <Link href="/configure" className={`btn btn-ghost ${styles.cta}`}>
+            Configure
+          </Link>
           <Link href="/enquire" className={`btn ${styles.cta}`}>
             Enquire
           </Link>
@@ -197,6 +200,9 @@ export function Header() {
         <div className={styles.panelCtas}>
           <Link href="/tow-match" className="btn btn-ghost">
             Tow-Match
+          </Link>
+          <Link href="/configure" className="btn btn-ghost">
+            Configure
           </Link>
           <Link href="/enquire" className="btn">
             Enquire

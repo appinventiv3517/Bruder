@@ -82,13 +82,14 @@
   color: var(--text-muted);
 }
 .regionSelect {
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-ui);
+  height: 40px;
   min-height: 40px;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
+  width: auto;
   max-width: 12rem;
+  padding: 0 2.25rem 0 0.75rem;
+  font-size: 0.875rem;
+  background-color: transparent;
+  background-position: right 0.75rem center;
 }
 .regionSelect option {
   background: var(--surface);
@@ -249,5 +250,17 @@
     padding-inline: var(--s3);
     font-size: var(--size-xs);
     white-space: nowrap;
+  }
+}
+
+.cta {
+  padding-inline: var(--s4);
+}
+@media (max-width: 1360px) {
+  .nav a {
+    font-size: 0.875rem;
+  }
+  .regionLabel {
+    display: none;
   }
 }

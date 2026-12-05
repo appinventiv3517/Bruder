@@ -135,3 +135,107 @@
   gap: var(--s5);
   justify-items: start;
 }
+
+/* Spec Your Build */
+.spec {
+  padding-block: clamp(5rem, 10vw, 9rem);
+  background: radial-gradient(ellipse at 70% 50%, #161616 0%, var(--canvas) 70%);
+}
+.specInner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .specInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.specText {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+.specSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s5);
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  width: 100%;
+}
+.specSteps li {
+  display: flex;
+  gap: var(--s3);
+  padding-block: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.specSteps span {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.specVisual {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 70%, transparent 100%);
+}
+.specVisual:focus-visible {
+  outline-offset: -6px;
+}
+.dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  pointer-events: none;
+}
+.dot i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 0 rgba(254, 0, 0, 0.7);
+  animation: dotPulse 2.6s var(--ease) infinite;
+}
+.dot:nth-child(3) i {
+  animation-delay: 0.6s;
+}
+.dot:nth-child(4) i {
+  animation-delay: 1.2s;
+}
+.dot:nth-child(5) i {
+  animation-delay: 1.8s;
+}
+.dot b {
+  font-weight: 400;
+  font-size: var(--size-xs);
+  background: rgba(0, 0, 0, 0.7);
+  padding: 0.15em 0.5em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--med) var(--ease), transform var(--med) var(--ease);
+}
+.specVisual:hover .dot b,
+.specVisual:focus-visible .dot b {
+  opacity: 1;
+  transform: none;
+}
+@keyframes dotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 0, 0, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(254, 0, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(254, 0, 0, 0);
+  }
+}
