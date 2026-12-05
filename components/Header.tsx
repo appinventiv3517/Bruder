@@ -7,6 +7,7 @@ import { REGIONS, RegionId } from "@/lib/data";
 import { PILLARS } from "@/lib/nav";
 import { useRegion } from "./RegionProvider";
 import { Logo } from "./Logo";
+import { isSupported, subscribe, toggle } from "@/lib/ambient";
 import { Close, Sound } from "./Icons";
 import styles from "./Header.module.css";
 
@@ -28,18 +29,29 @@ function RegionSelect({ id }: { id: string }) {
   );
 }
 
-function SoundToggle() {
+function SoundToggle({ labelled = false }: { labelled?: boolean }) {
   const [on, setOn] = useState(false);
+  const [ok, setOk] = useState(true);
+  useEffect(() => {
+    setOk(isSupported());
+    return subscribe(setOn);
+  }, []);
+  if (!ok) return null;
   return (
     <button
       type="button"
-      className={styles.iconBtn}
+      className={`${styles.iconBtn} ${on ? styles.playing : ""}`}
       aria-pressed={on}
-      onClick={() => setOn(!on)}
-      title="Ambient sound placeholder. No audio file is loaded."
+      onClick={toggle}
+      title={on ? "Turn the ambient soundtrack off" : "Play the ambient soundtrack"}
     >
       <Sound on={on} />
-      <span className="visually-hidden">{on ? "Sound on" : "Sound off"}</span>
+      <span className={styles.levels} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className={labelled ? styles.iconLabel : "visually-hidden"}>Ambient sound</span>
     </button>
   );
 }
@@ -195,7 +207,7 @@ export function Header() {
         </nav>
         <div className={styles.panelTools}>
           <RegionSelect id="region-mobile" />
-          <SoundToggle />
+          <SoundToggle labelled />
         </div>
         <div className={styles.panelCtas}>
           <Link href="/tow-match" className="btn btn-ghost">

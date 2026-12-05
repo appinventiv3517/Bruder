@@ -95,7 +95,7 @@ const MISSING = [
   "Tow vehicle database and its licence, by market.",
   "The tow check method and thresholds, supplied and approved by Bruder engineering.",
   "Warranty, service, privacy and on-road cost wording for each region.",
-  "Ambient sound file (the toggle is a placeholder).",
+  "A recorded soundtrack, if wanted. The sound button plays an original ambient score generated in the browser, off until the visitor turns it on.",
 ];
 
 const BENCH = {
