@@ -44,12 +44,39 @@ function SoundToggle() {
   );
 }
 
+function RegionNotice() {
+  const { region, detected, confirm } = useRegion();
+  if (!detected) return null;
+  return (
+    <div className={styles.notice} role="status">
+      <p>
+        Showing models, terms and contacts for <strong>{region.label}</strong>, based on your time zone.
+      </p>
+      <div className={styles.noticeTools}>
+        <RegionSelect id="region-notice" />
+        <button type="button" className="btn btn-ghost" onClick={confirm}>
+          Keep {region.short}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const isConfigurator = pathname.startsWith("/configure");
+  // Full-bleed pages: the header floats over the picture until the reader scrolls.
+  const overlay = pathname === "/" || pathname.startsWith("/models/") || pathname === "/tow-match";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -72,7 +99,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className={`${styles.header} ${isConfigurator ? styles.solid : ""}`}>
+    <header className={`${styles.header} ${isConfigurator ? styles.solid : ""} ${overlay ? styles.overlay : ""} ${overlay && !scrolled && !open ? styles.clear : ""}`}>
       <div className={styles.bar}>
         <Link href="/" className={styles.logo} aria-label="Bruder RV home">
           <Logo />
@@ -97,8 +124,8 @@ export function Header() {
         <div className={styles.tools}>
           <RegionSelect id="region-desktop" />
           <SoundToggle />
-          <Link href="/configure" className={`btn btn-ghost ${styles.cta}`}>
-            Configure
+          <Link href="/tow-match" className={`btn btn-ghost ${styles.cta}`}>
+            Tow-Match
           </Link>
           <Link href="/enquire" className={`btn ${styles.cta}`}>
             Enquire
@@ -116,6 +143,8 @@ export function Header() {
           </button>
         </div>
       </div>
+
+      <RegionNotice />
 
       <div
         id="site-menu"
@@ -151,6 +180,12 @@ export function Header() {
               <Link href="/models">Models and compare</Link>
             </li>
             <li>
+              <Link href="/tow-match">Tow-Match</Link>
+            </li>
+            <li>
+              <Link href="/configure">Spec your build</Link>
+            </li>
+            <li>
               <Link href="/notes">Project notes</Link>
             </li>
           </ul>
@@ -160,8 +195,8 @@ export function Header() {
           <SoundToggle />
         </div>
         <div className={styles.panelCtas}>
-          <Link href="/configure" className="btn btn-ghost">
-            Configure
+          <Link href="/tow-match" className="btn btn-ghost">
+            Tow-Match
           </Link>
           <Link href="/enquire" className="btn">
             Enquire

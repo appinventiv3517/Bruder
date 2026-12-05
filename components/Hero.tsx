@@ -5,6 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
 import { useRegion } from "./RegionProvider";
+import { REGION_CONTENT } from "@/lib/regions";
 import styles from "./Hero.module.css";
 
 /** Repeating ridge path, drawn twice for a seamless horizontal loop. */
@@ -62,25 +63,19 @@ export function Hero() {
       )}
 
       <div className={`container ${styles.content}`}>
-        <p className="eyebrow">Off-road trailers and campers</p>
+        <p className="eyebrow">Expedition trailers, engineered in Australia</p>
         <h1 id="hero-title" className={styles.title}>
           Built For The Places Roads Stop
         </h1>
-        <p className={styles.lede}>
-          Six models, one standard of engineering. See what each one carries, configure your own, and check it against your tow
-          vehicle before you speak to us.
-        </p>
+        <p className={styles.lede}>{REGION_CONTENT[region.id].heroLine}</p>
         <div className={styles.ctas}>
-          <Link href="/configure" className="btn">
-            Configure your Bruder
-          </Link>
-          <Link href="/models" className="btn btn-ghost">
+          <Link href="#range" className="btn">
             Explore the range
           </Link>
+          <Link href="/tow-match" className="btn btn-ghost">
+            Check your tow
+          </Link>
         </div>
-        <p className={styles.region}>
-          Showing availability for <strong>{region.label}</strong>. Change region in the header.
-        </p>
       </div>
 
       <div className={styles.meta}>

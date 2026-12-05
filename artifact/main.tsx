@@ -16,6 +16,7 @@ import { PillarView } from "../app/pillars/[slug]/PillarView";
 import ConfigurePage from "../app/configure/page";
 import EnquirePage from "../app/enquire/page";
 import NotesPage from "../app/notes/page";
+import TowMatchPage from "../app/tow-match/page";
 import { MODELS } from "@/lib/data";
 import { PILLARS } from "@/lib/nav";
 import { useRoute } from "./router";
@@ -74,6 +75,7 @@ const TITLES: Record<string, string> = {
   configure: "Configure | Bruder RV",
   enquire: "Enquire | Bruder RV",
   notes: "Project notes | Bruder RV",
+  "tow-match": "Tow-Match | Bruder RV",
 };
 
 function titleFor(name: string) {
@@ -89,6 +91,7 @@ function Page({ name }: { name: string }) {
   if (name === "configure") return <ConfigurePage />;
   if (name === "enquire") return <EnquirePage />;
   if (name === "notes") return <NotesPage />;
+  if (name === "tow-match") return <TowMatchPage />;
   if (name.startsWith("model-")) return <ModelView slug={name.slice(6)} />;
   if (name.startsWith("pillar-")) return <PillarView slug={name.slice(7)} />;
   throw new Error("Not found");

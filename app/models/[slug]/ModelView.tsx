@@ -1,86 +1,114 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MODELS, modelBySlug } from "@/lib/data";
+import { STORIES } from "@/lib/stories";
+import { imageFor } from "@/lib/assets";
+import { ScrollStory } from "@/components/ScrollStory";
+import { MoodBlock } from "@/components/MoodBlock";
+import { TowQuick } from "@/components/TowQuick";
+import { CaptureButton } from "@/components/Capture";
 import { Media } from "@/components/Media";
-import { Moodboard } from "@/components/Moodboard";
 import { SpecTable } from "./SpecTable";
 import { KeyFigures } from "./KeyFigures";
 import styles from "./detail.module.css";
 
-const PROOF = [
-  { title: "Chassis", body: "Construction and test method for this model. To be supplied by Bruder engineering.", image: "chassis" },
-  { title: "Suspension", body: "Travel and load rating for this model. To be supplied.", image: "chassis" },
-  { title: "Power and water", body: "Standard capacities and options. To be supplied.", image: "power" },
-];
-
 export function ModelView({ slug }: { slug: string }) {
   const m = modelBySlug(slug);
   if (!m) notFound();
+  const s = STORIES[m.id];
+  const hero = imageFor(m.id);
   const others = MODELS.filter((o) => o.id !== m.id);
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className={`container ${styles.crumbs}`}>
-        <ol>
-          <li>
-            <Link href="/models">Models</Link>
-          </li>
-          <li aria-current="page">{m.id}</li>
-        </ol>
-      </nav>
-
-      <section className={styles.hero} aria-labelledby="model-title">
-        <div className={`container ${styles.heroGrid}`}>
-          <div className={styles.heroText}>
-            <p className="eyebrow">{m.family} series</p>
-            <h1 id="model-title" className={styles.name}>
-              {m.id}
-            </h1>
-            <p className="lede">{m.line}</p>
-            <p className={styles.summary}>{m.summary}</p>
-            <div className={styles.ctas}>
-              <Link href={`/configure?model=${m.id}`} className="btn">
-                Configure {m.id}
-              </Link>
-              <Link href={`/enquire?model=${m.id}`} className="btn btn-ghost">
-                Enquire
-              </Link>
-            </div>
+      <section className={styles.cine} aria-labelledby="model-title">
+        {hero.src && <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} />}
+        <div className={styles.cineShade} aria-hidden="true" />
+        <div className={`container ${styles.cineText}`}>
+          <nav aria-label="Breadcrumb" className={styles.crumbs}>
+            <ol>
+              <li>
+                <Link href="/models">The Machines</Link>
+              </li>
+              <li aria-current="page">{m.id}</li>
+            </ol>
+          </nav>
+          <p className="eyebrow">{m.family} series</p>
+          <h1 id="model-title" className={styles.giant}>
+            {m.id}
+          </h1>
+          <p className={styles.cineLine}>{m.line}</p>
+          <div className={styles.ctas}>
+            <Link href={`/configure?model=${m.id}`} className="btn">
+              Spec your build
+            </Link>
+            <Link href={`/tow-match?model=${m.id}`} className="btn btn-ghost">
+              Check your tow
+            </Link>
           </div>
-          <Media slot={m.id} kind="engineering" ratio="16 / 10" priority sizes="(max-width: 1000px) 100vw, 60vw" />
         </div>
+        <p className={styles.cineNote}>Representative brand photograph. {m.id} photography and film to be supplied.</p>
+        <span className={styles.cue} aria-hidden="true" />
       </section>
 
-      <section className="section" aria-labelledby="story-title">
-        <div className={`container ${styles.story}`}>
-          <div className={styles.storyText}>
-            <p className="eyebrow">Story</p>
-            <h2 id="story-title">Made For {m.terrain}</h2>
-            <p>
-              Story copy for {m.id} will describe who it is for and where it has been, supported by owner photography. This
-              paragraph is a placeholder.
-            </p>
-            <span className="tag tag-verify">Draft copy</span>
-          </div>
-          <Moodboard wide="hero" life="interior" macro="leather" />
-        </div>
-      </section>
+      <ScrollStory
+        label={`The ${m.id} story`}
+        note="Brand guide photography. Not the selected model."
+        chapters={[
+          { image: s.hero, camera: { zoom: 1.05, x: 50, y: 50 }, eyebrow: "Who it is for", title: s.who.title, body: <p>{s.who.body}</p> },
+          { image: s.where.image, camera: { zoom: 1.25, x: 60, y: 60 }, eyebrow: "Where it goes", title: s.where.title, body: <p>{s.where.body}</p> },
+          { image: s.live.image, camera: { zoom: 1.12, x: 40, y: 50 }, eyebrow: "How you live in it", title: s.live.title, body: <p>{s.live.body}</p> },
+          {
+            image: "studio",
+            camera: { zoom: 1.7, x: 62, y: 74 },
+            eyebrow: "What sits underneath",
+            title: "Engineering First",
+            body: <p>Independent suspension, a chassis built for corrugations and systems sized for time away. Measured figures for the {m.id} will appear here with their source.</p>,
+            verify: true,
+          },
+        ]}
+      />
 
       <KeyFigures id={m.id} />
+
+      <MoodBlock id="finish-title" wide={s.board.wide} life={s.board.life} macro={s.board.macro} eyebrow="The finish" title="Built By Hand, Finished In Detail" caption="Landscape, lifestyle and macro layers. Brand guide photography.">
+        <p>Upholstery, cabinetry and finish are chosen by you and fitted by hand. Every weld, seam and stitch is inspected before handover.</p>
+        <p>
+          <Link href={`/configure?model=${m.id}`} className="btn btn-text">
+            Choose your materials
+          </Link>
+        </p>
+      </MoodBlock>
+
+      <section className={`section ${styles.towSec}`} aria-labelledby="tow-title">
+        <div className="container">
+          <div className={styles.secHead}>
+            <p className="eyebrow">Tow-Match</p>
+            <h2 id="tow-title">Will Your Vehicle Tow The {m.id}?</h2>
+            <p className="lede">Choose how you will travel and select your vehicle. The answer accounts for the options each pack adds.</p>
+          </div>
+          <TowQuick model={m.id} />
+        </div>
+      </section>
 
       <section className={`section ${styles.proof}`} aria-labelledby="proof-title">
         <div className="container">
           <p className="eyebrow">Engineering proof</p>
           <h2 id="proof-title" className={styles.proofTitle}>
-            What Sits Underneath
+            The Facts Behind It
           </h2>
           <ul className={styles.proofGrid}>
-            {PROOF.map((p) => (
-              <li key={p.title}>
-                <Media slot={p.image} kind="engineering" ratio="4 / 3" compact sizes="(max-width: 760px) 100vw, 33vw" />
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-                <span className="tag tag-verify">To be supplied</span>
+            {[
+              { t: "Chassis", b: "Construction, material and test method for this model.", i: "chassis" },
+              { t: "Suspension", b: "Travel, configuration and load rating.", i: "dune" },
+              { t: "Power and water", b: "Battery, solar and tank capacities, standard and optional.", i: "interiorDark" },
+            ].map((p) => (
+              <li key={p.t}>
+                <Media slot={p.i} kind="engineering" ratio="4 / 3" compact sizes="(max-width: 760px) 100vw, 33vw" />
+                <h3>{p.t}</h3>
+                <p>{p.b}</p>
+                <span className="tag tag-verify">To be supplied by Bruder engineering</span>
               </li>
             ))}
           </ul>
@@ -96,23 +124,38 @@ export function ModelView({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className={styles.next} aria-labelledby="next-title">
-        <div className={`container ${styles.nextInner}`}>
-          <h2 id="next-title">Specify Your {m.id}</h2>
-          <p className="lede">Choose options, see the mass of each, and check the build against your tow vehicle.</p>
-          <div className={styles.ctas}>
-            <Link href={`/configure?model=${m.id}`} className="btn">
-              Configure {m.id}
-            </Link>
-            <Link href={`/enquire?model=${m.id}&intent=advisor`} className="btn btn-ghost">
-              Speak to an advisor
-            </Link>
-          </div>
+      <section className={styles.ladder} aria-labelledby="next-title">
+        <div className="container">
+          <h2 id="next-title" className={styles.ladderTitle}>
+            Your Next Step With The {m.id}
+          </h2>
+          <ol className={styles.ladderGrid}>
+            <li>
+              <p className={styles.ladderStep}>Explore</p>
+              <h3>The {m.id} Guide</h3>
+              <p>Layout, specification and options, as a PDF to keep.</p>
+              <CaptureButton id="guide" model={m.id} label="Download the guide" />
+            </li>
+            <li>
+              <p className={styles.ladderStep}>See it</p>
+              <h3>Book A Tour</h3>
+              <p>In person, or by video with a Bruder specialist.</p>
+              <CaptureButton id="tour" model={m.id} label="Book a tour" />
+            </li>
+            <li>
+              <p className={styles.ladderStep}>Commit</p>
+              <h3>Spec Your Build</h3>
+              <p>Choose every option, see its mass and price, and save a build code.</p>
+              <Link href={`/configure?model=${m.id}`} className="btn">
+                Spec your {m.id}
+              </Link>
+            </li>
+          </ol>
         </div>
       </section>
 
       <nav className={`container ${styles.others}`} aria-label="Other models">
-        <h2 className={styles.othersTitle}>Other Models</h2>
+        <h2 className={styles.othersTitle}>Other Machines</h2>
         <ul>
           {others.map((o) => (
             <li key={o.id}>
@@ -124,11 +167,11 @@ export function ModelView({ slug }: { slug: string }) {
 
       <div className={styles.stickyCta}>
         <span className={styles.stickyName}>{m.id}</span>
-        <Link href={`/enquire?model=${m.id}`} className="btn btn-ghost">
-          Enquire
+        <Link href={`/tow-match?model=${m.id}`} className="btn btn-ghost">
+          Tow-Match
         </Link>
         <Link href={`/configure?model=${m.id}`} className="btn">
-          Configure
+          Spec your build
         </Link>
       </div>
     </>

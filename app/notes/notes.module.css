@@ -69,3 +69,23 @@ ol.list li h3::before {
     grid-template-columns: 1fr;
   }
 }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-small);
+  margin-block: var(--s4);
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: var(--s3) var(--s4) var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.table thead th {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.table tbody th {
+  font-weight: 400;
+}

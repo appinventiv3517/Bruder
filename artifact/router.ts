@@ -19,12 +19,12 @@ const ROUTES: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^\/models$/, () => "models"],
   [/^\/models\/([a-z0-9-]+)$/, (m) => `model-${m[1]}`],
   [/^\/pillars\/([a-z0-9-]+)$/, (m) => `pillar-${m[1]}`],
-  [/^\/(configure|enquire|notes)$/, (m) => m[1]],
+  [/^\/(configure|enquire|notes|tow-match)$/, (m) => m[1]],
 ];
 
 export function nameToPath(name: string): string | null {
   if (!name || name === "home") return "/";
-  if (["models", "configure", "enquire", "notes"].includes(name)) return `/${name}`;
+  if (["models", "configure", "enquire", "notes", "tow-match"].includes(name)) return `/${name}`;
   if (name.startsWith("model-")) return `/models/${name.slice(6)}`;
   if (name.startsWith("pillar-")) return `/pillars/${name.slice(7)}`;
   return null;

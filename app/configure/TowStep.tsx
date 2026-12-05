@@ -20,7 +20,7 @@ function uniq<T>(xs: T[]) {
   return [...new Set(xs)];
 }
 
-export function TowStep({ build, setBuild, onSkip }: { build: Build; setBuild: (b: Partial<Build>) => void; onSkip: () => void }) {
+export function TowStep({ build, setBuild, onSkip }: { build: Build; setBuild: (b: Partial<Build>) => void; onSkip?: () => void }) {
   const { region } = useRegion();
   const u = region.units;
   const toKg = (n: number) => (u === "lb" ? n / KG_TO_LB : n);
@@ -293,9 +293,11 @@ export function TowStep({ build, setBuild, onSkip }: { build: Build; setBuild: (
             Remove vehicle
           </button>
         ) : (
-          <button type="button" className="btn btn-ghost" onClick={onSkip}>
-            Skip and add a vehicle later
-          </button>
+          onSkip && (
+            <button type="button" className="btn btn-ghost" onClick={onSkip}>
+              Skip and add a vehicle later
+            </button>
+          )
         )}
       </div>
     </div>

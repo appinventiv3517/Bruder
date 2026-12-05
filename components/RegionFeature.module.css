@@ -1,0 +1,107 @@
+.wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(5rem, 12vw, 10rem);
+  animation: fadeIn 1.2s var(--ease);
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0.3;
+  }
+}
+.img {
+  object-fit: cover;
+  z-index: -2;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.2) 100%),
+    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 25%), linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 25%);
+}
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: var(--s7);
+  align-items: end;
+}
+@media (max-width: 860px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.text {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+.title {
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem);
+  line-height: 1;
+}
+.body {
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.points li {
+  display: flex;
+  gap: var(--s3);
+  align-items: baseline;
+}
+.points li::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: var(--accent);
+  flex: none;
+  transform: translateY(-4px);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s3);
+}
+.route {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+.lead {
+  border-top: 1px solid var(--line-strong);
+  padding-top: var(--s4);
+  display: grid;
+  gap: var(--s3);
+}
+.leadLabel {
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.lead ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
+}
+.lead a {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  line-height: 1.1;
+}
+.lead a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 6px;
+}

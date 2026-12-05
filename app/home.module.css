@@ -1,217 +1,137 @@
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--s8);
+.big {
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem);
+  line-height: 1;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
   align-items: center;
 }
-.introText {
-  display: grid;
-  gap: var(--s5);
-  align-content: start;
-  justify-items: start;
+
+/* Proof statement, set large */
+.statement {
+  padding-block: clamp(5rem, 12vw, 10rem);
 }
+.statementText {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(2rem, 0.8rem + 4.6vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  display: grid;
+}
+.statementText span:nth-child(2) {
+  color: var(--text-muted);
+  padding-left: 8vw;
+}
+.statementText span:nth-child(3) {
+  padding-left: 16vw;
+}
+@media (max-width: 760px) {
+  .statementText span:nth-child(n) {
+    padding-left: 0;
+  }
+}
+.statementNote {
+  margin-top: var(--s6);
+  font-size: var(--size-small);
+  color: var(--text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: center;
+}
+
+/* Range */
 .range {
-  background: #070707;
-  border-block: 1px solid var(--line);
+  padding-block: clamp(5rem, 10vw, 8rem);
 }
-.head {
+.rangeHead {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: var(--s6);
   align-items: end;
   margin-bottom: var(--s7);
 }
-.head > div {
+.rangeHead > div {
   display: grid;
   gap: var(--s4);
+  justify-items: start;
 }
-.headText {
+.rangeSide p {
   color: var(--text-muted);
-  max-width: 52ch;
 }
-.cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s4);
+@media (max-width: 860px) {
+  .rangeHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-.cards > li {
-  display: grid;
-}
-.rangeCtas {
-  display: flex;
-  gap: var(--s3);
-  flex-wrap: wrap;
-  margin-top: var(--s6);
-}
+
+/* Tow-Match over a landscape */
 .tow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s8);
-  align-items: center;
-}
-.tow > div {
-  display: grid;
-  gap: var(--s5);
-  justify-items: start;
-}
-.points {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--s2);
-}
-.points li {
-  padding-left: 1.5rem;
   position: relative;
+  isolation: isolate;
+  padding-block: clamp(5rem, 10vw, 9rem);
+  overflow: hidden;
 }
-.points li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.8em;
-  width: 0.75rem;
-  height: 2px;
-  background: var(--accent);
+.towBg {
+  position: absolute !important;
+  inset: 0;
+  z-index: -2;
+  height: 100%;
 }
-.towDemo {
-  margin: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: var(--s6);
-  display: grid;
-  gap: var(--s5);
-}
-.towHead {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  color: var(--check);
-  font-size: 1.25rem;
-  font-weight: 400;
-}
-.towHead .tag {
-  margin-left: auto;
-}
-.towRows {
-  margin: 0;
-  display: grid;
-  gap: var(--s4);
-}
-.towRows > div {
-  border-top: 1px solid var(--line);
-  padding-top: var(--s4);
-  display: grid;
-  gap: var(--s2);
-}
-.towRows dt {
-  font-weight: 400;
-}
-.towRows dd {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s3);
-  font-size: var(--size-small);
-  color: var(--text-muted);
-}
-.proofSection {
-  background: #070707;
-  border-block: 1px solid var(--line);
-}
-.proofTitle {
-  margin: var(--s4) 0 var(--s7);
-}
-.proof {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s6);
-}
-.proof li {
-  border-top: 2px solid var(--accent);
-  padding-top: var(--s5);
-  display: grid;
-  gap: var(--s3);
-  justify-items: start;
-}
-.proofFact {
-  font-family: var(--font-heading);
-  text-transform: uppercase;
-  font-size: var(--size-h3);
-  letter-spacing: 0.04em;
-}
-.proofDetail {
-  color: var(--text-muted);
-  font-size: 1rem;
-}
-.pillarsTitle {
-  margin: var(--s4) 0 var(--s7);
-}
-.pillars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s6) var(--s4);
-}
-.pillar {
-  position: relative;
-  display: grid;
-  gap: var(--s3);
-  align-content: start;
-}
-.pillar p {
-  color: var(--text-muted);
-  font-size: 1rem;
-}
-.pillarLink {
-  text-decoration: none;
-}
-.pillarLink::after {
+.tow::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 30%, rgba(11, 11, 11, 0.7) 70%, var(--canvas) 100%);
 }
-.pillarLink:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 6px;
+.towInner {
+  display: grid;
+  gap: var(--s7);
 }
-.advisor {
-  padding-block: var(--s8);
-  border-top: 1px solid var(--line);
-}
-.advisorInner {
+.towHead {
   display: grid;
   gap: var(--s4);
   justify-items: start;
 }
-@media (max-width: 1000px) {
-  .intro,
-  .tow,
-  .head {
-    grid-template-columns: 1fr;
-  }
-  .cards,
-  .pillars {
-    grid-template-columns: 1fr 1fr;
+
+.inlineCapture {
+  margin-top: var(--s3);
+  max-width: 34rem;
+}
+
+/* Community */
+.community {
+  padding-block: clamp(4rem, 8vw, 7rem);
+  border-top: 1px solid var(--line);
+}
+.communityInner {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--s7);
+  align-items: end;
+}
+.communityInner > div {
+  display: grid;
+  gap: var(--s4);
+}
+@media (max-width: 860px) {
+  .communityInner {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 640px) {
-  .cards,
-  .pillars,
-  .proof {
-    grid-template-columns: 1fr;
-  }
-  .towRows dd {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
+
+/* Final */
+.final {
+  padding-block: clamp(5rem, 10vw, 9rem);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.finalInner {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
 }

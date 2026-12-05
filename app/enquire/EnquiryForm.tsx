@@ -7,14 +7,20 @@ import { MODELS, REGIONS, RegionId } from "@/lib/data";
 import { TOW_LABELS, decodeBuild, shortCode, totals, towCheck } from "@/lib/build";
 import { useRegion } from "@/components/RegionProvider";
 import { StateIcon } from "@/components/Icons";
+import { CAPTURE, CaptureId, logLead, scoreLead } from "@/lib/leads";
+import { REGION_CONTENT } from "@/lib/regions";
 import styles from "./enquire.module.css";
 
 const INTENTS = [
   { id: "quote", label: "Request a quote for my build" },
   { id: "viewing", label: "See a Bruder in person" },
   { id: "advisor", label: "Speak to an advisor" },
+  { id: "bespoke", label: "Discuss a bespoke build, or buy where there is no dealer" },
   { id: "question", label: "Ask a question" },
 ];
+
+const INTENT_TO_CAPTURE: Record<string, CaptureId> = { quote: "build", viewing: "tour", advisor: "advisor", bespoke: "bespoke", question: "guide" };
+const TIMEFRAME_TO_SCORE: Record<string, string> = { "0-3": "0-6", "3-6": "0-6", "6-12": "6-12", "12+": "12-24", research: "24+" };
 
 const TIMEFRAMES = [
   { id: "0-3", label: "Within 3 months" },
@@ -97,7 +103,13 @@ export function EnquiryForm() {
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
+    const cap = INTENT_TO_CAPTURE[v.intent] ?? "advisor";
+    const hasBuild = !!(attached && build);
+    const sc = scoreLead(cap, { timeframe: TIMEFRAME_TO_SCORE[v.timeframe], hasBuild, hasVehicle: !!v.vehicle.trim() || !!build?.vehicleId });
+    const routedTo = REGION_CONTENT[v.region].route;
+    logLead({ capture: cap, tier: sc.tier, score: sc.score, track: CAPTURE[cap].track, route: routedTo, region: v.region, model: v.model, at: new Date().toISOString() });
     const payload = {
+      lead: { capturePoint: CAPTURE[cap].label, tier: sc.tier, score: sc.score, track: CAPTURE[cap].track, routedTo, reasons: sc.reasons },
       ...v,
       build: attached && build ? { code: shortCode(build), full: buildCode, price: totals(build).price, tow: TOW_LABELS[towCheck(build).state] } : null,
       source: "website-prototype",
@@ -125,6 +137,10 @@ export function EnquiryForm() {
           Thank You, {String(submitted.name).split(" ")[0]}
         </h2>
         <p className="lede">An advisor would reply within the agreed service time. That time is still to be confirmed by Bruder.</p>
+        <p className={styles.protoNote}>
+          Scored <strong>{String((submitted.lead as { tier: string }).tier)}</strong>, routed to the {String((submitted.lead as { routedTo: string }).routedTo)} on the{" "}
+          {String((submitted.lead as { track: string }).track).toLowerCase()} track. Demo scoring.
+        </p>
         <p className={styles.protoNote}>
           <strong>Prototype only.</strong> Nothing was sent. In production this enquiry would be passed to the CRM, which is still
           to be decided (EGM or HubSpot). The data that would be sent is shown below for review.

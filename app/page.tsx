@@ -1,167 +1,170 @@
 import Link from "next/link";
 import { Hero } from "@/components/Hero";
-import { Moodboard } from "@/components/Moodboard";
-import { ModelCard } from "@/components/ModelCard";
+import { ScrollStory } from "@/components/ScrollStory";
+import { MoodBlock } from "@/components/MoodBlock";
+import { RangeRail } from "@/components/RangeRail";
+import { TowQuick } from "@/components/TowQuick";
+import { RegionFeature } from "@/components/RegionFeature";
+import { CaptureButton, CaptureForm } from "@/components/Capture";
 import { Media } from "@/components/Media";
-import { StateIcon } from "@/components/Icons";
-import { MODELS } from "@/lib/data";
-import { PILLARS } from "@/lib/nav";
-import { PILLAR_CONTENT } from "@/lib/pillars";
 import styles from "./home.module.css";
 
-const PROOF = [
-  { fact: "Australian Defence Force", detail: "Bruder trailers in Defence use. Scope, model and dates to be confirmed." },
-  { fact: "Six continents", detail: "Owners travelling on six continents. Source and wording to be confirmed." },
-  { fact: "Cape to Cape", detail: "Cape to Cape expedition. Route, year and vehicle to be confirmed." },
-];
+const STATEMENT = ["Engineered in Australia.", "Tested across six continents.", "Trusted by the Australian Defence Force."];
 
 export default function Home() {
   return (
     <>
       <Hero />
 
-      <section className="section" aria-labelledby="intro-title">
-        <div className={`container ${styles.intro}`}>
-          <div className={styles.introText}>
-            <p className="eyebrow">The Bruder approach</p>
-            <h2 id="intro-title">Engineered First, Then Finished By Hand</h2>
-            <p className="lede">
-              Each Bruder starts with the chassis and suspension, then the systems that let you stay out longer. The finish
-              follows. We show the figures behind every decision, so you can judge the engineering for yourself.
-            </p>
-            <Link href="/pillars/engineering" className="btn btn-text">
-              How a Bruder is engineered
-            </Link>
-          </div>
-          <Moodboard wide="redEarth" life="bench" macro="emboss" caption="Landscape, interior, detail. Brand guide photography." />
-        </div>
-      </section>
-
-      <section className={`section ${styles.range}`} aria-labelledby="range-title">
+      <section className={styles.statement} aria-label="Proof">
         <div className="container">
-          <div className={styles.head}>
-            <div>
-              <p className="eyebrow">The Machines</p>
-              <h2 id="range-title">Six Models, Two Series</h2>
-            </div>
-            <p className={styles.headText}>
-              ADX models are built for sustained remote travel. EXP models balance capability with a lighter tow. Compare them
-              side by side, or start a build.
-            </p>
-          </div>
-          <ul className={styles.cards}>
-            {MODELS.map((m) => (
-              <li key={m.id}>
-                <ModelCard model={m} />
-              </li>
+          <p className={styles.statementText}>
+            {STATEMENT.map((l, i) => (
+              <span key={l} style={{ animationDelay: `${i * 0.18}s` }}>
+                {l}
+              </span>
             ))}
-          </ul>
-          <div className={styles.rangeCtas}>
-            <Link href="/models#compare" className="btn btn-ghost">
-              Compare models
-            </Link>
-            <Link href="/configure" className="btn">
-              Start a build
-            </Link>
-          </div>
+          </p>
+          <p className={styles.statementNote}>
+            <span className="tag tag-verify">Claims to verify</span> Each statement needs a source before launch: Defence scope and dates, and the continents covered.
+          </p>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="tow-title">
-        <div className={`container ${styles.tow}`}>
+      <ScrollStory
+        label="The machine"
+        note="Brand guide studio photograph of a Bruder. Figures from the brief, to verify."
+        chapters={[
+          {
+            image: "studio",
+            camera: { zoom: 1.02, x: 50, y: 50 },
+            eyebrow: "The machine",
+            title: "Engineering Comes First",
+            body: <p>A Bruder starts with the chassis and suspension, then the systems that let you stay away longer. The finish follows. Nothing is added for show.</p>,
+          },
+          {
+            image: "studio",
+            camera: { zoom: 1.75, x: 63, y: 76 },
+            eyebrow: "Suspension",
+            title: "Proven In Service",
+            body: <p>Independent suspension built for corrugations, rock steps and loaded travel over thousands of kilometres. The same approach is trusted in Defence use.</p>,
+            verify: true,
+          },
+          {
+            image: "studio",
+            camera: { zoom: 1.6, x: 58, y: 18 },
+            eyebrow: "Power",
+            title: "Stay Out Longer",
+            body: <p>A lithium system and roof solar sized for weeks away from mains power, with the air conditioner and induction cooking running off-grid.</p>,
+            figures: [
+              { value: 900, unit: "Ah", label: "Lithium storage" },
+              { value: 1600, unit: "W", label: "Solar" },
+            ],
+            verify: true,
+          },
+          {
+            image: "interior",
+            camera: { zoom: 1.12, x: 50, y: 55 },
+            eyebrow: "Inside",
+            title: "Panoramic Living",
+            body: <p>Large windows, a full kitchen and a bed with a view. Built by hand, in materials you choose.</p>,
+          },
+          {
+            image: "rockCrawl",
+            camera: { zoom: 1.15, x: 50, y: 40 },
+            eyebrow: "Proven",
+            title: "Where Roads Stop",
+            body: (
+              <p>
+                Tested on the tracks that break lesser trailers.{" "}
+                <Link href="/pillars/engineering" className="btn btn-text">
+                  See the engineering
+                </Link>
+              </p>
+            ),
+          },
+        ]}
+      />
+
+      <section id="range" className={styles.range} aria-labelledby="range-title">
+        <div className={`container ${styles.rangeHead}`}>
           <div>
-            <p className="eyebrow">Build & Tow</p>
-            <h2 id="tow-title">Your Build, Checked Against Your Vehicle</h2>
-            <p className="lede">
-              Add your tow vehicle as you configure. Every option shows its mass, and the check updates with each choice, so
-              you see the effect of a second water tank or a larger battery before you enquire.
-            </p>
-            <ul className={styles.points}>
-              <li>Option masses shown on every choice, not in footnotes</li>
-              <li>Limits listed with the rating, your build figure and the margin</li>
-              <li>No sign-in needed to see the result</li>
-            </ul>
-            <Link href="/configure" className="btn">
-              Configure and check
+            <p className="eyebrow">The Machines</p>
+            <h2 id="range-title" className={styles.big}>
+              Six Machines, Two Series
+            </h2>
+          </div>
+          <div className={styles.rangeSide}>
+            <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
+            <Link href="/models#compare" className="btn btn-ghost">
+              Compare the range
             </Link>
           </div>
-          <figure className={styles.towDemo} aria-label="Example tow check result, demo data">
-            <div className={styles.towHead}>
-              <StateIcon state="check" />
-              <span>Check required</span>
-              <span className="tag tag-demo">Demo data</span>
-            </div>
-            <dl className={styles.towRows}>
-              <div>
-                <dt>Braked towing capacity</dt>
-                <dd>
-                  <span>Limit 3,000 kg</span>
-                  <span>Build 2,780 kg</span>
-                  <span>Margin 220 kg</span>
-                </dd>
-              </div>
-              <div>
-                <dt>Tow ball mass</dt>
-                <dd>
-                  <span>Limit 300 kg</span>
-                  <span>Build 278 kg</span>
-                  <span>Margin 22 kg</span>
-                </dd>
-              </div>
-            </dl>
-            <figcaption className="source">Illustration only. Demo dataset, 4 Dec 2026.</figcaption>
-          </figure>
+        </div>
+        <RangeRail />
+      </section>
+
+      <section className={styles.tow} aria-labelledby="tow-title">
+        <Media slot="dust" kind="engineering" ratio="auto" className={styles.towBg} sizes="100vw" />
+        <div className={`container ${styles.towInner}`}>
+          <div className={styles.towHead}>
+            <p className="eyebrow">Tow-Match</p>
+            <h2 id="tow-title" className={styles.big}>
+              Can Your Vehicle Tow It?
+            </h2>
+            <p className="lede">The question every buyer asks first. Choose a Bruder, how you will travel and your vehicle. Tow-Match adds the mass of every option and answers instantly.</p>
+          </div>
+          <TowQuick />
         </div>
       </section>
 
-      <section className={`section ${styles.proofSection}`} aria-labelledby="proof-title">
-        <div className="container">
-          <p className="eyebrow">Proven In Use</p>
-          <h2 id="proof-title" className={styles.proofTitle}>
-            Where Bruders Have Been
+      <MoodBlock id="world-title" wide="hero" life="lifestyle" macro="leather" eyebrow="The World" title="Cape To Cape" caption="Brand guide photography. Expedition film to follow.">
+        <p>A 20,000 km world-record expedition from one cape to another, made into a feature film. Follow the route, the people and the machine as it happens.</p>
+        <span className="tag tag-verify">Route, record and dates to verify</span>
+        <div className={styles.inlineCapture}>
+          <CaptureForm id="journey" inline />
+        </div>
+      </MoodBlock>
+
+      <RegionFeature />
+
+      <MoodBlock id="own-title" flip wide="grassDusk" life="bedroom" macro="emboss" eyebrow="Ownership" title="Owned For The Long Term">
+        <p>A walk-through of every system at handover, servicing in your region and a pre-owned programme that shows what a Bruder is still worth years later.</p>
+        <div className={styles.row}>
+          <CaptureButton id="tour" className="btn" label="Book a tour" />
+          <Link href="/pillars/ownership" className="btn btn-text">
+            Ownership and care
+          </Link>
+        </div>
+      </MoodBlock>
+
+      <section className={styles.community} aria-labelledby="community-title">
+        <div className={`container ${styles.communityInner}`}>
+          <div>
+            <p className="eyebrow">The community</p>
+            <h2 id="community-title" className={styles.big}>
+              Belong Before You Buy
+            </h2>
+            <p className="lede">
+              More than a million people follow where Bruders go. Join them for owner journeys, new builds and invitations to events. <span className="tag tag-verify">Audience figure to verify</span>
+            </p>
+          </div>
+          <CaptureForm id="community" inline />
+        </div>
+      </section>
+
+      <section className={styles.final} aria-labelledby="final-title">
+        <div className={`container ${styles.finalInner}`}>
+          <h2 id="final-title" className={styles.big}>
+            Ready To Commission Yours?
           </h2>
-          <ul className={styles.proof}>
-            {PROOF.map((p) => (
-              <li key={p.fact}>
-                <p className={styles.proofFact}>{p.fact}</p>
-                <p className={styles.proofDetail}>{p.detail}</p>
-                <span className="tag tag-verify">Copy to verify</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="pillars-title">
-        <div className="container">
-          <p className="eyebrow">Explore</p>
-          <h2 id="pillars-title" className={styles.pillarsTitle}>
-            More From Bruder
-          </h2>
-          <ul className={styles.pillars}>
-            {PILLARS.map((p) => (
-              <li key={p.slug} className={styles.pillar}>
-                <Media slot={PILLAR_CONTENT[p.slug].image} kind={PILLAR_CONTENT[p.slug].kind} ratio="4 / 3" compact sizes="(max-width: 760px) 100vw, 33vw" />
-                <h3>
-                  <Link href={`/pillars/${p.slug}`} className={styles.pillarLink}>
-                    {p.label}
-                  </Link>
-                </h3>
-                <p>{PILLAR_CONTENT[p.slug].summary}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className={styles.advisor} aria-labelledby="advisor-title">
-        <div className={`container ${styles.advisorInner}`}>
-          <h2 id="advisor-title">Speak To A Bruder Advisor</h2>
-          <p className="lede">Tell us where you plan to travel and what you tow with. An advisor will reply with a considered answer.</p>
-          <div className={styles.rangeCtas}>
-            <Link href="/enquire?intent=advisor" className="btn">
-              Arrange a conversation
+          <p className="lede">Every Bruder is built to order, in sequence. Specify yours, or tell an advisor what you need and where you plan to go.</p>
+          <div className={styles.row}>
+            <Link href="/configure" className="btn">
+              Spec your build
             </Link>
+            <CaptureButton id="advisor" label="Speak to an advisor" />
+            <CaptureButton id="bespoke" className="btn btn-text" label="Bespoke enquiry" />
           </div>
         </div>
       </section>

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CAPTURE, LADDER } from "@/lib/leads";
+import { REGION_CONTENT } from "@/lib/regions";
+import { REGIONS } from "@/lib/data";
 import styles from "./notes.module.css";
 
 export const metadata: Metadata = {
@@ -10,7 +13,7 @@ export const metadata: Metadata = {
 const QUESTIONS = [
   {
     title: "Phasing",
-    body: "The brief places Tow-Match in Phase 1, Spec Your Build in Phase 2 and deposits in Phase 3. The client now treats the configurator as the immediate design priority. Does configurator-first change what launches in Phase 1?",
+    body: "The brief places Tow-Match in Phase 1, Spec Your Build in Phase 2 and deposits in Phase 3. This prototype now leads with the Phase 1 flagship: cinematic home and model pages, a standalone Tow-Match, the capture ladder and region content. The configurator stays as a Phase 2 preview. Please confirm this order.",
   },
   {
     title: "CRM",
@@ -29,6 +32,18 @@ const QUESTIONS = [
     body: "The brand guide contains Lorem ipsum text, a Klaviyo template marked XXX and a See More HERE link. None of these is used as content. Final copy and templates are needed.",
   },
   { title: "Schedule", body: "The October 2026 Phase 1 launch target needs reconfirming." },
+  {
+    title: "Capture points and scoring",
+    body: "The brief's Figure 4 lists seven capture points, but it is an image whose labels could not be read. The ladder below is our reading of the brief text. Please confirm the seven points, their tiers, the scoring weights and where each one routes.",
+  },
+  {
+    title: "Luxury wording",
+    body: "The brand guide positions Bruder as Rugged Luxury, while the brief says never to lead with the word luxury. The prototype follows the brief and does not use it in headings or body copy. Please confirm.",
+  },
+  {
+    title: "Proof claims",
+    body: "The home page states the Defence, six continents, 20,000 km record and million-strong community claims from the brief, each marked to verify. Sources and approved wording are needed before launch.",
+  },
   {
     title: "Porsche reference",
     body: "configurator.porsche.com/en-AU redirects to the 2027 Taycan. Please confirm that was the intended reference. It was used for interaction patterns only.",
@@ -114,6 +129,59 @@ export default function NotesPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="l-title" className={styles.section}>
+        <h2 id="l-title">Lead Capture Ladder</h2>
+        <p>Seven capture points, ordered by intent. Every one uses the same short form and records the tier, track and route. Nothing is sent: the CRM is not built.</p>
+        <table className={styles.table}>
+          <caption className="visually-hidden">Capture points with tier, track and where they appear</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rung</th>
+              <th scope="col">Capture point</th>
+              <th scope="col">Tier</th>
+              <th scope="col">Track</th>
+            </tr>
+          </thead>
+          <tbody>
+            {LADDER.map((id) => (
+              <tr key={id}>
+                <td>{CAPTURE[id].rung}</td>
+                <th scope="row">{CAPTURE[id].label}</th>
+                <td>{CAPTURE[id].tier}</td>
+                <td>{CAPTURE[id].track}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="hint">A purchase within 12 months raises a lead one tier; more than two years lowers it one tier. Demo weights.</p>
+      </section>
+
+      <section aria-labelledby="r-title" className={styles.section}>
+        <h2 id="r-title">Region Content</h2>
+        <p>The region is detected from the time zone on the first visit and can be changed at any time. It reorders the range, changes the terms, units and tow vehicle list, and routes enquiries.</p>
+        <table className={styles.table}>
+          <caption className="visually-hidden">Lead models, emphasis and routing for each region</caption>
+          <thead>
+            <tr>
+              <th scope="col">Region</th>
+              <th scope="col">Lead models</th>
+              <th scope="col">Next step</th>
+              <th scope="col">Routed to</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REGIONS.map((r) => (
+              <tr key={r.id}>
+                <th scope="row">{r.label}</th>
+                <td>{REGION_CONTENT[r.id].lead.join(", ")}</td>
+                <td>{REGION_CONTENT[r.id].cta.label}</td>
+                <td>{REGION_CONTENT[r.id].route}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section aria-labelledby="f-title" className={styles.section}>
