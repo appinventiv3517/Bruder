@@ -6,8 +6,10 @@
  * wordmark, and each viewBox was cropped to the mark. No path or colour was
  * changed. The files are CMYK, so the red renders at about #E02827.
  *
- * Photography: extracted from the New Bruder RV Brand Guidelines PDF
- * (pdfimages), resized to at most 1600 px wide. Model-specific renders and
+ * Photography: the original JPEGs embedded in the New Bruder RV Brand
+ * Guidelines PDF (pdfimages), copied without re-encoding. The largest is
+ * 1,672 px wide and several are under 900 px, so components only fill the
+ * screen with photographs at least 1,400 px wide (see `isLarge`). Model-specific renders and
  * option imagery were not supplied: slots for them stay null and render a
  * labelled placeholder, or use a brand photograph marked as representative.
  */
@@ -25,6 +27,8 @@ export interface ImageSlot {
   tone: "dusk" | "earth" | "river" | "forest" | "interior" | "macro" | "leather";
   /** Shown on the image when it stands in for something not yet supplied. */
   note?: string;
+  /** Native width in pixels. */
+  w?: number;
 }
 
 export const LOGO = {
@@ -70,14 +74,25 @@ export const IMAGES: Record<string, ImageSlot> = {
   modelRender: { src: null, alt: "Model render", source: "Not supplied: model renders", tone: "dusk" },
 };
 
+/** Native widths of the supplied photographs. */
+const WIDTHS: Record<string, number> = {
+  hero: 1672, interior: 1672, lifestyle: 1672, grassDusk: 1536, dust: 1452, redEarth: 1440, river: 1441, dune: 1440,
+  bedroom: 1440, interiorBright: 1440, rockCrawl: 1440, chassis: 1440, kitchen: 1179, studio: 1152, beachConvoy: 882,
+  interiorDark: 816, forest: 800, emboss: 651, redAerial: 515, leather: 514, bench: 412,
+};
+for (const [k, w] of Object.entries(WIDTHS)) if (IMAGES[k]) IMAGES[k].w = w;
+
 /** Representative brand images per model until model photography is supplied. */
 export const MODEL_IMAGES: Record<string, ImageSlot> = {
   "ADX-21": { ...IMAGES.grassDusk, note: REP },
-  "ADX-18": { ...IMAGES.studio, note: REP },
+  "ADX-18": { ...IMAGES.river, note: REP },
   "EXP-10": { ...IMAGES.dune, note: REP },
   "EXP-8": { ...IMAGES.dust, note: REP },
-  "EXP-7": { ...IMAGES.forest, note: REP },
+  "EXP-7": { ...IMAGES.rockCrawl, note: REP },
   "EXP-4": { ...IMAGES.redEarth, note: REP },
 };
+
+/** True when a photograph is large enough to fill a desktop screen. */
+export const isLarge = (slot: string) => (imageFor(slot).w ?? 0) >= 1400;
 
 export const imageFor = (key: string) => MODEL_IMAGES[key] ?? IMAGES[key] ?? IMAGES.modelRender;

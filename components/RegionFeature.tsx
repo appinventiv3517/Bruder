@@ -9,7 +9,7 @@ import { useRegion } from "./RegionProvider";
 import { CaptureButton } from "./Capture";
 import styles from "./RegionFeature.module.css";
 
-const SCENE = { au: "redEarth", na: "grassDusk", eu: "forest", uae: "dune", global: "beachConvoy" } as const;
+const SCENE = { au: "redEarth", na: "grassDusk", eu: "river", uae: "dune", global: "hero" } as const;
 
 /** What changes by region: lead models, terms, routes and the next step. */
 export function RegionFeature() {
