@@ -18,7 +18,7 @@ export function RegionFeature() {
   const img = IMAGES[SCENE[region.id]];
 
   return (
-    <section className={styles.wrap} aria-labelledby="region-title" key={region.id}>
+    <section className={styles.wrap} aria-labelledby="region-title" key={region.id} data-scrub>
       {img.src && <Image src={img.src} alt="" fill sizes="100vw" className={styles.img} />}
       <div className={styles.shade} aria-hidden="true" />
       <div className={`container ${styles.inner}`}>

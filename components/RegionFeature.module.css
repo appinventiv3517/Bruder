@@ -13,6 +13,9 @@
 .img {
   object-fit: cover;
   z-index: -2;
+  /* Arriving: from close up to full frame, drifting a little as it passes. */
+  scale: calc(1.2 - var(--sn, 1) * 0.2);
+  translate: 0 calc((var(--sp, 0.5) - 0.5) * -6%);
 }
 .shade {
   position: absolute;

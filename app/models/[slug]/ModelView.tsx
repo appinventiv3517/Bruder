@@ -22,7 +22,7 @@ export function ModelView({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className={styles.cine} aria-labelledby="model-title" data-fx="off">
+      <section className={styles.cine} aria-labelledby="model-title" data-fx="off" data-scrub>
         {hero.src && <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} />}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>

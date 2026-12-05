@@ -42,7 +42,7 @@ export function Hero() {
   const [paused, setPaused] = useState(false);
 
   return (
-    <section className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off">
+    <section className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off" data-scrub>
       {IMAGES.hero.src ? (
         <div className={styles.scene}>
           <div className={styles.photo}>

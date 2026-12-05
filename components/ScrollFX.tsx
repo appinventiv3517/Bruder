@@ -9,6 +9,13 @@ import { useEffect } from "react";
  *   follow each other, and photographs open like a curtain while settling.
  * - Parallax: large photographs drift a little slower than the page.
  * - Progress: a thin line under the header shows how far down the page you are.
+ * - Scrub: elements marked data-scrub receive their scroll position as CSS
+ *   variables, so their motion follows the scroll bar rather than playing once:
+ *     --sn  0 to 1 as the element's top travels up the viewport (entering)
+ *     --sp  0 to 1 across the whole pass through the viewport
+ *     --se  0 to 1 as the element scrolls away off the top (leaving)
+ *   Styles read them with a fallback that is the finished state, so nothing
+ *   depends on script or motion to be seen.
  *
  * Content is visible without script; the `fx` class is only added when motion
  * is allowed. Sections that animate themselves opt out with data-fx="off".
@@ -59,9 +66,11 @@ export function ScrollFX() {
     );
 
     const parallax = new Set<HTMLElement>();
+    const scrubs = new Set<HTMLElement>();
     const marked = new WeakSet<Element>();
 
     const scan = () => {
+      main.querySelectorAll<HTMLElement>("[data-scrub]").forEach((el) => scrubs.add(el));
       const all = [...main.querySelectorAll(TARGETS)].filter((el) => !el.closest(SKIP));
       for (const el of all) {
         if (marked.has(el)) continue;
@@ -112,6 +121,18 @@ export function ScrollFX() {
         const p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
         el.style.setProperty("--fx-y", `${(p * 6).toFixed(2)}%`);
       }
+      const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v).toFixed(3);
+      for (const el of scrubs) {
+        if (!el.isConnected) {
+          scrubs.delete(el);
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+        el.style.setProperty("--sn", clamp((vh - r.top) / vh));
+        el.style.setProperty("--sp", clamp((vh - r.top) / (vh + r.height)));
+        el.style.setProperty("--se", clamp(-r.top / Math.max(1, r.height)));
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -125,6 +146,7 @@ export function ScrollFX() {
       pending = requestAnimationFrame(() => {
         pending = 0;
         scan();
+        tick();
       });
     });
     mo.observe(main, { childList: true, subtree: true });

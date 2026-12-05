@@ -77,6 +77,8 @@
 .photoImg {
   object-fit: cover;
   object-position: 50% 58%;
+  /* Leaving the hero: the camera moves in on the machine. */
+  scale: calc(1 + var(--se, 0) * 0.14);
 }
 /* Darken only the sky above and the water below; the middle band, where the
    trailer and vehicle stand, stays as photographed. */
@@ -140,6 +142,18 @@
 .bottom {
   display: grid;
   gap: var(--s4);
+}
+/* Leaving the hero: the headline lifts faster than the actions, both fade. */
+.top {
+  translate: 0 calc(var(--se, 0) * -28svh);
+  opacity: calc(1 - var(--se, 0) * 1.8);
+}
+.bottom {
+  translate: 0 calc(var(--se, 0) * -12svh);
+  opacity: calc(1 - var(--se, 0) * 2.2);
+}
+.meta {
+  opacity: calc(1 - var(--se, 0) * 3);
 }
 .bottom {
   grid-row: 3;

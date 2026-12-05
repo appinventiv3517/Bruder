@@ -1,0 +1,39 @@
+.band {
+  overflow: hidden;
+  padding-block: clamp(3rem, 8vw, 7rem);
+  display: grid;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  border-top: 1px solid var(--line);
+}
+.row {
+  margin: 0;
+  display: flex;
+  width: max-content;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-size: clamp(3rem, 1rem + 7vw, 8.5rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  /* Follows the scroll bar; at rest (no script) the line sits still. */
+  translate: calc(var(--sp, 0.5) * -22%) 0;
+}
+.reverse {
+  translate: calc(-22% + var(--sp, 0.5) * 22%) 0;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+}
+.row span {
+  display: inline-flex;
+  align-items: center;
+}
+.row:not(.reverse) span {
+  color: var(--text);
+}
+.row i {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.06em;
+  margin-inline: 0.45em;
+  background: var(--accent);
+}

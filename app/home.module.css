@@ -21,17 +21,26 @@
   letter-spacing: 0.02em;
   display: grid;
 }
-.statementText span:nth-child(2) {
+.sline {
+  display: block;
+}
+.sline:nth-child(2) {
   color: var(--text-muted);
   padding-left: 8vw;
 }
-.statementText span:nth-child(3) {
+.sline:nth-child(3) {
   padding-left: 16vw;
 }
 @media (max-width: 760px) {
-  .statementText span:nth-child(n) {
+  .sline:nth-child(n) {
     padding-left: 0;
   }
+}
+/* Each word lights as the block rises from 85% to 25% of the screen height.
+   With no script, --sn falls back to 1 and every word is lit. */
+.word {
+  opacity: clamp(0.16, calc((var(--sn, 1) - 0.15) * 1.7 * var(--n) - var(--i)), 1);
+  transition: opacity 0.25s linear;
 }
 .statementNote {
   margin-top: var(--s6);
@@ -85,6 +94,9 @@
   inset: 0;
   z-index: -2;
   height: 100%;
+  /* Arriving: the landscape eases from close up to full frame. */
+  transform: scale(calc(1.22 - var(--sn, 1) * 0.22));
+  transform-origin: 50% 40%;
 }
 .tow::after {
   content: "";
@@ -140,6 +152,10 @@
   gap: var(--s5);
   justify-items: start;
 }
+/* Arriving: the closing line draws its letters together. */
+.final .big {
+  letter-spacing: calc(0.02em + (1 - var(--sn, 1)) * 0.22em);
+}
 
 /* Spec Your Build */
 .spec {
@@ -193,9 +209,16 @@
 .specVisual:focus-visible {
   outline-offset: -6px;
 }
+/* Arriving: the trailer slides in, then its hotspots switch on in turn. */
+.specVisual > [data-media] {
+  translate: calc((1 - var(--sn, 1)) * 18%) 0;
+  opacity: calc(0.2 + var(--sn, 1) * 1.2);
+}
 .dot {
   position: absolute;
   transform: translate(-50%, -50%);
+  opacity: clamp(0, calc((var(--sn, 1) - 0.42 - var(--k, 0) * 0.07) * 9), 1);
+  scale: clamp(0.4, calc((var(--sn, 1) - 0.42 - var(--k, 0) * 0.07) * 9), 1);
   display: flex;
   align-items: center;
   gap: var(--s2);
@@ -224,9 +247,9 @@
   background: rgba(0, 0, 0, 0.7);
   padding: 0.15em 0.5em;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity var(--med) var(--ease), transform var(--med) var(--ease);
+  /* Labels follow their dot a moment later, so touch screens see them too. */
+  opacity: clamp(0, calc((var(--sn, 1) - 0.52 - var(--k, 0) * 0.07) * 9), 1);
+  translate: calc((1 - clamp(0, calc((var(--sn, 1) - 0.52 - var(--k, 0) * 0.07) * 9), 1)) * -8px) 0;
 }
 .specVisual:hover .dot b,
 .specVisual:focus-visible .dot b {

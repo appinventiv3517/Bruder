@@ -7,9 +7,13 @@ import { TowQuick } from "@/components/TowQuick";
 import { RegionFeature } from "@/components/RegionFeature";
 import { CaptureButton, CaptureForm } from "@/components/Capture";
 import { Media } from "@/components/Media";
+import { Marquee } from "@/components/Marquee";
+import type { CSSProperties } from "react";
 import styles from "./home.module.css";
 
 const STATEMENT = ["Engineered in Australia.", "Tested across six continents.", "Trusted by the Australian Defence Force."];
+const WORDS = STATEMENT.map((l) => l.split(" "));
+const WORD_COUNT = WORDS.flat().length;
 
 export default function Home() {
   return (
@@ -18,13 +22,21 @@ export default function Home() {
 
       <section className={styles.statement} aria-label="Proof">
         <div className="container">
-          <div className={styles.statementText}>
-            {STATEMENT.map((l) => (
-              <span key={l} data-reveal="title">
-                {l}
-              </span>
-            ))}
-          </div>
+          {/* Words light up one by one as the reader scrolls through them. */}
+          <p className={styles.statementText} data-scrub data-fx="off" style={{ "--n": WORD_COUNT } as CSSProperties}>
+            {WORDS.map((line, li) => {
+              const start = WORDS.slice(0, li).flat().length;
+              return (
+                <span key={li} className={styles.sline}>
+                  {line.map((w, wi) => (
+                    <span key={wi} className={styles.word} style={{ "--i": start + wi } as CSSProperties}>
+                      {w}{" "}
+                    </span>
+                  ))}
+                </span>
+              );
+            })}
+          </p>
           <p className={styles.statementNote}>
             <span className="tag tag-verify">Claims to verify</span> Each statement needs a source before launch: Defence scope and dates, and the continents covered.
           </p>
@@ -107,7 +119,7 @@ export default function Home() {
         />
       </section>
 
-      <section className={styles.tow} aria-labelledby="tow-title">
+      <section className={styles.tow} aria-labelledby="tow-title" data-scrub>
         <Media slot="dust" kind="engineering" ratio="auto" className={styles.towBg} sizes="100vw" />
         <div className={`container ${styles.towInner}`}>
           <div className={styles.towHead}>
@@ -146,15 +158,15 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <Link href="/configure" className={styles.specVisual} aria-label="Open the configurator">
+          <Link href="/configure" className={styles.specVisual} aria-label="Open the configurator" data-scrub>
             <Media slot="studio" kind="engineering" ratio="1152 / 683" sizes="(max-width: 860px) 100vw, 55vw" />
             {[
               ["Roof", 60, 21],
               ["Side lockers", 66, 44],
               ["Rear", 27, 49],
               ["Running gear", 64, 70],
-            ].map(([l, x, y]) => (
-              <span key={l as string} className={styles.dot} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true">
+            ].map(([l, x, y], k) => (
+              <span key={l as string} className={styles.dot} style={{ left: `${x}%`, top: `${y}%`, "--k": k } as CSSProperties} aria-hidden="true">
                 <i />
                 <b>{l}</b>
               </span>
@@ -198,7 +210,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={styles.final} aria-labelledby="final-title">
+      <Marquee lines={["Built for the places roads stop", "Engineered in Australia"]} />
+
+      <section className={styles.final} aria-labelledby="final-title" data-scrub>
         <div className={`container ${styles.finalInner}`}>
           <h2 id="final-title" className={styles.big}>
             Ready To Commission Yours?

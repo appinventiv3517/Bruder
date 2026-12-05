@@ -233,6 +233,16 @@
   object-fit: cover;
   z-index: -2;
   animation: breathe 40s ease-in-out infinite alternate;
+  scale: calc(1 + var(--se, 0) * 0.16);
+}
+/* Leaving: the model name grows towards the reader and fades into the story. */
+.cineText {
+  translate: 0 calc(var(--se, 0) * -16svh);
+  opacity: calc(1 - var(--se, 0) * 1.9);
+}
+.giant {
+  scale: calc(1 + var(--se, 0) * 0.3);
+  transform-origin: left bottom;
 }
 @keyframes breathe {
   from {
