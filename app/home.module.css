@@ -47,12 +47,17 @@
 .range {
   padding-block: clamp(5rem, 10vw, 8rem);
 }
+/* The pinned rail manages its own space on large screens. */
+@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .range {
+    padding-block: clamp(2rem, 4vw, 4rem);
+  }
+}
 .rangeHead {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: var(--s6);
   align-items: end;
-  margin-bottom: var(--s7);
 }
 .rangeHead > div {
   display: grid;

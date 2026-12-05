@@ -87,21 +87,24 @@ export default function Home() {
       />
 
       <section id="range" className={styles.range} aria-labelledby="range-title">
-        <div className={`container ${styles.rangeHead}`}>
-          <div>
-            <p className="eyebrow">The Machines</p>
-            <h2 id="range-title" className={styles.big}>
-              Six Machines, Two Series
-            </h2>
-          </div>
-          <div className={styles.rangeSide}>
-            <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
-            <Link href="/models#compare" className="btn btn-ghost">
-              Compare the range
-            </Link>
-          </div>
-        </div>
-        <RangeRail />
+        <RangeRail
+          head={
+            <div className={styles.rangeHead}>
+              <div>
+                <p className="eyebrow">The Machines</p>
+                <h2 id="range-title" className={styles.big}>
+                  Six Machines, Two Series
+                </h2>
+              </div>
+              <div className={styles.rangeSide}>
+                <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
+                <Link href="/models#compare" className="btn btn-ghost">
+                  Compare the range
+                </Link>
+              </div>
+            </div>
+          }
+        />
       </section>
 
       <section className={styles.tow} aria-labelledby="tow-title">
