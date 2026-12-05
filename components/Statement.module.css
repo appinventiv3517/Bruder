@@ -3,14 +3,24 @@
   margin: 0;
   padding: 0;
   display: grid;
+  border-bottom: 1px solid var(--line);
 }
 .row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(8rem, 2fr) minmax(0, 9fr);
   gap: var(--s5);
-  align-items: baseline;
+  align-items: start;
   padding-block: clamp(1.5rem, 3.2vw, 2.75rem);
+
+  /*
+   * Scroll variables from ScrollFX, per row. Fallbacks are the finished state.
+   * --a  arrival, 0 to 1 as the row rises from 90% to 55% of the screen
+   * --f  focus, 1 while the row is near the middle of the screen
+   */
+  --a: clamp(0, calc((var(--sn, 1) - 0.1) / 0.35), 1);
+  --d: max(calc(var(--sp, 0.5) - 0.5), calc(0.5 - var(--sp, 0.5)));
+  --f: clamp(0, calc((0.36 - var(--d)) / 0.2), 1);
 }
 @media (max-width: 760px) {
   .row {
@@ -19,17 +29,7 @@
   }
 }
 
-/*
- * --l is how far along an element is, 0 to 1. Words resolve in reading order
- * as the block rises from about 85% to 25% of the screen height. With no
- * script --sn falls back to 1, so everything is in its finished state.
- */
-.row,
-.word {
-  --l: clamp(0, calc((var(--sn, 1) - 0.15) * 1.7 * var(--n) - var(--i)), 1);
-}
-
-/* A hairline draws across the top of each row as it is reached. */
+/* A hairline draws across the top of each row as it arrives. */
 .rule {
   position: absolute;
   top: 0;
@@ -38,10 +38,23 @@
   height: 1px;
   background: var(--line-strong);
   transform-origin: left;
-  transform: scaleX(calc(0.04 + var(--l) * 0.96));
+  transform: scaleX(calc(0.04 + var(--a) * 0.96));
   transition: transform 0.9s var(--ease);
 }
 
+.side {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+@media (max-width: 760px) {
+  .side {
+    grid-auto-flow: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+}
 .meta {
   margin: 0;
   display: flex;
@@ -49,12 +62,33 @@
   align-items: baseline;
   font-size: var(--size-small);
   color: var(--text-subtle);
-  opacity: calc(0.3 + var(--l) * 0.7);
-  transition: opacity 0.6s linear;
+  opacity: calc(0.35 + var(--f) * 0.65);
+  transition: opacity 0.5s linear;
 }
 .num {
   font-family: var(--font-heading);
   color: var(--accent);
+}
+
+/* The row's photograph opens upwards while the row has focus. */
+.thumb {
+  position: relative;
+  display: block;
+  width: clamp(120px, 11vw, 180px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  clip-path: inset(calc((1 - var(--f)) * 100%) 0 0 0);
+  transition: clip-path 0.7s var(--ease);
+}
+@media (max-width: 760px) {
+  .thumb {
+    width: 96px;
+  }
+}
+.thumbImg {
+  object-fit: cover;
+  scale: calc(1.25 - var(--f) * 0.25);
+  transition: scale 1.2s var(--ease);
 }
 
 .text {
@@ -65,14 +99,23 @@
   line-height: 1.08;
   letter-spacing: 0.02em;
   color: #77776f;
+  /* Rows away from the middle of the screen step back. */
+  opacity: calc(0.32 + var(--f) * 0.68);
+  transition: opacity 0.5s linear;
 }
+
+/* Words resolve from a soft blur in reading order as the row arrives. */
 .word {
+  --l: clamp(0, calc(var(--a) * (var(--n) + 1) - var(--i)), 1);
   display: inline-block;
   opacity: max(0.12, var(--l));
   translate: 0 calc((1 - var(--l)) * 0.18em);
   filter: blur(calc((1 - var(--l)) * 5px));
   transition: opacity 0.4s linear, translate 0.6s var(--ease), filter 0.4s linear;
 }
+
+/* The claim brightens from grey to white as it takes focus, word by word. */
 .strong {
-  color: var(--text);
+  color: color-mix(in srgb, var(--text) calc(clamp(0, calc(var(--f) * 1.6 - var(--i) * 0.12), 1) * 100%), #77776f);
+  transition: color 0.5s linear;
 }

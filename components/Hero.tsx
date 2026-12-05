@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
 import { useRegion } from "./RegionProvider";
@@ -40,9 +40,33 @@ function TrailerSilhouette() {
 export function Hero() {
   const { region } = useRegion();
   const [paused, setPaused] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  // On desktop the landscape shifts a little with the pointer, as if seen
+  // through a lens. Off for touch, coarse pointers and reduced motion.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ok = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (!ok.matches) return;
+    let raf = 0;
+    const on = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        el.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      });
+    };
+    el.addEventListener("pointermove", on);
+    return () => {
+      el.removeEventListener("pointermove", on);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
-    <section className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off" data-scrub>
+    <section ref={ref} className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off" data-scrub>
       {IMAGES.hero.src ? (
         <div className={styles.scene}>
           <div className={styles.photo}>
@@ -68,7 +92,14 @@ export function Hero() {
         <div className={styles.top}>
           <p className="eyebrow">Expedition trailers, engineered in Australia</p>
           <h1 id="hero-title" className={styles.title}>
-            Built For The Places <span className={styles.nowrap}>Roads Stop</span>
+            <span className={styles.mask}>
+              <span>Built For The</span>
+            </span>{" "}
+            <span className={styles.mask}>
+              <span>
+                Places <span className={styles.nowrap}>Roads Stop</span>
+              </span>
+            </span>
           </h1>
         </div>
         <div className={styles.bottom}>
@@ -83,6 +114,8 @@ export function Hero() {
         </div>
         </div>
       </div>
+
+      <span className={styles.cue} aria-hidden="true" />
 
       <div className={styles.meta}>
         <span className={styles.credit}>{IMAGES.hero.src ? "Brand guide photography. Hero film to follow" : "Placeholder scene. Hero film or photograph pending"}</span>
