@@ -124,9 +124,9 @@ export default function Home() {
             <h2 id="spec-title" className={styles.big}>
               Configure Every Detail
             </h2>
-            <p className="lede">Choose a model, then the finish, running gear, power, interior and appliances. Every option shows its mass and price, the rules that link options are explained as you go, and the tow check updates with each choice.</p>
+            <p className="lede">Choose a model and your tow vehicle, then the finish, running gear, power, interior and appliances. Every option shows its mass and price, the rules that link options are explained as you go, and the tow check updates with each choice.</p>
             <ol className={styles.specSteps}>
-              {["Model", "Exterior", "Chassis and suspension", "Power and water", "Interior", "Appliances and comfort", "Tow vehicle", "Summary and build code"].map((s, i) => (
+              {["Model and tow vehicle", "Exterior", "Chassis and suspension", "Power and water", "Interior", "Appliances and comfort", "Summary and build code"].map((s, i) => (
                 <li key={s}>
                   <span>{String(i + 1).padStart(2, "0")}</span>
                   {s}
