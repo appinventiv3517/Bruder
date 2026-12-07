@@ -6,6 +6,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { MODELS, formatMass } from "@/lib/data";
 import { REGION_CONTENT } from "@/lib/regions";
 import { imageFor } from "@/lib/assets";
+import { subjectFor } from "@/lib/subjects";
 import { useRegion } from "./RegionProvider";
 import styles from "./RangeRail.module.css";
 
@@ -109,14 +110,19 @@ export function RangeRail({ head }: { head: ReactNode }) {
         <ul ref={track} className={styles.rail}>
           {ordered.map((m, i) => {
             const img = imageFor(m.id);
+            // Frame the photograph on its vehicle; the words sit below it.
+            const sub = subjectFor(img.file);
+            const pos = sub ? `${Math.round(((sub.box[0] + sub.box[2]) / 2) * 100)}% ${Math.round(((sub.box[1] + sub.box[3]) / 2) * 100)}%` : undefined;
             return (
               <li key={m.id} className={`${styles.item} ${pinned && i === active ? styles.on : ""}`}>
                 <article className={styles.card}>
-                  {img.src && <Image src={img.src} alt="" fill sizes="(max-width: 900px) 82vw, 34vw" className={styles.img} />}
-                  <div className={styles.shade} aria-hidden="true" />
-                  <p className={styles.num} aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
+                  <div className={styles.photo}>
+                    {img.src && <Image src={img.src} alt="" fill sizes="(max-width: 900px) 82vw, 34vw" className={styles.img} style={{ objectPosition: pos }} />}
+                    <div className={styles.shade} aria-hidden="true" />
+                    <p className={styles.num} aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </p>
+                  </div>
                   <div className={styles.body}>
                     <p className={styles.family}>
                       {m.family} series

@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(5rem, 12vw, 10rem);
+  padding-bottom: clamp(5rem, 12vw, 10rem);
   animation: fadeIn 1.2s var(--ease);
 }
 @keyframes fadeIn {
@@ -10,19 +10,27 @@
     opacity: 0.3;
   }
 }
+/* The region's landscape as a full-width band above the words, never under
+   them. */
+.band {
+  position: relative;
+  overflow: hidden;
+  height: clamp(300px, 56vw, 72svh);
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
 .img {
   object-fit: cover;
-  z-index: -2;
   /* Arriving: from close up to full frame, drifting a little as it passes. */
   scale: calc(1.2 - var(--sn, 1) * 0.2);
   translate: 0 calc((var(--sp, 0.5) - 0.5) * -6%);
 }
-.shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.2) 100%),
-    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 25%), linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 25%);
+@media (prefers-reduced-motion: reduce) {
+  .img {
+    scale: none;
+    translate: none;
+  }
 }
 .inner {
   display: grid;

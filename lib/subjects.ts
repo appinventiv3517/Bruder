@@ -1,6 +1,8 @@
 /**
  * Where the vehicles sit in each brand guide photograph that carries text.
  *
+ * Used by the heroes and the scroll stories.
+ *
  * Boxes are fractions of the photograph (x0, y0, x1, y1), measured on a 5 per
  * cent grid and drawn generously around the trailer, the tow vehicle and
  * anything attached (wheels, spare, splash). Heroes use them so that no text
@@ -23,6 +25,7 @@ export const SUBJECTS: Record<string, Subject> = {
   "grass-dusk": { w: 1536, h: 865, box: [0.235, 0.175, 0.8, 0.77] },
   "dust-plain": { w: 2400, h: 1339, box: [0.375, 0.345, 0.57, 0.475] },
   "pine-forest": { w: 800, h: 340, box: [0.15, 0.18, 0.78, 0.92] },
+  "studio-trailer": { w: 1152, h: 683, box: [0.165, 0.17, 0.795, 0.76] },
 };
 
 /** The subject for a photograph, by its file name without extension. */

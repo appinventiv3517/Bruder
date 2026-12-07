@@ -58,24 +58,28 @@
 .tow {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(5rem, 10vw, 9rem);
+  padding-bottom: clamp(5rem, 10vw, 9rem);
   overflow: hidden;
 }
+/* The landscape as a full-width band above the words, never under them. */
 .towBg {
-  position: absolute !important;
-  inset: 0;
-  z-index: -2;
-  height: 100%;
+  height: clamp(300px, 55.8vw, 72svh);
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  border-radius: 0 !important;
+  background: none !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 84%, transparent 100%);
+}
+.towBg img {
+  object-position: 47% 41%;
   /* Arriving: the landscape eases from close up to full frame. */
   transform: scale(calc(1.22 - var(--sn, 1) * 0.22));
-  transform-origin: 50% 40%;
+  transform-origin: 47% 41%;
 }
-.tow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 30%, rgba(11, 11, 11, 0.7) 70%, var(--canvas) 100%);
+@media (prefers-reduced-motion: reduce) {
+  .towBg img {
+    transform: none;
+  }
 }
 .towInner {
   display: grid;

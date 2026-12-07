@@ -35,9 +35,16 @@
   aspect-ratio: 3 / 4;
   overflow: hidden;
   display: grid;
-  align-items: end;
+  grid-template-rows: minmax(0, 1fr) auto;
   isolation: isolate;
   background: #111;
+}
+/* The photograph takes the top of the card and the words the foot, so no
+   text is ever laid over a vehicle. */
+.photo {
+  position: relative;
+  overflow: hidden;
+  z-index: -1;
 }
 
 /* Pinned: the stage holds the screen while the track moves across. */
@@ -103,7 +110,6 @@
 
 .img {
   object-fit: cover;
-  z-index: -2;
   transition: transform 1.6s var(--ease);
 }
 .card:hover .img,
@@ -114,8 +120,7 @@
 .shade {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.88) 42%, rgba(0, 0, 0, 0.4) 64%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, 0.3) 100%);
+  background: linear-gradient(0deg, #111 0%, rgba(17, 17, 17, 0) 22%), linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%);
 }
 .num {
   position: absolute;

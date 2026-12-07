@@ -5,6 +5,7 @@ import Image from "next/image";
 import { modelById } from "@/lib/data";
 import { REGION_CONTENT } from "@/lib/regions";
 import { IMAGES } from "@/lib/assets";
+import { subjectFor } from "@/lib/subjects";
 import { useRegion } from "./RegionProvider";
 import { CaptureButton } from "./Capture";
 import styles from "./RegionFeature.module.css";
@@ -16,11 +17,17 @@ export function RegionFeature() {
   const { region } = useRegion();
   const c = REGION_CONTENT[region.id];
   const img = IMAGES[SCENE[region.id]];
+  // The photograph is a band above the words, framed on its vehicles.
+  const sub = subjectFor(img.file);
+  const pos = sub ? `${Math.round(((sub.box[0] + sub.box[2]) / 2) * 100)}% ${Math.round(((sub.box[1] + sub.box[3]) / 2) * 100)}%` : undefined;
 
   return (
     <section className={styles.wrap} aria-labelledby="region-title" key={region.id} data-scrub>
-      {img.src && <Image src={img.src} alt="" fill sizes="100vw" className={styles.img} />}
-      <div className={styles.shade} aria-hidden="true" />
+      {img.src && (
+        <div className={styles.band}>
+          <Image src={img.src} alt="" fill sizes="100vw" className={styles.img} style={{ objectPosition: pos }} />
+        </div>
+      )}
       <div className={`container ${styles.inner}`}>
         <div className={styles.text}>
           <p className="eyebrow">{c.eyebrow}</p>
