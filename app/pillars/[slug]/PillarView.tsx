@@ -11,6 +11,11 @@ import { ModelCard } from "@/components/ModelCard";
 import { RegionTerms } from "@/components/RegionTerms";
 import styles from "./pillar.module.css";
 
+const SERIES = [
+  { family: "ADX", title: "ADX Series", line: "For long stays away from services, larger crews and corrugated roads. Expect a heavier tow." },
+  { family: "EXP", title: "EXP Series", line: "For couples and families who want a lighter tow and a wider choice of vehicles." },
+] as const;
+
 function SectionView({ s, i }: { s: Section; i: number }) {
   const id = `section-${i}`;
   if (s.type === "quote") {
@@ -32,15 +37,22 @@ function SectionView({ s, i }: { s: Section; i: number }) {
           <h2 id={id}>{s.title}</h2>
           {s.intro && <p className={styles.intro}>{s.intro}</p>}
         </div>
-        {s.type === "range" && (
-          <ul className={styles.grid3}>
-            {MODELS.map((m) => (
-              <li key={m.id}>
-                <ModelCard model={m} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {s.type === "range" &&
+          SERIES.map((g) => (
+            <div key={g.family} className={styles.series} aria-labelledby={`series-${g.family}`}>
+              <div className={styles.seriesHead}>
+                <h3 id={`series-${g.family}`}>{g.title}</h3>
+                <p>{g.line}</p>
+              </div>
+              <ul className={styles.grid3}>
+                {MODELS.filter((m) => m.family === g.family).map((m) => (
+                  <li key={m.id}>
+                    <ModelCard model={m} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         {s.type === "terms" && <RegionTerms />}
         {s.type === "steps" && (
           <ol className={styles.steps}>

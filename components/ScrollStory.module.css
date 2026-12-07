@@ -33,8 +33,10 @@
   inset: auto;
   width: 100%;
   aspect-ratio: 1152 / 683;
+  /* Keep the framed photograph to the right of the text column on wide screens. */
+  max-width: min(100%, 52vw);
   margin-left: auto;
-  margin-right: 4vw;
+  margin-right: 3vw;
   -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%);
   mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 62%, transparent 100%);
 }
@@ -47,6 +49,7 @@
     padding-top: 22svh;
   }
   .framed .camera {
+    max-width: 100%;
     margin-right: auto;
   }
 }

@@ -199,3 +199,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+.series + .series {
+  margin-top: var(--s8);
+}
+.seriesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s5);
+  padding-bottom: var(--s3);
+  margin-bottom: var(--s5);
+  border-bottom: 1px solid var(--line, #2a2a2a);
+}
+.seriesHead h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+  margin: 0;
+  padding-left: var(--s3);
+  border-left: 3px solid var(--accent);
+}
+.seriesHead p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
