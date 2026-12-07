@@ -61,14 +61,16 @@ export function TowMatch() {
 
   return (
     <div className={styles.page}>
-      <section ref={heroRef} className={styles.hero} aria-labelledby="tm-title">
-        {IMAGES.dust.src && <Image src={IMAGES.dust.src} alt="" fill priority sizes="100vw" className={styles.heroImg} data-hero-frame="" data-subject={IMAGES.dust.file} />}
+      <section ref={heroRef} className={styles.hero} aria-labelledby="tm-title" data-fx="off">
+        {IMAGES.dust.src && <Image src={IMAGES.dust.src} alt="" fill priority sizes="100vw" className={`${styles.heroImg} hero-photo`} data-hero-frame="" data-subject={IMAGES.dust.file} />}
         <div className={`container ${styles.heroText}`}>
-          <p className="eyebrow">Build & Tow</p>
+          <p className="eyebrow hero-rise">Build & Tow</p>
           <h1 id="tm-title" className={styles.title}>
-            Tow-Match
+            <span className="hero-mask">
+              <span>Tow-Match</span>
+            </span>
           </h1>
-          <p className={styles.lede}>Can your vehicle tow it, once it is built the way you want it? Choose a Bruder, choose how you will travel, and add your vehicle. The answer updates as you go.</p>
+          <p className={`${styles.lede} hero-rise hero-at-lede`}>Can your vehicle tow it, once it is built the way you want it? Choose a Bruder, choose how you will travel, and add your vehicle. The answer updates as you go.</p>
         </div>
       </section>
 

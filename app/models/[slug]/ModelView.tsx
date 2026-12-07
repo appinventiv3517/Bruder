@@ -33,13 +33,13 @@ export function ModelView({ slug }: { slug: string }) {
         data-scrub=""
       >
         {hero.src && (
-          <div className={styles.cineFrame} data-hero-frame="">
+          <div className={`${styles.cineFrame} hero-photo`} data-hero-frame="">
             <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-subject={hero.file} />
           </div>
         )}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>
-          <nav aria-label="Breadcrumb" className={styles.crumbs}>
+          <nav aria-label="Breadcrumb" className={`${styles.crumbs} hero-rise hero-at-crumbs`}>
             <ol>
               <li>
                 <Link href="/models">The Machines</Link>
@@ -47,12 +47,14 @@ export function ModelView({ slug }: { slug: string }) {
               <li aria-current="page">{m.id}</li>
             </ol>
           </nav>
-          <p className="eyebrow">{m.family} series</p>
+          <p className="eyebrow hero-rise">{m.family} series</p>
           <h1 id="model-title" className={styles.giant}>
-            {m.id}
+            <span className="hero-mask">
+              <span>{m.id}</span>
+            </span>
           </h1>
-          <p className={styles.cineLine}>{m.line}</p>
-          <div className={styles.ctas}>
+          <p className={`${styles.cineLine} hero-rise hero-at-lede`}>{m.line}</p>
+          <div className={`${styles.ctas} hero-rise hero-at-actions`}>
             <Link href={`/configure?model=${m.id}`} className="btn">
               Spec your build
             </Link>

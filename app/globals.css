@@ -458,3 +458,70 @@ strong {
   z-index: 60;
   pointer-events: none;
 }
+
+/* ---------- Hero entrance, shared by every hero (the home hero's sequence) ----------
+   The photograph settles out of a soft blur, the eyebrow rises and draws its
+   rule, the headline lifts from behind a mask, then the copy and actions
+   follow. Off with reduced motion. */
+@keyframes hero-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: brightness(0.35) blur(8px);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes hero-line {
+  from {
+    transform: translateY(108%);
+  }
+}
+@keyframes hero-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hero-photo {
+  animation: hero-settle 2.8s cubic-bezier(0.22, 0.61, 0.2, 1) both;
+}
+.hero-rise {
+  animation: hero-rise 1.1s var(--ease) var(--hero-d, 0.5s) both;
+}
+.hero-rise.eyebrow::before {
+  transform-origin: left;
+  animation: hero-draw 1.2s var(--ease) calc(var(--hero-d, 0.5s) + 0.2s) both;
+}
+/* Steps of the sequence, as on the home hero. */
+.hero-at-crumbs {
+  --hero-d: 0.35s;
+}
+.hero-at-lede {
+  --hero-d: 1.35s;
+}
+.hero-at-actions {
+  --hero-d: 1.5s;
+}
+/* The headline's mask: a block that clips its line as it rises. */
+.hero-mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em 0.06em;
+  margin-block: -0.08em -0.06em;
+}
+.hero-mask > span {
+  display: block;
+  animation: hero-line 1.4s cubic-bezier(0.22, 0.61, 0.2, 1) var(--hero-d, 0.75s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo,
+  .hero-rise,
+  .hero-rise.eyebrow::before,
+  .hero-mask > span {
+    animation: none;
+  }
+}

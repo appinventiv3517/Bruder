@@ -81,16 +81,20 @@ export function PillarView({ slug }: { slug: string }) {
   return (
     <>
       {/* No text over a vehicle: ClearHero moves the text and the crop as needed. */}
-      <ClearHero file={imageFor(c.image).file} className={styles.hero} aria-labelledby="pillar-title">
-        <div className={styles.heroMedia} data-hero-frame="">
+      <ClearHero file={imageFor(c.image).file} className={styles.hero} aria-labelledby="pillar-title" data-fx="off">
+        <div className={`${styles.heroMedia} hero-photo`} data-hero-frame="">
           <Media slot={c.image} kind={c.kind} ratio="auto" priority className={styles.heroImg} />
         </div>
         <div className={`container ${styles.heroText}`}>
-          <p className="eyebrow">
+          <p className="eyebrow hero-rise">
             Pillar {index + 1} of {PILLARS.length}
           </p>
-          <h1 id="pillar-title">{c.title}</h1>
-          <p className="lede">{c.lede}</p>
+          <h1 id="pillar-title">
+            <span className="hero-mask">
+              <span>{c.title}</span>
+            </span>
+          </h1>
+          <p className="lede hero-rise hero-at-lede">{c.lede}</p>
         </div>
       </ClearHero>
 

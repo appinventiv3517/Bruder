@@ -284,22 +284,11 @@
   line-height: 0.82;
   letter-spacing: 0.02em;
   margin-left: -0.04em;
-  animation: rise 1.6s var(--ease) both;
 }
 .cineLine {
   font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
   /* Narrower when the name is set smaller to stay off the vehicles. */
   max-width: calc(12ch + 24ch * var(--hero-k, 1));
-  animation: rise 1.6s 0.25s var(--ease) both;
-}
-.cineText .ctas {
-  animation: rise 1.6s 0.45s var(--ease) both;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
 }
 .cineNote {
   position: absolute;
