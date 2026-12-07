@@ -37,6 +37,36 @@ export function ModelStep({
     <fieldset className={styles.fieldset}>
       <legend className="visually-hidden">Model</legend>
 
+      <div className={styles.modelList}>
+        {MODELS.map((m) => {
+          const on = m.id === value;
+          const st = vehicle ? checkFor(build, m.id).state : null;
+          return (
+            <label key={m.id} className={`${styles.modelOpt} ${on ? styles.optOn : ""}`}>
+              <input type="radio" name="model" className={styles.optInput} checked={on} onChange={() => onChange(m.id)} />
+              <span className={styles.modelName}>{m.id}</span>
+              <span className={styles.optDetail}>{m.line}</span>
+              <span className={styles.optMeta}>
+                <span>Sleeps {m.sleeps}</span>
+                <span>Tare {formatMass(m.tare, region.units)}</span>
+                <span>From {m.basePrice.toLocaleString("en-GB")}</span>
+              </span>
+              {st && (
+                <span className={`${styles.modelFit} ${styles[`st_${st}`]}`}>
+                  <StateIcon state={st} size={16} />
+                  <span>
+                    <span className="visually-hidden">Tow check: </span>
+                    {SHORT[st]}
+                  </span>
+                </span>
+              )}
+              <span className={styles.optCheck} aria-hidden="true">
+                {on && <Tick />}
+              </span>
+            </label>
+          );
+        })}
+      </div>
       {/* The tow check for the selected model runs as soon as it is chosen. */}
       <div className={styles.modelTow} role="status">
         {vehicle ? (
@@ -78,36 +108,6 @@ export function ModelStep({
         )}
       </div>
 
-      <div className={styles.modelList}>
-        {MODELS.map((m) => {
-          const on = m.id === value;
-          const st = vehicle ? checkFor(build, m.id).state : null;
-          return (
-            <label key={m.id} className={`${styles.modelOpt} ${on ? styles.optOn : ""}`}>
-              <input type="radio" name="model" className={styles.optInput} checked={on} onChange={() => onChange(m.id)} />
-              <span className={styles.modelName}>{m.id}</span>
-              <span className={styles.optDetail}>{m.line}</span>
-              <span className={styles.optMeta}>
-                <span>Sleeps {m.sleeps}</span>
-                <span>Tare {formatMass(m.tare, region.units)}</span>
-                <span>From {m.basePrice.toLocaleString("en-GB")}</span>
-              </span>
-              {st && (
-                <span className={`${styles.modelFit} ${styles[`st_${st}`]}`}>
-                  <StateIcon state={st} size={16} />
-                  <span>
-                    <span className="visually-hidden">Tow check: </span>
-                    {SHORT[st]}
-                  </span>
-                </span>
-              )}
-              <span className={styles.optCheck} aria-hidden="true">
-                {on && <Tick />}
-              </span>
-            </label>
-          );
-        })}
-      </div>
       <p className="source">
         Demo data. Changing model keeps every compatible choice and tells you about any that are removed. Tow results use the planned
         load and are provisional, not a certification.
