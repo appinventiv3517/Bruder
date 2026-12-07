@@ -1,6 +1,7 @@
 .hero {
   position: relative;
-  min-height: 72svh;
+  /* Full screen below the header. */
+  min-height: calc(100svh - var(--header-h));
   display: grid;
   align-items: end;
   isolation: isolate;
@@ -39,6 +40,10 @@
 .hero[data-layout="over"] .heroText :global(.lede) {
   color: var(--text);
 }
+/* Narrower when the title is set smaller to stay off the vehicles. */
+.heroText :global(.lede) {
+  max-width: calc(20ch + 40ch * var(--hero-k, 1));
+}
 .hero[data-x="end"] .heroText {
   justify-items: end;
   text-align: right;
@@ -62,17 +67,18 @@
 .hero[data-x="end"] .heroMedia::after {
   background: linear-gradient(180deg, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.92) 92%), linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 55%);
 }
-/* Last resort: the photograph at full height, the text after it. */
+/* Last resort, one screen: the photograph across the top, the heading below it. */
 .hero[data-layout="stack"] {
   display: block;
   min-height: 0;
 }
 .hero[data-layout="stack"] .heroMedia {
+  margin-top: var(--stack-top, 0px);
   position: relative;
-  height: var(--stack-h, 72svh);
+  height: var(--stack-h, 60svh);
 }
 .hero[data-layout="stack"] .heroText {
-  padding-block: var(--s6) var(--s8);
+  padding-block: var(--s4) var(--s5);
 }
 .sectionHead {
   display: grid;

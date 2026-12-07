@@ -37,13 +37,14 @@
 .hero[data-edge] .heroText {
   max-width: none;
 }
-/* Last resort: the photograph above, at full height, and the text after it. */
+/* Last resort, one screen: the photograph across the top, the heading below it. */
 .hero[data-layout="stack"] {
   padding-top: 0;
 }
 .hero[data-layout="stack"] .heroImg {
+  margin-top: var(--stack-top, 0px);
   position: relative !important;
-  height: var(--stack-h, 100svh) !important;
+  height: var(--stack-h, 60svh) !important;
 }
 .hero[data-layout="stack"] .heroText {
   padding-top: var(--s6);

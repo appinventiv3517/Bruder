@@ -13,8 +13,8 @@ import { subjectFor } from "@/lib/subjects";
  *   1. over: the text over the photograph, at the bottom, top or middle, left
  *            or right; the crop and a gentle zoom are searched as well
  *   2. the same, with the headline smaller (--hero-k), step by step
- *   3. stack: the photograph full screen, centred on the vehicles, with the
- *            text following it (phones held upright, mostly)
+ *   3. stack: one screen, the photograph across the top, centred on the
+ *            vehicles, and the heading and actions below it
  *
  * The site header counts as out of view, so the vehicles sit below it. On a
  * frame that cannot show the vehicles whole, such as a phone held upright,
@@ -75,7 +75,7 @@ const PAD = 14; // clear space kept around text, in px
 const CROP = 0.03; // share of the vehicles that may fall outside the frame
 const POS = Array.from({ length: 21 }, (_, i) => i / 20);
 const ZOOM = [1, 1.08, 1.16];
-const SIZES = [1, 0.78, 0.6, 0.48]; // text scale, tried in turn before the text leaves the photograph
+const SIZES = [1, 0.78, 0.6, 0.48, 0.4]; // text scale, tried in turn before the text leaves the photograph
 
 /** Layout box of an element relative to an ancestor, ignoring transforms. */
 function layoutBox(el: HTMLElement, root: HTMLElement): Rect {
@@ -238,15 +238,49 @@ function apply(section: HTMLElement, l: Layout) {
   }
 }
 
-/** The last resort: the photograph stays full screen, centred on the vehicles, and the text follows it. */
-function stackFit(section: HTMLElement, img: { w: number; h: number; box: [number, number, number, number] }) {
+/**
+ * The last resort, one screen tall: the photograph across the top, edge to
+ * edge and centred on the vehicles, with the heading and actions below it,
+ * so the heading is in view without scrolling. The headline steps down in
+ * size until the photograph keeps at least half the screen.
+ */
+function stackFit(section: HTMLElement, img: { w: number; h: number; box: [number, number, number, number] }, under: number) {
   const W = section.offsetWidth;
-  const h = window.innerHeight;
+  // The photograph starts below the site header, so the header never sits over it.
+  const vh = window.innerHeight - under;
+  // Anything fixed over the bottom of the screen, such as a model page's action bar.
+  const cover = [...document.querySelectorAll<HTMLElement>("[data-covers-bottom]")].reduce((m, el) => Math.max(m, el.offsetHeight), 0);
+  const heading = section.querySelector("h1");
+  let text: HTMLElement | null = heading;
+  while (text && text.parentElement !== section) text = text.parentElement;
+  // The photograph must stay tall enough to show the vehicles whole: on a wide
+  // screen it is cropped top and bottom, so a tall subject sets a floor.
+  const [, y0, , y1] = img.box;
+  const tall = (share: number) => Math.min(vh, Math.max(vh * 0.4, share * img.h * (W / img.w)));
+  const floor = tall(y1 - y0 + 0.06);
+  let h = vh;
+  let k = 1;
+  for (const size of SIZES) {
+    k = size;
+    section.style.setProperty("--hero-k", String(size));
+    const need = text ? text.offsetHeight : 0;
+    h = vh - need - cover;
+    if (h >= Math.max(floor, vh * 0.5)) break;
+  }
+  // The heading must be in view: on a very wide screen, a strip of the vehicles
+  // (at most 15 per cent of their height) may be cropped to make room for it.
+  h = Math.max(h, Math.min(floor, tall((y1 - y0) * 0.85)));
+  // Whatever else, the heading itself is on the first screen.
+  if (heading && text) {
+    const head = heading.getBoundingClientRect().bottom - text.getBoundingClientRect().top + 16;
+    h = Math.min(h, vh - head - cover);
+  }
+  h = Math.round(Math.max(h, vh * 0.4));
+  const s = Math.max(W / img.w, h / img.h);
   const [x0, , x1] = img.box;
-  const visible = Math.min(1, (W * img.h) / (h * img.w)); // share of the photograph's width in view
-  const centre = (x0 + x1) / 2;
-  const hx = visible >= 1 ? 0.5 : Math.min(1, Math.max(0, (centre - visible / 2) / (1 - visible)));
-  return { h, hx };
+  const centre = (lo: number, hi: number, shown: number) => (shown >= 1 ? 0.5 : Math.min(1, Math.max(0, ((lo + hi) / 2 - shown / 2) / (1 - shown))));
+  const hy = centre(y0, y1, h / (img.h * s));
+  return { h, k, hx: centre(x0, x1, W / (img.w * s)), hy, top: under + (h - img.h * s) * hy + y0 * img.h * s };
 }
 
 export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | undefined, opts: ClearHeroOptions = {}) {
@@ -267,6 +301,7 @@ export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | 
       let chosen: { l: Layout; f: Fit; size: number } | null = null;
 
       section.style.removeProperty("--stack-h");
+      section.style.removeProperty("--stack-top");
       // The site header sits over the top of the hero: anything under it is out of view.
       const bar = document.querySelector<HTMLElement>("[data-header-bar]");
       const under = bar ? Math.max(0, bar.getBoundingClientRect().bottom - section.getBoundingClientRect().top) : 0;
@@ -297,26 +332,20 @@ export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | 
         }
       } else {
         apply(section, { layout: "stack" });
-        section.style.setProperty("--hero-k", "1");
-        const st = stackFit(section, img);
+        const st = stackFit(section, img, under);
         key = JSON.stringify(["stack", st]);
+        section.style.setProperty("--stack-top", `${under}px`);
+        section.style.setProperty("--hero-k", String(st.k));
         section.style.setProperty("--stack-h", `${st.h}px`);
         section.style.setProperty("--hx", `${(st.hx * 100).toFixed(1)}%`);
-        section.style.setProperty("--hy", "50%");
+        section.style.setProperty("--hy", `${(st.hy * 100).toFixed(1)}%`);
         section.style.setProperty("--hz", "1");
       }
       last = key;
       section.dataset.clear = "ready";
       // Where the vehicles reach up under the site header, its links would sit over
       // them: the header then keeps its solid bar (see Header.module.css).
-      let top: number;
-      if (chosen) top = chosen.f.top;
-      else {
-        const W = section.offsetWidth;
-        const h = window.innerHeight;
-        const k = Math.max(W / img.w, h / img.h);
-        top = (h - img.h * k) / 2 + img.box[1] * img.h * k;
-      }
+      const top = chosen ? chosen.f.top : Infinity; // a stacked photograph starts below the header
       if (top < under + PAD) document.documentElement.dataset.heroUnder = "";
       else delete document.documentElement.dataset.heroUnder;
     };

@@ -222,6 +222,7 @@
 }
 /* The actions only fade: lifting them would carry them over the vehicles. */
 .bottom {
+  translate: 0 calc(var(--se, 0) * -12svh);
   opacity: calc(1 - var(--se, 0) * 2.2);
 }
 .meta {
@@ -373,28 +374,27 @@
   text-align: right;
 }
 
-/* Last resort: the photograph full screen, the text after it. */
+/* Last resort, one screen: the photograph across the top, the heading below it. */
 .hero[data-layout="stack"] {
   display: block;
   min-height: 0;
   background: var(--canvas);
 }
 .hero[data-layout="stack"] .scene {
+  margin-top: var(--stack-top, 0px);
   position: relative;
   inset: auto;
-  height: var(--stack-h, 100svh);
+  height: var(--stack-h, 60svh);
   overflow: hidden;
 }
 .hero[data-layout="stack"] .photo {
   inset: 0;
-  animation: none;
-  translate: none;
 }
 .hero[data-layout="stack"] .shade {
   background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 22%);
 }
 .hero[data-layout="stack"] .content {
-  padding-block: var(--s5) var(--s6);
+  padding-block: var(--s4) var(--s5);
   grid-template-rows: auto auto;
   gap: var(--s5);
 }

@@ -229,6 +229,13 @@
   overflow: hidden;
   isolation: isolate;
 }
+/* Holds the photograph and clips its slow zoom. */
+.cineFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+}
 .cineImg {
   object-fit: cover;
   /* Set by useClearHero so that no text covers the vehicles. */
@@ -451,26 +458,28 @@
   padding-block: var(--header-h) 0;
 }
 
-/* Last resort: the photograph full screen, the text after it. */
+/* Last resort, one screen: the photograph across the top, the heading below it. */
 .cine[data-layout="stack"] {
   display: block;
   min-height: 0;
 }
-.cine[data-layout="stack"] .cineImg {
-  position: relative !important;
-  inset: auto !important;
-  display: block;
-  width: 100% !important;
-  height: var(--stack-h, 100svh) !important;
-  animation: none;
+.cine[data-layout="stack"] .cineFrame {
+  margin-top: var(--stack-top, 0px);
+  position: relative;
+  inset: auto;
+  height: var(--stack-h, 60svh);
 }
 .cine[data-layout="stack"] .cineShade {
-  top: 0;
-  height: var(--stack-h, 100svh);
+  top: var(--stack-top, 0px);
+  height: var(--stack-h, 60svh);
   background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 24%);
 }
 .cine[data-layout="stack"] .cineText {
-  padding-top: var(--s5);
+  padding-block: var(--s4) var(--s5);
+  gap: var(--s3);
+}
+.cine[data-layout="stack"] .cineText .crumbs {
+  margin-bottom: 0;
 }
 .cine[data-layout="stack"] .cineNote {
   position: static;

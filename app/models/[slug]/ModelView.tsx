@@ -33,7 +33,9 @@ export function ModelView({ slug }: { slug: string }) {
         data-scrub=""
       >
         {hero.src && (
-          <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-hero-frame="" data-subject={hero.file} />
+          <div className={styles.cineFrame} data-hero-frame="">
+            <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-subject={hero.file} />
+          </div>
         )}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>
@@ -176,7 +178,7 @@ export function ModelView({ slug }: { slug: string }) {
         </ul>
       </nav>
 
-      <div className={styles.stickyCta} data-fx="off">
+      <div className={styles.stickyCta} data-fx="off" data-covers-bottom="">
         <span className={styles.stickyName}>{m.id}</span>
         <Link href={`/tow-match?model=${m.id}`} className="btn btn-ghost">
           Tow-Match
