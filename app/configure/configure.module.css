@@ -982,3 +982,115 @@
     opacity: 0;
   }
 }
+
+/* ---------- Tow check before the build ---------- */
+.towAnchor {
+  scroll-margin-top: var(--s4);
+}
+@media (max-width: 999px) {
+  .stageTowOpen {
+    display: block;
+  }
+  .towAnchor {
+    scroll-margin-top: calc(var(--header-h) + var(--s3));
+  }
+}
+
+/* The vehicle picker inside the Tow Check panel. */
+.towPick {
+  display: grid;
+  gap: var(--s4);
+  margin-block: var(--s2) var(--s3);
+  padding: var(--s4);
+  border: 1px solid var(--line-strong);
+  background: var(--canvas);
+}
+/* Asked for before the next step: drawn with the brand accent so it reads as the next thing to do. */
+.towPickGate {
+  border-color: var(--accent);
+  border-left-width: 4px;
+  animation: pickIn 0.5s var(--ease) both;
+}
+@keyframes pickIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .towPickGate {
+    animation: none;
+  }
+}
+.towPickTitle {
+  font-size: 1.375rem;
+}
+.towPickTitle:focus {
+  outline: none;
+}
+.towPickTitle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.towPickIntro {
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+
+/* Outside a limit: a warning, not a block. */
+.towWarn {
+  display: grid;
+  gap: var(--s2);
+  border: 1px solid var(--outside);
+  border-left-width: 4px;
+  padding: var(--s3) var(--s4);
+  background: rgba(255, 77, 77, 0.07);
+  font-size: var(--size-small);
+}
+.towWarnTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--outside);
+  font-size: 1rem;
+}
+.towWarn ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: var(--s1);
+}
+
+/* The model step: the check for the selected model, and a result on each card. */
+.modelTow {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  margin-bottom: var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.modelTow > p:not(.modelTowLabel) {
+  color: var(--text-muted);
+}
+.modelTowLabel {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.modelTow .towWarn {
+  justify-self: stretch;
+}
+.modelTowFits {
+  font-size: var(--size-small);
+}
+.modelFit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--size-small);
+}

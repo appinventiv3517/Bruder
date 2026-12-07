@@ -28,12 +28,17 @@ import { TowPanel } from "./TowPanel";
 import { Summary } from "./Summary";
 import styles from "./configure.module.css";
 
-type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "tow" | "summary";
+type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "summary";
 
+/*
+ * The tow vehicle is chosen before the build, not as a step of its own: the
+ * model step checks each model against it, and every step after the model
+ * waits until a vehicle is selected. The vehicle is chosen, and changed, in
+ * the Tow Check panel under the stage.
+ */
 const STEPS: Array<{ id: StepId; label: string; intro: string }> = [
-  { id: "model", label: "Model", intro: "Choose a starting point. You can change it at any time." },
+  { id: "model", label: "Model", intro: "Choose a model, then your tow vehicle. Each model is checked against it." },
   ...CATEGORIES.map((c) => ({ id: c.id as StepId, label: c.label, intro: c.intro })),
-  { id: "tow", label: "Tow vehicle", intro: "Add your tow vehicle to check the build against its ratings. You can skip this and add it later." },
   { id: "summary", label: "Summary", intro: "Your build, its mass and indicative price, and the tow check." },
 ];
 
@@ -70,6 +75,12 @@ export function Configurator() {
   const saveRef = useRef<HTMLDialogElement>(null);
   const loadRef = useRef<HTMLDialogElement>(null);
   const firstRender = useRef(true);
+  /** The vehicle picker in the Tow Check panel is open. */
+  const [picker, setPicker] = useState(false);
+  /** The step the visitor asked for before a vehicle was selected. */
+  const [pending, setPending] = useState<number | null>(null);
+  const towRef = useRef<HTMLDivElement>(null);
+  const promptRef = useRef<HTMLHeadingElement>(null);
 
   /* ---------- Load: URL build code, then ?model, then autosave ---------- */
   useEffect(() => {
@@ -88,7 +99,8 @@ export function Configurator() {
     if (model && modelById(model)) {
       const base = next ?? DEFAULT_BUILD;
       next = { ...base, model: model as ModelId, options: normaliseForModel(base.options, model as ModelId) };
-      setStep(1);
+      // Straight to the exterior only when a tow vehicle is already known.
+      if (base.vehicleId || base.manual) setStep(1);
     }
     if (next) setBuildState(next);
     setSavedList(readSaved());
@@ -125,8 +137,38 @@ export function Configurator() {
 
   const setBuild = useCallback((patch: Partial<Build>) => setBuildState((b) => ({ ...b, ...patch })), []);
 
+  const hasVehicle = !!check.vehicle;
+
+  /** Opens the vehicle picker in the Tow Check panel and brings it into view. */
+  const openPicker = (target: number | null) => {
+    setPicker(true);
+    setPending(target);
+    requestAnimationFrame(() => {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      towRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      promptRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  // A build without a vehicle cannot sit past the model step, for example after
+  // the vehicle is removed or a saved build without one is loaded.
+  useEffect(() => {
+    if (!ready || hasVehicle || step === 0) return;
+    const back = step;
+    setStep(0);
+    openPicker(back);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasVehicle, ready]);
+
   const goTo = (i: number) => {
-    setStep(Math.max(0, Math.min(STEPS.length - 1, i)));
+    const target = Math.max(0, Math.min(STEPS.length - 1, i));
+    // Every step after the model waits for a tow vehicle.
+    if (target > 0 && !hasVehicle) {
+      openPicker(target);
+      return;
+    }
+    setStep(target);
+    setPending(null);
     setNotes(null);
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
@@ -213,8 +255,51 @@ export function Configurator() {
       <div className={styles.layout}>
         <div className={styles.stageCol}>
           <Stage build={build} focusOption={lastOption} onJump={(id) => goTo(STEPS.findIndex((st) => st.id === id))} />
-          <div className={styles.stageTow}>
-            <TowPanel check={check} compact headingLevel={2} onAddVehicle={() => goTo(STEPS.findIndex((s) => s.id === "tow"))} />
+          <div className={`${styles.stageTow} ${picker ? styles.stageTowOpen : ""}`}>
+            <div ref={towRef} id="tow-check" className={styles.towAnchor}>
+              <TowPanel
+                check={check}
+                compact
+                headingLevel={2}
+                model={build.model}
+                onAddVehicle={picker ? undefined : () => openPicker(null)}
+                onChangeVehicle={picker ? undefined : () => openPicker(null)}
+              >
+                {picker && (
+                  <div className={`${styles.towPick} ${pending != null && !hasVehicle ? styles.towPickGate : ""}`}>
+                    <h3 ref={promptRef} tabIndex={-1} className={styles.towPickTitle}>
+                      {hasVehicle ? "Your tow vehicle" : "Select your tow vehicle"}
+                    </h3>
+                    <p className={styles.towPickIntro}>
+                      {pending != null && !hasVehicle
+                        ? `The ${build.model} is checked against your tow vehicle before you configure it. Select it from the list or enter its ratings to continue to ${STEPS[pending].label}.`
+                        : "The build is checked against its ratings and your planned load."}
+                    </p>
+                    <TowStep build={build} setBuild={setBuild} />
+                    <div className={styles.row}>
+                      {hasVehicle && pending != null ? (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => {
+                            setPicker(false);
+                            goTo(pending);
+                          }}
+                        >
+                          Continue to {STEPS[pending].label} <Chevron />
+                        </button>
+                      ) : (
+                        hasVehicle && (
+                          <button type="button" className="btn" onClick={() => setPicker(false)}>
+                            Done
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+              </TowPanel>
+            </div>
           </div>
         </div>
 
@@ -268,18 +353,17 @@ export function Configurator() {
               )}
             </div>
 
-            {current.id === "model" && <ModelStep value={build.model} onChange={onModel} />}
+            {current.id === "model" && <ModelStep build={build} onChange={onModel} onAddVehicle={() => openPicker(STEPS.length > 1 ? 1 : null)} />}
             {CATEGORIES.some((c) => c.id === current.id) && (
               <OptionStep category={current.id as (typeof CATEGORIES)[number]["id"]} build={build} onToggle={onToggle} />
             )}
-            {current.id === "tow" && <TowStep build={build} setBuild={setBuild} onSkip={() => goTo(step + 1)} />}
             {current.id === "summary" && (
               <Summary
                 build={build}
                 enquireHref={enquireHref}
                 advisorHref={advisorHref}
                 onSave={openSave}
-                onEditVehicle={() => goTo(STEPS.findIndex((s) => s.id === "tow"))}
+                onEditVehicle={() => openPicker(null)}
                 headingLevel={3}
               />
             )}
@@ -399,7 +483,7 @@ export function Configurator() {
             }}
             onEditVehicle={() => {
               sheetRef.current?.close();
-              goTo(STEPS.findIndex((s) => s.id === "tow"));
+              openPicker(null);
             }}
             headingLevel={3}
           />
