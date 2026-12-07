@@ -108,6 +108,79 @@
 .grid4 {
   grid-template-columns: repeat(4, 1fr);
 }
+/* The range, one group per series, each with its own heading. */
+.series + .series {
+  margin-top: var(--s8, 5rem);
+}
+.seriesHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s2) var(--s5);
+  padding-bottom: var(--s4);
+  margin-bottom: var(--s5);
+  border-bottom: 1px solid var(--line-strong);
+}
+.seriesTitle {
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
+  letter-spacing: 0.06em;
+  position: relative;
+  padding-left: calc(28px + var(--s3));
+}
+.seriesTitle::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+}
+.seriesLine {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 60ch;
+}
+.seriesCount {
+  font-size: var(--size-small);
+  color: var(--text-subtle);
+}
+.seriesGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s6) var(--s4);
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+}
+.seriesGrid > li {
+  display: grid;
+}
+/* A series of two: wide cards, with a wider frame so each stays within the screen. */
+@media (min-width: 1101px) {
+  .seriesGrid[data-cols="2"] [data-media] {
+    aspect-ratio: 21 / 9 !important;
+  }
+}
+@media (max-width: 1100px) {
+  .seriesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .seriesHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .seriesLine {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 640px) {
+  .seriesGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .grid3 > li,
 .grid2 > li {
   display: grid;

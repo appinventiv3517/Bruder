@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PILLARS, PillarSlug } from "@/lib/nav";
@@ -32,15 +33,30 @@ function SectionView({ s, i }: { s: Section; i: number }) {
           <h2 id={id}>{s.title}</h2>
           {s.intro && <p className={styles.intro}>{s.intro}</p>}
         </div>
-        {s.type === "range" && (
-          <ul className={styles.grid3}>
-            {MODELS.map((m) => (
-              <li key={m.id}>
-                <ModelCard model={m} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {s.type === "range" &&
+          SERIES.map((g) => {
+            const list = MODELS.filter((m) => m.family === g.id);
+            return (
+              <div key={g.id} className={styles.series} role="group" aria-labelledby={`${id}-${g.id}`}>
+                <div className={styles.seriesHead}>
+                  <h3 id={`${id}-${g.id}`} className={styles.seriesTitle}>
+                    {g.id} series
+                  </h3>
+                  <p className={styles.seriesLine}>{g.line}</p>
+                  <p className={styles.seriesCount}>
+                    {list.length} models
+                  </p>
+                </div>
+                <ul className={styles.seriesGrid} data-cols={Math.min(4, list.length)} style={{ "--cols": Math.min(4, list.length) } as CSSProperties}>
+                  {list.map((m) => (
+                    <li key={m.id}>
+                      <ModelCard model={m} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         {s.type === "terms" && <RegionTerms />}
         {s.type === "steps" && (
           <ol className={styles.steps}>
@@ -72,6 +88,12 @@ function SectionView({ s, i }: { s: Section; i: number }) {
     </section>
   );
 }
+
+/** The range, set out by series. */
+const SERIES = [
+  { id: "ADX", line: "Planned for sustained remote travel, larger crews and long stays away from services." },
+  { id: "EXP", line: "The same engineering in lighter, shorter bodies, for a lighter tow." },
+] as const;
 
 export function PillarView({ slug }: { slug: string }) {
   const c = PILLAR_CONTENT[slug as PillarSlug];
