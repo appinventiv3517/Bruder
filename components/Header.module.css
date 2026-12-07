@@ -52,25 +52,109 @@
   gap: clamp(0.75rem, 1.6vw, 1.75rem);
   justify-content: center;
 }
-.nav a {
+/* Links: muted until hovered or current, when a short red rule draws in beneath. */
+.nav a,
+.textLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
   font-size: 0.9375rem;
   font-weight: 400;
   color: var(--text-muted);
-  padding-block: 0.5rem;
-  border-bottom: 2px solid transparent;
   white-space: nowrap;
+  transition: color var(--med) var(--ease);
+}
+.nav a::after,
+.textLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--med) var(--ease);
 }
 .nav a:hover,
-.nav a[aria-current="page"] {
+.nav a[aria-current="page"],
+.textLink:hover,
+.textLink[aria-current="page"] {
   color: var(--text);
-  border-bottom-color: var(--accent);
+}
+.nav a:hover::after,
+.nav a[aria-current="page"]::after,
+.textLink:hover::after,
+.textLink[aria-current="page"]::after {
+  transform: none;
+}
+.nav a[aria-current="page"]::after,
+.textLink[aria-current="page"]::after {
+  height: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav a::after,
+  .textLink::after {
+    transition: none;
+  }
 }
 .tools {
   display: flex;
   align-items: center;
-  gap: var(--s3);
+  gap: clamp(0.75rem, 1.4vw, 1.5rem);
   margin-left: auto;
+}
+.utility {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line-strong);
+}
+/* Compact region picker */
+.picker {
+  position: relative;
+  display: inline-flex;
+  border-radius: var(--radius-ui);
+}
+.pickerFace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-ui);
+  transition: color var(--med) var(--ease), border-color var(--med) var(--ease);
+}
+.pickerSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.pickerSelect option {
+  background: var(--surface);
+  color: var(--text);
+}
+.picker:hover .pickerFace {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.picker:has(.pickerSelect:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .cta {
   min-height: 40px;
@@ -210,8 +294,9 @@
   }
 }
 @media (max-width: 760px) {
-  .tools .region,
-  .tools .iconBtn,
+  .tools .utility,
+  .tools .divider,
+  .tools .textLink,
   .tools .cta {
     display: none;
   }
@@ -238,8 +323,10 @@
   align-items: center;
   gap: var(--s3);
 }
-.noticeTools .region {
-  display: flex;
+.keep {
+  min-height: 40px;
+  padding-inline: var(--s4);
+  font-size: 0.875rem;
 }
 @media (max-width: 760px) {
   .notice {
@@ -247,7 +334,7 @@
     padding-block: var(--s2);
     font-size: var(--size-xs);
   }
-  .noticeTools .region {
+  .noticeTools .picker {
     display: none;
   }
   .noticeTools :global(.btn) {

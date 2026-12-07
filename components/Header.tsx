@@ -8,8 +8,32 @@ import { PILLARS } from "@/lib/nav";
 import { useRegion } from "./RegionProvider";
 import { Logo } from "./Logo";
 import { isSupported, subscribe, toggle } from "@/lib/ambient";
-import { Close, Sound } from "./Icons";
+import { Chevron, Close, Globe, Sound } from "./Icons";
 import styles from "./Header.module.css";
+
+/** The region as a compact globe and short name; the native select sits over it, unseen, so the platform picker opens. */
+function RegionPicker({ id }: { id: string }) {
+  const { region, setRegion } = useRegion();
+  return (
+    <div className={styles.picker}>
+      <span className={styles.pickerFace} aria-hidden="true">
+        <Globe />
+        {region.short}
+        <Chevron size={12} dir="down" />
+      </span>
+      <label htmlFor={id} className="visually-hidden">
+        Region
+      </label>
+      <select id={id} className={styles.pickerSelect} value={region.id} onChange={(e) => setRegion(e.target.value as RegionId)}>
+        {REGIONS.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 function RegionSelect({ id }: { id: string }) {
   const { region, setRegion } = useRegion();
@@ -65,8 +89,8 @@ function RegionNotice() {
         Showing models, terms and contacts for <strong>{region.label}</strong>, based on your time zone.
       </p>
       <div className={styles.noticeTools}>
-        <RegionSelect id="region-notice" />
-        <button type="button" className="btn btn-ghost" onClick={confirm}>
+        <RegionPicker id="region-notice" />
+        <button type="button" className={`btn btn-ghost ${styles.keep}`} onClick={confirm}>
           Keep {region.short}
         </button>
       </div>
@@ -134,12 +158,15 @@ export function Header() {
         </nav>
 
         <div className={styles.tools}>
-          <RegionSelect id="region-desktop" />
-          <SoundToggle />
-          <Link href="/tow-match" className={`btn btn-ghost ${styles.cta}`}>
+          <div className={styles.utility}>
+            <RegionPicker id="region-desktop" />
+            <SoundToggle />
+          </div>
+          <span className={styles.divider} aria-hidden="true" />
+          <Link href="/tow-match" className={styles.textLink} aria-current={pathname === "/tow-match" ? "page" : undefined}>
             Tow-Match
           </Link>
-          <Link href="/configure" className={`btn btn-ghost ${styles.cta}`}>
+          <Link href="/configure" className={styles.textLink} aria-current={isConfigurator ? "page" : undefined}>
             Configure
           </Link>
           <Link href="/enquire" className={`btn ${styles.cta}`}>

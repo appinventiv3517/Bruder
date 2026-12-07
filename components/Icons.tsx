@@ -80,3 +80,12 @@ export function Sound({ on, size = 18 }: P & { on: boolean }) {
     </svg>
   );
 }
+
+export function Globe({ size = 16 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.2">
+      <circle cx="8" cy="8" r="6.4" />
+      <path d="M1.6 8h12.8M8 1.6c1.9 1.8 2.8 3.9 2.8 6.4S9.9 12.6 8 14.4M8 1.6C6.1 3.4 5.2 5.5 5.2 8s.9 4.6 2.8 6.4" />
+    </svg>
+  );
+}
