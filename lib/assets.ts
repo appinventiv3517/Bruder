@@ -27,6 +27,8 @@ export const asset = (p: string) =>
 
 export interface ImageSlot {
   src: string | null;
+  /** File name of the photograph, without extension (src may be a data URI). */
+  file?: string;
   /** What the image shows. Used as alt text, or as placeholder text. */
   alt: string;
   /** Where the image came from, or what is still needed. */
@@ -50,33 +52,34 @@ export const LOGO = {
 
 const G = "Brand guide photography";
 const img = (file: string) => asset(`/images/guide/${file}.jpg`);
+const pic = (file: string) => ({ src: img(file), file });
 const REP = "Representative image";
 
 export const IMAGES: Record<string, ImageSlot> = {
-  hero: { src: img("hero-beach-sunset"), alt: "Bruder trailer and tow vehicle on a beach at sunset, reflected in the wet sand", source: G, tone: "dusk" },
-  redEarth: { src: img("red-earth-sunset"), alt: "Bruder trailer and tow vehicle on red earth at sunset", source: G, tone: "earth" },
-  river: { src: img("river-crossing"), alt: "Tow vehicle and Bruder trailer crossing a shallow river", source: G, tone: "river" },
-  forest: { src: img("pine-forest"), alt: "Bruder trailer with lights on in a pine forest", source: G, tone: "forest" },
-  interior: { src: img("interior-living"), alt: "Bruder interior with bed, kitchen and wet area doors", source: G, tone: "interior" },
-  bench: { src: img("interior-bench"), alt: "Upholstered interior bench seat", source: G, tone: "interior" },
-  emboss: { src: img("bruder-emboss"), alt: "Macro of the embossed BRUDER name", source: G, tone: "macro" },
-  leather: { src: img("leather-macro"), alt: "Macro of leather upholstery", source: G, tone: "leather" },
-  studio: { src: img("studio-trailer"), alt: "Bruder trailer in a dark studio", source: G, tone: "macro" },
-  dune: { src: img("desert-dune"), alt: "Tow vehicle and Bruder trailer crossing desert dunes", source: G, tone: "earth" },
-  beachConvoy: { src: img("beach-convoy"), alt: "Two vehicles towing along a beach at dusk", source: G, tone: "dusk" },
-  grassDusk: { src: img("grass-dusk"), alt: "Bruder trailer in golden grassland at dusk", source: G, tone: "earth" },
-  redAerial: { src: img("red-earth-aerial"), alt: "Aerial view of a Bruder trailer on a red earth track", source: G, tone: "earth" },
-  kitchen: { src: img("kitchen"), alt: "External kitchen with the side hatch open", source: G, tone: "interior" },
-  bedroom: { src: img("bedroom"), alt: "Bed with an ocean view through the window", source: G, tone: "interior" },
-  interiorDark: { src: img("interior-dark"), alt: "Dark interior with lit kitchen and dinette", source: G, tone: "interior" },
-  lifestyle: { src: img("beach-window"), alt: "Open door and window onto a beach at sunrise", source: G, tone: "dusk" },
-  dust: { src: img("dust-plain"), alt: "Bruder trailer raising dust across an open plain", source: G, tone: "earth" },
-  rockCrawl: { src: img("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "earth" },
-  interiorBright: { src: img("interior-bright"), alt: "Bright interior with cushions and windows", source: G, tone: "interior" },
+  hero: { ...pic("hero-beach-sunset"), alt: "Bruder trailer and tow vehicle on a beach at sunset, reflected in the wet sand", source: G, tone: "dusk" },
+  redEarth: { ...pic("red-earth-sunset"), alt: "Bruder trailer and tow vehicle on red earth at sunset", source: G, tone: "earth" },
+  river: { ...pic("river-crossing"), alt: "Tow vehicle and Bruder trailer crossing a shallow river", source: G, tone: "river" },
+  forest: { ...pic("pine-forest"), alt: "Bruder trailer with lights on in a pine forest", source: G, tone: "forest" },
+  interior: { ...pic("interior-living"), alt: "Bruder interior with bed, kitchen and wet area doors", source: G, tone: "interior" },
+  bench: { ...pic("interior-bench"), alt: "Upholstered interior bench seat", source: G, tone: "interior" },
+  emboss: { ...pic("bruder-emboss"), alt: "Macro of the embossed BRUDER name", source: G, tone: "macro" },
+  leather: { ...pic("leather-macro"), alt: "Macro of leather upholstery", source: G, tone: "leather" },
+  studio: { ...pic("studio-trailer"), alt: "Bruder trailer in a dark studio", source: G, tone: "macro" },
+  dune: { ...pic("desert-dune"), alt: "Tow vehicle and Bruder trailer crossing desert dunes", source: G, tone: "earth" },
+  beachConvoy: { ...pic("beach-convoy"), alt: "Two vehicles towing along a beach at dusk", source: G, tone: "dusk" },
+  grassDusk: { ...pic("grass-dusk"), alt: "Bruder trailer in golden grassland at dusk", source: G, tone: "earth" },
+  redAerial: { ...pic("red-earth-aerial"), alt: "Aerial view of a Bruder trailer on a red earth track", source: G, tone: "earth" },
+  kitchen: { ...pic("kitchen"), alt: "External kitchen with the side hatch open", source: G, tone: "interior" },
+  bedroom: { ...pic("bedroom"), alt: "Bed with an ocean view through the window", source: G, tone: "interior" },
+  interiorDark: { ...pic("interior-dark"), alt: "Dark interior with lit kitchen and dinette", source: G, tone: "interior" },
+  lifestyle: { ...pic("beach-window"), alt: "Open door and window onto a beach at sunrise", source: G, tone: "dusk" },
+  dust: { ...pic("dust-plain"), alt: "Bruder trailer raising dust across an open plain", source: G, tone: "earth" },
+  rockCrawl: { ...pic("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "earth" },
+  interiorBright: { ...pic("interior-bright"), alt: "Bright interior with cushions and windows", source: G, tone: "interior" },
 
   // Not supplied: option and engineering imagery
   finish: { src: null, alt: "Exterior finish sample", source: "Not supplied: option imagery", tone: "macro" },
-  chassis: { src: img("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "macro", note: "Engineering photography to be supplied" },
+  chassis: { ...pic("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "macro", note: "Engineering photography to be supplied" },
   power: { src: null, alt: "Power and water system detail", source: "Not supplied: option imagery", tone: "macro" },
   macroDetail: { src: null, alt: "Exterior engineering detail", source: "Not supplied: option imagery", tone: "macro" },
   modelRender: { src: null, alt: "Model render", source: "Not supplied: model renders", tone: "dusk" },

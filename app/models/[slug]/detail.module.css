@@ -231,9 +231,11 @@
 }
 .cineImg {
   object-fit: cover;
+  /* Set by useClearHero so that no text covers the vehicles. */
+  object-position: var(--hx, 50%) var(--hy, 50%);
   z-index: -2;
   animation: breathe 40s ease-in-out infinite alternate;
-  scale: calc(1 + var(--se, 0) * 0.16);
+  scale: calc(var(--hz, 1) * (1 + var(--se, 0) * 0.16));
 }
 /* Leaving: the model name grows towards the reader and fades into the story. */
 .cineText {
@@ -270,7 +272,8 @@
   margin-bottom: var(--s4);
 }
 .giant {
-  font-size: clamp(4.5rem, 1rem + 15vw, 15rem);
+  /* --hero-k: set by useClearHero when the name must be smaller to stay off the vehicles. */
+  font-size: calc(clamp(4.5rem, 1rem + 15vw, 15rem) * var(--hero-k, 1));
   line-height: 0.82;
   letter-spacing: 0.02em;
   margin-left: -0.04em;
@@ -278,7 +281,8 @@
 }
 .cineLine {
   font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
-  max-width: 36ch;
+  /* Narrower when the name is set smaller to stay off the vehicles. */
+  max-width: calc(12ch + 24ch * var(--hero-k, 1));
   animation: rise 1.6s 0.25s var(--ease) both;
 }
 .cineText .ctas {
@@ -405,4 +409,100 @@
     padding-left: 0;
     border-left: 0;
   }
+}
+
+/* ---------- Hero layouts chosen by useClearHero ---------- */
+.cine[data-x="end"] .cineText {
+  justify-items: end;
+  text-align: right;
+}
+.cine[data-x="end"] .cineText .crumbs ol {
+  justify-content: flex-end;
+}
+.cine[data-x="end"] .giant {
+  transform-origin: right bottom;
+  margin-left: 0;
+  margin-right: -0.04em;
+}
+.cine[data-x="end"] .cineNote {
+  right: auto;
+  left: var(--gutter);
+  text-align: left;
+}
+.cine[data-x="end"] .cineShade {
+  background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 38%, rgba(11, 11, 11, 0) 70%),
+    linear-gradient(270deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 60%);
+}
+.cine[data-y="top"] {
+  align-items: start;
+}
+.cine[data-y="top"] .cineText {
+  padding-top: calc(var(--header-h) + var(--s6));
+}
+.cine[data-y="top"] .cineShade {
+  background: linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 34%, rgba(11, 11, 11, 0) 62%),
+    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 22%);
+}
+
+.cine[data-y="middle"] {
+  align-items: center;
+}
+.cine[data-y="middle"] .cineText {
+  padding-block: var(--header-h) 0;
+}
+
+/* Last resort: the photograph full screen, the text after it. */
+.cine[data-layout="stack"] {
+  display: block;
+  min-height: 0;
+}
+.cine[data-layout="stack"] .cineImg {
+  position: relative !important;
+  inset: auto !important;
+  display: block;
+  width: 100% !important;
+  height: var(--stack-h, 100svh) !important;
+  animation: none;
+}
+.cine[data-layout="stack"] .cineShade {
+  top: 0;
+  height: var(--stack-h, 100svh);
+  background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 24%);
+}
+.cine[data-layout="stack"] .cineText {
+  padding-top: var(--s5);
+}
+.cine[data-layout="stack"] .cineNote {
+  position: static;
+  display: block;
+  margin: 0 var(--gutter) var(--s6);
+  text-align: left;
+  max-width: none;
+}
+.cine[data-layout="stack"] .cue {
+  display: none;
+}
+
+.cine[data-edge] .cineText {
+  max-width: none;
+  padding-inline: var(--gutter);
+}
+
+/* Text over a bright or busy part of the photograph stays legible. */
+.cine[data-layout="over"] .cineText {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0, 0, 0, 0.45);
+}
+.cine[data-layout="over"] .cineText :global(.btn-ghost) {
+  background: rgba(11, 11, 11, 0.45);
+  backdrop-filter: blur(6px);
+}
+.cine[data-layout="over"][data-x="end"][data-y="top"] .cineShade,
+.cine[data-layout="over"][data-x="end"][data-y="middle"] .cineShade {
+  background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 22%),
+    linear-gradient(270deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0) 65%);
+}
+.cine[data-layout="over"][data-x="start"][data-y="top"] .cineShade,
+.cine[data-layout="over"][data-x="start"][data-y="middle"] .cineShade {
+  background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 22%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0) 65%);
 }

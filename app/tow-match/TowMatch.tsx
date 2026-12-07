@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MODELS, ModelId, formatMass, vehicleById } from "@/lib/data";
 import { Build, DEFAULT_BUILD, STORAGE_KEY, TOW_LABELS, encodeBuild, shortCode, towCheck } from "@/lib/build";
@@ -12,6 +12,7 @@ import { TowStep } from "../configure/TowStep";
 import { TowPanel } from "../configure/TowPanel";
 import { CaptureButton } from "@/components/Capture";
 import { useRegion } from "@/components/RegionProvider";
+import { useClearHero } from "@/components/useClearHero";
 import styles from "./towmatch.module.css";
 
 export function TowMatch() {
@@ -45,11 +46,24 @@ export function TowMatch() {
   const check = towCheck(build);
   const hasVehicle = !!check.vehicle;
 
+  // No text over the vehicles in the banner photograph.
+  const heroRef = useRef<HTMLElement>(null);
+  useClearHero(heroRef, IMAGES.dust.file, {
+    focus: [0.5, 0.6],
+    layouts: [
+      { layout: "over", x: "start", y: "bottom" },
+      { layout: "over", x: "end", y: "bottom" },
+      { layout: "over", x: "start", y: "bottom", edge: true },
+      { layout: "over", x: "end", y: "bottom", edge: true },
+      { layout: "stack" },
+    ],
+  });
+
   return (
     <div className={styles.page}>
-      <section className={styles.hero} aria-labelledby="tm-title">
-        {IMAGES.river.src && <Image src={IMAGES.river.src} alt="" fill priority sizes="100vw" className={styles.heroImg} />}
-        <div className="container">
+      <section ref={heroRef} className={styles.hero} aria-labelledby="tm-title">
+        {IMAGES.dust.src && <Image src={IMAGES.dust.src} alt="" fill priority sizes="100vw" className={styles.heroImg} data-hero-frame="" data-subject={IMAGES.dust.file} />}
+        <div className={`container ${styles.heroText}`}>
           <p className="eyebrow">Build & Tow</p>
           <h1 id="tm-title" className={styles.title}>
             Tow-Match

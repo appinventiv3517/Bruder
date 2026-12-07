@@ -88,9 +88,10 @@
 }
 .photoImg {
   object-fit: cover;
-  object-position: 50% 58%;
+  /* --hx, --hy and --hz come from useClearHero, which keeps the vehicles clear of the text. */
+  object-position: var(--hx, 50%) var(--hy, 58%);
   /* Leaving the hero: the camera moves in on the machine. */
-  scale: calc(1 + var(--se, 0) * 0.14);
+  scale: calc(var(--hz, 1) * (1 + var(--se, 0) * 0.14));
 }
 /* Darken only the sky above and the water below; the middle band, where the
    trailer and vehicle stand, stays as photographed. */
@@ -219,8 +220,8 @@
   translate: 0 calc(var(--se, 0) * -28svh);
   opacity: calc(1 - var(--se, 0) * 1.8);
 }
+/* The actions only fade: lifting them would carry them over the vehicles. */
 .bottom {
-  translate: 0 calc(var(--se, 0) * -12svh);
   opacity: calc(1 - var(--se, 0) * 2.2);
 }
 .meta {
@@ -232,7 +233,8 @@
 }
 
 .title {
-  font-size: clamp(2.5rem, min(1.2rem + 4.2vw, 8.6svh), 5.75rem);
+  /* --hero-k: set by useClearHero when the headline must be smaller to stay off the vehicles. */
+  font-size: calc(clamp(2.5rem, min(1.2rem + 4.2vw, 8.6svh), 5.75rem) * var(--hero-k, 1));
   line-height: 1.02;
   max-width: 22ch;
 }
@@ -275,7 +277,7 @@
 /* Tall screens crop the sides: keep the trailer and vehicle centred. */
 @media (max-aspect-ratio: 1/1) {
   .photoImg {
-    object-position: 43% 58%;
+    object-position: var(--hx, 43%) var(--hy, 58%);
   }
 }
 @media (max-width: 760px) {
@@ -283,7 +285,7 @@
     display: none;
   }
   .photoImg {
-    object-position: 33% 56%;
+    object-position: var(--hx, 33%) var(--hy, 56%);
   }
   .shade {
     background: linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.4) 30%, rgba(8, 8, 8, 0) 42%, rgba(8, 8, 8, 0) 60%, rgba(8, 8, 8, 0.8) 74%, #0b0b0b 100%);
@@ -332,4 +334,84 @@
   .bottom > * {
     animation: none;
   }
+}
+
+/* ---------- Layouts chosen by useClearHero ---------- */
+
+/* Text on the right, when the vehicles sit to the left. */
+.hero[data-x="end"] .top,
+.hero[data-x="end"] .bottom {
+  justify-items: end;
+}
+.hero[data-x="end"] .meta {
+  left: var(--gutter);
+  right: auto;
+  justify-content: flex-start;
+}
+.hero[data-x="end"] .shade {
+  background:
+    linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.38) 26%, rgba(8, 8, 8, 0) 42%, rgba(8, 8, 8, 0) 66%, rgba(8, 8, 8, 0.55) 80%, #0b0b0b 100%),
+    linear-gradient(270deg, rgba(5, 5, 5, 0.4) 0%, rgba(5, 5, 5, 0) 45%);
+}
+
+/* All the text together at the top, or in the middle, when the vehicles sit low. */
+.hero[data-y="top"] .content {
+  grid-template-rows: auto auto 1fr;
+  gap: var(--s5);
+}
+.hero[data-y="middle"] .content {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: var(--s5);
+}
+.hero[data-y="top"] .bottom,
+.hero[data-y="middle"] .bottom {
+  grid-row: 2;
+}
+.hero[data-x="end"] .title,
+.hero[data-x="end"] .lede {
+  text-align: right;
+}
+
+/* Last resort: the photograph full screen, the text after it. */
+.hero[data-layout="stack"] {
+  display: block;
+  min-height: 0;
+  background: var(--canvas);
+}
+.hero[data-layout="stack"] .scene {
+  position: relative;
+  inset: auto;
+  height: var(--stack-h, 100svh);
+  overflow: hidden;
+}
+.hero[data-layout="stack"] .photo {
+  inset: 0;
+  animation: none;
+  translate: none;
+}
+.hero[data-layout="stack"] .shade {
+  background: linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 22%);
+}
+.hero[data-layout="stack"] .content {
+  padding-block: var(--s5) var(--s6);
+  grid-template-rows: auto auto;
+  gap: var(--s5);
+}
+.hero[data-layout="stack"] .meta {
+  position: static;
+  padding: 0 var(--gutter) var(--s6);
+  justify-content: flex-start;
+}
+.hero[data-layout="stack"] .cue {
+  display: none;
+}
+
+/* Text over a bright or busy part of the photograph stays legible. */
+.hero[data-layout="over"] .content {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0, 0, 0, 0.45);
+}
+.hero[data-layout="over"] .content :global(.btn-ghost) {
+  background: rgba(11, 11, 11, 0.45);
+  backdrop-filter: blur(6px);
 }

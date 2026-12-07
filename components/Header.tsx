@@ -112,7 +112,7 @@ export function Header() {
 
   return (
     <header className={`${styles.header} ${isConfigurator ? styles.solid : ""} ${overlay ? styles.overlay : ""} ${overlay && !scrolled && !open ? styles.clear : ""}`}>
-      <div className={styles.bar}>
+      <div className={styles.bar} data-header-bar="">
         <Link href="/" className={styles.logo} aria-label="Bruder RV home">
           <Logo />
         </Link>

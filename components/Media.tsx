@@ -23,7 +23,7 @@ export function Media({ slot, kind = "lifestyle", ratio = "16 / 9", priority, cl
   if (img.src) {
     return (
       <div className={cls} style={{ aspectRatio: ratio }} data-media="">
-        <Image src={img.src} alt={img.alt} fill sizes={sizes} priority={priority} className={styles.img} />
+        <Image src={img.src} alt={img.alt} fill sizes={sizes} priority={priority} className={styles.img} data-subject={img.file} />
         {img.note && !compact && <span className={styles.note}>{img.note}</span>}
       </div>
     );

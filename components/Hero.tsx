@@ -6,6 +6,7 @@ import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
 import { useRegion } from "./RegionProvider";
 import { REGION_CONTENT } from "@/lib/regions";
+import { useClearHero } from "./useClearHero";
 import styles from "./Hero.module.css";
 
 /** Repeating ridge path, drawn twice for a seamless horizontal loop. */
@@ -42,6 +43,13 @@ export function Hero() {
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLElement>(null);
 
+  // No text over the trailer and vehicle. The photograph breathes (a slow zoom
+  // and drift) and follows the pointer, so its whole range is kept clear.
+  useClearHero(ref, IMAGES.hero.file, {
+    focus: [0.5, 0.58],
+    motion: { states: [{ s: 1.02, x: -0.012 }, { s: 1.12, x: 0.012, y: -0.012 }], px: 14 },
+  });
+
   // On desktop the landscape shifts a little with the pointer, as if seen
   // through a lens. Off for touch, coarse pointers and reduced motion.
   useEffect(() => {
@@ -69,8 +77,8 @@ export function Hero() {
     <section ref={ref} className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off" data-scrub>
       {IMAGES.hero.src ? (
         <div className={styles.scene}>
-          <div className={styles.photo}>
-            <Image src={IMAGES.hero.src} alt={IMAGES.hero.alt} fill priority sizes="100vw" className={styles.photoImg} />
+          <div className={styles.photo} data-hero-frame="">
+            <Image src={IMAGES.hero.src} alt={IMAGES.hero.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={IMAGES.hero.file} />
           </div>
           <div className={styles.shade} aria-hidden="true" />
         </div>
@@ -86,8 +94,8 @@ export function Hero() {
         </div>
       )}
 
-      {/* Headline sits in the sky and the actions on the water, so the
-          trailer and vehicle in the middle band are never covered. */}
+      {/* Headline in the sky and actions on the water; useClearHero moves
+          them, or the photograph, whenever they would cover the vehicles. */}
       <div className={`container ${styles.content}`}>
         <div className={styles.top}>
           <p className="eyebrow">Expedition trailers, engineered in Australia</p>

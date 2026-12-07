@@ -4,6 +4,8 @@ import { PILLARS, PillarSlug } from "@/lib/nav";
 import { PILLAR_CONTENT, Section } from "@/lib/pillars";
 import { MODELS } from "@/lib/data";
 import { Media } from "@/components/Media";
+import { ClearHero } from "@/components/ClearHero";
+import { imageFor } from "@/lib/assets";
 import { Moodboard } from "@/components/Moodboard";
 import { ModelCard } from "@/components/ModelCard";
 import { RegionTerms } from "@/components/RegionTerms";
@@ -78,8 +80,9 @@ export function PillarView({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className={styles.hero} aria-labelledby="pillar-title">
-        <div className={styles.heroMedia}>
+      {/* No text over a vehicle: ClearHero moves the text and the crop as needed. */}
+      <ClearHero file={imageFor(c.image).file} className={styles.hero} aria-labelledby="pillar-title">
+        <div className={styles.heroMedia} data-hero-frame="">
           <Media slot={c.image} kind={c.kind} ratio="auto" priority className={styles.heroImg} />
         </div>
         <div className={`container ${styles.heroText}`}>
@@ -89,7 +92,7 @@ export function PillarView({ slug }: { slug: string }) {
           <h1 id="pillar-title">{c.title}</h1>
           <p className="lede">{c.lede}</p>
         </div>
-      </section>
+      </ClearHero>
 
       <section className="section" aria-label={`${c.title} imagery`}>
         <div className="container">

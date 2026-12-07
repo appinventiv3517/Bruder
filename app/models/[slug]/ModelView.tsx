@@ -9,6 +9,7 @@ import { MoodBlock } from "@/components/MoodBlock";
 import { TowQuick } from "@/components/TowQuick";
 import { CaptureButton } from "@/components/Capture";
 import { Media } from "@/components/Media";
+import { ClearHero } from "@/components/ClearHero";
 import { SpecTable } from "./SpecTable";
 import { KeyFigures } from "./KeyFigures";
 import styles from "./detail.module.css";
@@ -22,8 +23,18 @@ export function ModelView({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className={styles.cine} aria-labelledby="model-title" data-fx="off" data-scrub>
-        {hero.src && <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} />}
+      <ClearHero
+        file={hero.file}
+        // The photograph breathes: a slow zoom with a small drift to the left.
+        options={{ motion: { states: [{ s: 1.02 }, { s: 1.1, x: -0.015 }] } }}
+        className={styles.cine}
+        aria-labelledby="model-title"
+        data-fx="off"
+        data-scrub=""
+      >
+        {hero.src && (
+          <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-hero-frame="" data-subject={hero.file} />
+        )}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>
           <nav aria-label="Breadcrumb" className={styles.crumbs}>
@@ -50,7 +61,7 @@ export function ModelView({ slug }: { slug: string }) {
         </div>
         <p className={styles.cineNote}>Representative brand photograph. {m.id} photography and film to be supplied.</p>
         <span className={styles.cue} aria-hidden="true" />
-      </section>
+      </ClearHero>
 
       <ScrollStory
         label={`The ${m.id} story`}
