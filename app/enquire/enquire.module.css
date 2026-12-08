@@ -199,3 +199,228 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Intent cards: a radio in the corner, the label and a line on what it does. */
+.intents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s3);
+}
+.intent {
+  position: relative;
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  cursor: pointer;
+  transition: border-color var(--med) var(--ease), background var(--med) var(--ease);
+}
+.intent:hover {
+  border-color: var(--line-strong);
+}
+.intent:has(input:checked) {
+  border-color: var(--text);
+  background: var(--surface-2);
+}
+.intent:has(input:checked)::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: var(--accent);
+}
+.intent:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.intent input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: #fff;
+  flex-shrink: 0;
+}
+.intent input:focus-visible {
+  outline: none;
+}
+.intentText {
+  display: grid;
+  gap: 0.25rem;
+}
+.intentLabel {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.intentLine {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+/* The questions for the chosen intent arrive together. */
+.reveal {
+  display: grid;
+  gap: var(--s7);
+}
+.reveal .block > * {
+  animation: enqIn 560ms var(--ease) both;
+}
+.reveal .block > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.reveal .block > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.reveal .block > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.reveal .block > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+@keyframes enqIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Option chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ui);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  transition: border-color var(--med) var(--ease), background var(--med) var(--ease), color var(--med) var(--ease);
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.chip:hover {
+  border-color: var(--text-muted);
+}
+.chip:has(input:checked) {
+  background: var(--brand-white, #fff);
+  border-color: var(--brand-white, #fff);
+  color: #000;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* An offer to attach the build in progress, and tips */
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px dashed var(--line-strong);
+  font-size: 1rem;
+}
+.tip {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.tipIcon {
+  color: var(--check);
+  flex: none;
+  margin-top: 0.2em;
+}
+
+/* The configured build, locked */
+.locked {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.lockedHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+}
+.lockedTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.lockedList {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--s4) var(--s5);
+}
+.lockedList dt {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+.lockedList dd {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+}
+.lockedTow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.lockedTow[data-state="check"] {
+  color: var(--check);
+}
+.lockedTow[data-state="outside"] {
+  color: var(--outside);
+}
+.lockedNote {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+
+.nextStep {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+.nextLabel {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .block > * {
+    animation: none;
+  }
+  .intent,
+  .chip {
+    transition: none;
+  }
+}

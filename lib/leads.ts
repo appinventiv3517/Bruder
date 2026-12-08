@@ -8,7 +8,7 @@ import type { RegionId } from "./data";
  * reading of the brief text and must be confirmed with Bruder. Nothing is sent:
  * the CRM integration is not built.
  */
-export type CaptureId = "community" | "journey" | "guide" | "towmatch" | "tour" | "build" | "bespoke" | "advisor";
+export type CaptureId = "community" | "journey" | "guide" | "towmatch" | "tour" | "build" | "bespoke" | "advisor" | "sales";
 
 export type Tier = "Cold" | "Cool" | "Warm" | "Hot";
 
@@ -106,6 +106,16 @@ export const CAPTURE: Record<CaptureId, CapturePoint> = {
     track: "Priority sales",
     asks: ["name", "phone", "timeframe", "message"],
     submit: "Arrange a conversation",
+  },
+  sales: {
+    id: "sales",
+    rung: 7,
+    label: "Talk to a sales person",
+    promise: "Price, availability, build slots and ordering, by phone at a time that suits you.",
+    tier: "Hot",
+    track: "Priority sales, call back",
+    asks: ["name", "phone", "timeframe"],
+    submit: "Request a call",
   },
 };
 
