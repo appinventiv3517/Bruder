@@ -1,0 +1,455 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { MODELS, Model, formatMass } from "@/lib/data";
+import { imageFor } from "@/lib/assets";
+import { subjectFor } from "@/lib/subjects";
+import { useRegion } from "./RegionProvider";
+import styles from "./FindYourBruder.module.css";
+
+/*
+ * Find Your Bruder: a guided conversation that narrows the range.
+ *
+ * One question at a time, asked as a conversation. Each answer moves a live
+ * shortlist of the six models, so the reader sees the effect of every choice.
+ * The match is a transparent, rule-based score over the demo data (sleeping
+ * places, terrain, trip length, the tow vehicle's rating and priorities). It
+ * is a starting point for a conversation with Bruder, not advice, and every
+ * reason it gives is shown.
+ */
+
+type Answers = {
+  crew?: number;
+  terrain?: "sealed" | "corrugated" | "remote" | "technical";
+  trips?: "weekends" | "weeks" | "months";
+  tow?: number | "unsure";
+  priorities?: Array<"space" | "offgrid" | "light" | "compact">;
+};
+type QId = keyof Answers;
+
+interface Option<V> {
+  value: V;
+  label: string;
+}
+
+interface Question<K extends QId = QId> {
+  id: K;
+  ask: string;
+  lead?: string;
+  multi?: number;
+  options: (units: "kg" | "lb") => Option<NonNullable<Answers[K]> extends Array<infer U> ? U : NonNullable<Answers[K]>>[];
+}
+
+const QUESTIONS: Question[] = [
+  {
+    id: "crew",
+    lead: "Six machines, and one is likely to suit you best. Five short questions will narrow it down.",
+    ask: "Who will travel with you?",
+    options: () => [
+      { value: 1, label: "Just me" },
+      { value: 2, label: "Two of us" },
+      { value: 4, label: "A family of three or four" },
+      { value: 5, label: "Five or more" },
+    ],
+  } as Question<"crew">,
+  {
+    id: "terrain",
+    ask: "Where do you want to take it?",
+    options: () => [
+      { value: "sealed", label: "Sealed roads and caravan parks, mostly" },
+      { value: "corrugated", label: "Gravel and corrugated outback roads" },
+      { value: "remote", label: "Remote country, far from services" },
+      { value: "technical", label: "Tight, technical four-wheel-drive tracks" },
+    ],
+  } as Question<"terrain">,
+  {
+    id: "trips",
+    ask: "How long are your trips?",
+    options: () => [
+      { value: "weekends", label: "Weekends and short breaks" },
+      { value: "weeks", label: "A few weeks at a time" },
+      { value: "months", label: "Months, or living on the road" },
+    ],
+  } as Question<"trips">,
+  {
+    id: "tow",
+    ask: "What will you tow with?",
+    options: (u) => [
+      { value: 2500, label: `A mid-size SUV or ute, about ${formatMass(2500, u)}` },
+      { value: 3500, label: `A dual cab or large wagon, about ${formatMass(3500, u)}` },
+      { value: 4500, label: `A heavy-duty pick-up, ${formatMass(4500, u)} or more` },
+      { value: "unsure", label: "Not decided yet" },
+    ],
+  } as Question<"tow">,
+  {
+    id: "priorities",
+    ask: "What matters most? Choose up to two.",
+    multi: 2,
+    options: () => [
+      { value: "space", label: "Room to live in" },
+      { value: "offgrid", label: "Longer off-grid" },
+      { value: "light", label: "An easier, lighter tow" },
+      { value: "compact", label: "Fits tight camps and tracks" },
+    ],
+  } as Question<"priorities">,
+];
+
+/* ------------------------------------------------------------------ */
+/* Scoring. DEMO weights, to be agreed with Bruder.                    */
+/* ------------------------------------------------------------------ */
+
+const LONGEST = Math.max(...MODELS.map((m) => m.lengthMm));
+const SHORTEST = Math.min(...MODELS.map((m) => m.lengthMm));
+/** 0 to 1, shorter is higher. */
+const compactness = (m: Model) => (LONGEST - m.lengthMm) / (LONGEST - SHORTEST);
+
+interface Scored {
+  model: Model;
+  score: number;
+  fit: string[];
+  watch: string[];
+  ruledOut?: string;
+}
+
+function score(a: Answers, units: "kg" | "lb"): Scored[] {
+  return MODELS.map((m) => {
+    const s = m.scores;
+    let total = 0;
+    let max = 0;
+    const fit: string[] = [];
+    const watch: string[] = [];
+    let ruledOut: string | undefined;
+    const add = (got: number, of: number) => {
+      total += got;
+      max += of;
+    };
+
+    if (a.crew != null) {
+      if (m.sleeps >= a.crew) {
+        // A close fit scores best; far more berths than needed costs a little.
+        const spare = m.sleeps - a.crew;
+        add(spare <= 1 ? 10 : spare === 2 ? 8 : 6, 10);
+        fit.push(`Sleeps ${m.sleeps}, ${a.crew === 1 ? "with room to spare for you" : `for the ${a.crew >= 5 ? "five or more" : a.crew === 4 ? "three or four" : "two"} of you`}.`);
+      } else {
+        add(0, 10);
+        watch.push(`Sleeps ${m.sleeps}, fewer than you need.`);
+        if (a.crew - m.sleeps >= 2) ruledOut = "Too few sleeping places";
+      }
+    }
+
+    if (a.terrain) {
+      const t = { sealed: (s.space + s.towEase) / 2, corrugated: s.remote, remote: (s.remote + s.selfSufficiency) / 2, technical: (s.towEase + s.remote + compactness(m) * 5) / 3 }[a.terrain];
+      add(t * 2, 10);
+      if (t >= 4.5) fit.push({ sealed: "Easy to live with on sealed touring roads.", corrugated: "Rated among the best in the range for corrugated roads.", remote: "Rated highest for remote travel and self-sufficiency.", technical: "Short and light enough for technical tracks." }[a.terrain]);
+      else if (t < 3) watch.push({ sealed: "More machine than sealed touring needs.", corrugated: "Less suited to sustained corrugations.", remote: "Less self-sufficient for long remote stretches.", technical: "Long for tight, technical tracks." }[a.terrain]);
+    }
+
+    if (a.trips) {
+      const t = { weekends: (s.towEase + compactness(m) * 5) / 2, weeks: (s.selfSufficiency + s.space + s.towEase) / 3, months: (s.selfSufficiency + s.space) / 2 }[a.trips];
+      add(t * 2, 10);
+      if (t >= 4.5) fit.push({ weekends: "Quick to hitch and easy to store between weekends.", weeks: "Balanced for weeks away.", months: "Space and supplies for months on the road." }[a.trips]);
+      else if (t < 3) watch.push({ weekends: "A lot to tow for short breaks.", weeks: "Tight for weeks at a time.", months: "Small for living on the road." }[a.trips]);
+    }
+
+    if (a.tow != null) {
+      if (a.tow === "unsure") {
+        add(s.towEase * 1.6, 10);
+        if (s.towEase >= 4) fit.push("Tows behind a wide choice of vehicles.");
+      } else {
+        const margin = (a.tow - m.atm) / a.tow;
+        if (m.atm > a.tow) {
+          add(0, 14);
+          ruledOut = ruledOut ?? "Above your vehicle's towing rating";
+          watch.push(`Loaded up to ${formatMass(m.atm, units)}, above your vehicle's ${formatMass(a.tow, units)}.`);
+        } else if (margin < 0.1) {
+          add(7, 14);
+          watch.push(`Within your vehicle's rating, but with little margin.`);
+        } else {
+          add(14, 14);
+          fit.push(`Loaded up to ${formatMass(m.atm, units)}, within your vehicle's ${formatMass(a.tow, units)}.`);
+        }
+      }
+    }
+
+    for (const p of a.priorities ?? []) {
+      const t = { space: s.space, offgrid: s.selfSufficiency, light: s.towEase, compact: compactness(m) * 5 }[p];
+      add(t * 3, 15);
+      if (t >= 4.5) fit.push({ space: "Among the most spacious in the range.", offgrid: "Among the most self-sufficient in the range.", light: "Among the lightest to tow.", compact: "Among the shortest in the range." }[p]);
+    }
+
+    const pct = max ? Math.round((total / max) * 100) : 50;
+    return { model: m, score: ruledOut ? Math.min(pct, 35) : pct, fit, watch, ruledOut };
+  }).sort((x, y) => y.score - x.score);
+}
+
+/* ------------------------------------------------------------------ */
+
+type Line = { who: "guide" | "you"; text: string; q?: QId };
+
+export function FindYourBruder() {
+  const { region } = useRegion();
+  const u = region.units;
+  const [answers, setAnswers] = useState<Answers>({});
+  const [step, setStep] = useState(0);
+  const [typing, setTyping] = useState(false);
+  const [multi, setMulti] = useState<string[]>([]);
+  const firstOption = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  const reduced = useRef(false);
+  useEffect(() => {
+    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+
+  const done = step >= QUESTIONS.length;
+  const ranked = useMemo(() => score(answers, u), [answers, u]);
+  const answeredCount = Object.keys(answers).length;
+  const q = QUESTIONS[step];
+
+  // The conversation so far, built from the answers.
+  const lines: Line[] = [];
+  QUESTIONS.slice(0, Math.min(step + 1, QUESTIONS.length)).forEach((qq, i) => {
+    if (qq.lead) lines.push({ who: "guide", text: qq.lead });
+    if (i < step || !typing) lines.push({ who: "guide", text: qq.ask, q: qq.id });
+    const a = answers[qq.id];
+    if (a != null && i < step) {
+      const opts = qq.options(u) as Option<unknown>[];
+      const text = Array.isArray(a) ? (a as unknown[]).map((x) => opts.find((o) => o.value === x)?.label).join(" and ") : opts.find((o) => o.value === a)?.label ?? "";
+      lines.push({ who: "you", text, q: qq.id });
+    }
+  });
+
+  // Each new question: a short pause while the guide "types", then focus the first answer.
+  const advance = (next: number) => {
+    setStep(next);
+    setMulti([]);
+    if (reduced.current) {
+      requestAnimationFrame(() => (next >= QUESTIONS.length ? resultRef.current : firstOption.current)?.focus({ preventScroll: true }));
+      return;
+    }
+    setTyping(true);
+    window.setTimeout(
+      () => {
+        setTyping(false);
+        requestAnimationFrame(() => (next >= QUESTIONS.length ? resultRef.current : firstOption.current)?.focus({ preventScroll: true }));
+      },
+      next >= QUESTIONS.length ? 1400 : 750,
+    );
+  };
+
+  // Keep the newest line in view inside the conversation panel.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced.current ? "auto" : "smooth" });
+  }, [step, typing]);
+
+  const answer = (id: QId, value: unknown) => {
+    setAnswers((x) => ({ ...x, [id]: value }));
+    advance(QUESTIONS.findIndex((qq) => qq.id === id) + 1);
+  };
+
+  // Change an earlier answer: return to that question, keeping later answers.
+  const revisit = (id: QId) => {
+    const i = QUESTIONS.findIndex((qq) => qq.id === id);
+    setStep(i);
+    setTyping(false);
+    const cur = answers[id];
+    setMulti(Array.isArray(cur) ? (cur as string[]) : []);
+    setAnswers((x) => {
+      const n = { ...x };
+      for (const qq of QUESTIONS.slice(i)) delete n[qq.id];
+      return n;
+    });
+    requestAnimationFrame(() => firstOption.current?.focus({ preventScroll: true }));
+  };
+
+  const restart = () => {
+    setAnswers({});
+    setMulti([]);
+    setStep(0);
+    setTyping(false);
+    requestAnimationFrame(() => firstOption.current?.focus({ preventScroll: true }));
+  };
+
+  const top = ranked[0];
+  const second = ranked.find((r, i) => i > 0 && !r.ruledOut);
+
+  return (
+    <div className={styles.wrap} data-fx="off">
+      <div className={styles.chat}>
+        <div className={styles.log} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
+          {lines.map((l, i) => (
+            <div key={`${l.who}-${l.q ?? "lead"}-${i}`} className={`${styles.line} ${l.who === "you" ? styles.you : styles.guide}`}>
+              {l.who === "guide" && <span className={styles.mark} aria-hidden="true" />}
+              <p className={styles.bubble}>
+                <span className="visually-hidden">{l.who === "guide" ? "Bruder guide: " : "You: "}</span>
+                {l.text}
+              </p>
+              {l.who === "you" && l.q && !typing && (
+                <button type="button" className={styles.change} onClick={() => revisit(l.q!)}>
+                  Change<span className="visually-hidden"> this answer</span>
+                </button>
+              )}
+            </div>
+          ))}
+          {typing && (
+            <div className={`${styles.line} ${styles.guide}`}>
+              <span className={styles.mark} aria-hidden="true" />
+              <p className={`${styles.bubble} ${styles.typing}`}>
+                {done ? <span className={styles.weighing}>Weighing six machines against your answers</span> : <span className="visually-hidden">The guide is typing</span>}
+                <i />
+                <i />
+                <i />
+              </p>
+            </div>
+          )}
+        </div>
+
+        {!done && !typing && q && (
+          <div className={styles.answers} key={q.id} role="group" aria-label={q.ask}>
+            {(q.options(u) as Option<string | number>[]).map((o, i) => {
+              const on = multi.includes(String(o.value));
+              return q.multi ? (
+                <button
+                  key={String(o.value)}
+                  ref={i === 0 ? firstOption : undefined}
+                  type="button"
+                  className={`${styles.option} ${on ? styles.optionOn : ""}`}
+                  style={{ "--i": i } as CSSProperties}
+                  aria-pressed={on}
+                  disabled={!on && multi.length >= q.multi}
+                  onClick={() => setMulti(on ? multi.filter((x) => x !== String(o.value)) : [...multi, String(o.value)])}
+                >
+                  {o.label}
+                </button>
+              ) : (
+                <button key={String(o.value)} ref={i === 0 ? firstOption : undefined} type="button" className={styles.option} style={{ "--i": i } as CSSProperties} onClick={() => answer(q.id, o.value)}>
+                  {o.label}
+                </button>
+              );
+            })}
+            {q.multi && (
+              <button type="button" className={`btn ${styles.go}`} disabled={!multi.length} onClick={() => answer(q.id, multi)}>
+                Show my match
+              </button>
+            )}
+          </div>
+        )}
+
+        {!done && (
+          <div className={styles.progress} aria-hidden="true">
+            {QUESTIONS.map((qq, i) => (
+              <span key={qq.id} className={i < step ? styles.stepDone : i === step ? styles.stepNow : ""} />
+            ))}
+          </div>
+        )}
+
+        {done && !typing && top && (
+          <div className={styles.result}>
+            <p className={styles.resultEyebrow}>Your closest match</p>
+            <MatchCard r={top} big headingRef={resultRef} />
+            {second && (
+              <>
+                <p className={styles.resultEyebrow}>Also worth a look</p>
+                <MatchCard r={second} />
+              </>
+            )}
+            <div className={styles.resultActions}>
+              <button type="button" className="btn btn-text" onClick={restart}>
+                Start again
+              </button>
+              <Link href="/models#compare" className="btn btn-text">
+                Compare all six
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside className={styles.shortlist} aria-label="Live shortlist">
+        <p className={styles.shortTitle}>
+          Live shortlist
+          <span>{answeredCount ? `${answeredCount} of ${QUESTIONS.length} answers` : "Updates as you answer"}</span>
+        </p>
+        <ol className={styles.bars}>
+          {MODELS.map((m) => {
+            const r = ranked.find((x) => x.model.id === m.id)!;
+            const rank = ranked.indexOf(r);
+            const lead = answeredCount > 0 && rank === 0;
+            return (
+              <li key={m.id} className={`${styles.bar} ${lead ? styles.barLead : ""} ${r.ruledOut ? styles.barOut : ""}`} style={{ "--rank": rank } as CSSProperties}>
+                <span className={styles.barName}>{m.id}</span>
+                <span className={styles.barTrack} aria-hidden="true">
+                  <span className={styles.barFill} style={{ transform: `scaleX(${answeredCount ? r.score / 100 : 0.5})` }} />
+                </span>
+                <span className={styles.barPct}>{answeredCount ? `${r.score}%` : ""}</span>
+                {r.ruledOut && <span className={styles.barWhy}>{r.ruledOut}</span>}
+              </li>
+            );
+          })}
+        </ol>
+        <p className={styles.fine}>Guided match on demo data and demo weights. A starting point, not advice. Confirm the tow check with your own vehicle.</p>
+      </aside>
+    </div>
+  );
+}
+
+function MatchCard({ r, big, headingRef }: { r: Scored; big?: boolean; headingRef?: React.Ref<HTMLHeadingElement> }) {
+  const img = imageFor(r.model.id);
+  const sub = subjectFor(img.file);
+  const pos = sub ? `${Math.round(((sub.box[0] + sub.box[2]) / 2) * 100)}% ${Math.round(((sub.box[1] + sub.box[3]) / 2) * 100)}%` : undefined;
+  return (
+    <article className={`${styles.card} ${big ? styles.cardBig : ""}`}>
+      {big && img.src && (
+        <div className={styles.cardPhoto}>
+          <Image src={img.src} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: pos }} className={styles.cardImg} />
+        </div>
+      )}
+      <div className={styles.cardBody}>
+        {big && img.src && <p className={styles.rep}>Representative image</p>}
+        <div className={styles.cardHead}>
+          <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={styles.cardName}>
+            {r.model.id}
+          </h3>
+          <p className={styles.cardPct}>
+            <strong>{r.score}%</strong> match
+          </p>
+        </div>
+        <p className={styles.cardLine}>{r.model.line}</p>
+        {big && (
+          <ul className={styles.reasons}>
+            {r.fit.slice(0, 4).map((t, i) => (
+              <li key={t} className={styles.fit} style={{ "--i": i } as CSSProperties}>
+                {t}
+              </li>
+            ))}
+            {r.watch.slice(0, 2).map((t, i) => (
+              <li key={t} className={styles.watch} style={{ "--i": i + 4 } as CSSProperties}>
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={styles.cardActions}>
+          <Link href={`/models/${r.model.slug}`} className={big ? "btn" : "btn btn-ghost"}>
+            Explore the {r.model.id}
+          </Link>
+          {big && (
+            <Link href={`/configure?model=${r.model.id}`} className="btn btn-ghost">
+              Configure it
+            </Link>
+          )}
+          {big && (
+            <Link href={`/tow-match?model=${r.model.id}`} className="btn btn-text">
+              Check it with Tow-Match
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+

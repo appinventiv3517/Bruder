@@ -9,6 +9,7 @@ import { CaptureButton, CaptureForm } from "@/components/Capture";
 import { Media } from "@/components/Media";
 import { Marquee } from "@/components/Marquee";
 import { Statement } from "@/components/Statement";
+import { FindYourBruder } from "@/components/FindYourBruder";
 import type { CSSProperties } from "react";
 import styles from "./home.module.css";
 
@@ -94,13 +95,31 @@ export default function Home() {
               </div>
               <div className={styles.rangeSide}>
                 <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
-                <Link href="/models#compare" className="btn btn-ghost">
-                  Compare the range
-                </Link>
+                <div className={styles.row}>
+                  <Link href="#find" className="btn">
+                    Help me choose
+                  </Link>
+                  <Link href="/models#compare" className="btn btn-ghost">
+                    Compare the range
+                  </Link>
+                </div>
               </div>
             </div>
           }
         />
+      </section>
+
+      <section id="find" className={styles.finder} aria-labelledby="finder-title">
+        <div className="container">
+          <div className={styles.finderHead}>
+            <p className="eyebrow">Find Your Bruder</p>
+            <h2 id="finder-title" className={styles.big}>
+              Not Sure Which One?
+            </h2>
+            <p className="lede">Answer five short questions and watch the range narrow to the machines that suit how you travel. Change any answer and the shortlist follows.</p>
+          </div>
+          <FindYourBruder />
+        </div>
       </section>
 
       <section className={styles.tow} aria-labelledby="tow-title" data-scrub>

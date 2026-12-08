@@ -243,3 +243,15 @@
     box-shadow: 0 0 0 0 rgba(254, 0, 0, 0);
   }
 }
+
+/* Find Your Bruder */
+.finder {
+  padding-block: clamp(5rem, 10vw, 8rem);
+  border-top: 1px solid var(--line);
+}
+.finderHead {
+  display: grid;
+  gap: var(--s4);
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
