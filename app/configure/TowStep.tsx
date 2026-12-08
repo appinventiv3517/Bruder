@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { Build, ManualVehicle } from "@/lib/build";
-import { KG_TO_LB, REGIONS, RegionId, VEHICLES, vehicleById } from "@/lib/data";
+import { KG_TO_LB } from "@/lib/data";
 import { useRegion } from "@/components/RegionProvider";
+import { VehiclePicker } from "./VehiclePicker";
 import styles from "./configure.module.css";
 
 type Mode = "list" | "manual";
@@ -16,28 +17,13 @@ const MANUAL_FIELDS: Array<{ key: keyof Omit<ManualVehicle, "label">; label: str
   { key: "kerb", label: "Kerb mass", hint: "The vehicle empty, with fluids." },
 ];
 
-function uniq<T>(xs: T[]) {
-  return [...new Set(xs)];
-}
-
 export function TowStep({ build, setBuild, onSkip }: { build: Build; setBuild: (b: Partial<Build>) => void; onSkip?: () => void }) {
   const { region } = useRegion();
   const u = region.units;
   const toKg = (n: number) => (u === "lb" ? n / KG_TO_LB : n);
   const fromKg = (n: number) => Math.round(u === "lb" ? n * KG_TO_LB : n);
 
-  const current = build.vehicleId ? vehicleById(build.vehicleId) : undefined;
   const [mode, setMode] = useState<Mode>(build.manual ? "manual" : "list");
-  const [market, setMarket] = useState<RegionId>(current?.market ?? (region.id === "global" ? "au" : region.id));
-  const [make, setMake] = useState(current?.make ?? "");
-  const [model, setModel] = useState(current?.model ?? "");
-  const [year, setYear] = useState(current ? String(current.year) : "");
-
-  const inMarket = VEHICLES.filter((v) => v.market === market);
-  const makes = uniq(inMarket.map((v) => v.make));
-  const models = uniq(inMarket.filter((v) => v.make === make).map((v) => v.model));
-  const yearsList = uniq(inMarket.filter((v) => v.make === make && v.model === model).map((v) => String(v.year)));
-  const variants = inMarket.filter((v) => v.make === make && v.model === model && String(v.year) === year);
 
   // Manual entry state, held as strings in display units
   const initialManual = useMemo(() => {
@@ -98,104 +84,7 @@ export function TowStep({ build, setBuild, onSkip }: { build: Build; setBuild: (
         </button>
       </div>
 
-      {mode === "list" && (
-        <fieldset className={styles.fieldset}>
-          <legend>Tow vehicle</legend>
-          <p className="hint">
-            <span className="tag tag-demo">Demo data</span> Fictional makes and ratings for the prototype.
-          </p>
-          <div className={styles.cascade}>
-            <div className="field">
-              <label htmlFor="tv-market">Market</label>
-              <select
-                id="tv-market"
-                className="select"
-                value={market}
-                onChange={(e) => {
-                  setMarket(e.target.value as RegionId);
-                  setMake("");
-                  setModel("");
-                  setYear("");
-                }}
-              >
-                {REGIONS.filter((r) => r.id !== "global").map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="tv-make">Make</label>
-              <select
-                id="tv-make"
-                className="select"
-                value={make}
-                onChange={(e) => {
-                  setMake(e.target.value);
-                  setModel("");
-                  setYear("");
-                }}
-              >
-                <option value="">Select make</option>
-                {makes.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="tv-model">Model</label>
-              <select
-                id="tv-model"
-                className="select"
-                value={model}
-                disabled={!make}
-                onChange={(e) => {
-                  setModel(e.target.value);
-                  setYear("");
-                }}
-              >
-                <option value="">Select model</option>
-                {models.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="tv-year">Year</label>
-              <select id="tv-year" className="select" value={year} disabled={!model} onChange={(e) => setYear(e.target.value)}>
-                <option value="">Select year</option>
-                {yearsList.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </div>
-            <div className={`field ${styles.full}`}>
-              <label htmlFor="tv-variant">Variant</label>
-              <select
-                id="tv-variant"
-                className="select"
-                value={build.vehicleId && variants.some((v) => v.id === build.vehicleId) ? build.vehicleId : ""}
-                disabled={!year}
-                onChange={(e) => setBuild({ vehicleId: e.target.value || undefined, manual: e.target.value ? undefined : build.manual })}
-              >
-                <option value="">Select variant</option>
-                {variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.variant}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <p className="hint">
-            Not listed?{" "}
-            <button type="button" className="btn btn-text" onClick={() => setMode("manual")}>
-              Enter the ratings by hand
-            </button>
-          </p>
-        </fieldset>
-      )}
+      {mode === "list" && <VehiclePicker build={build} setBuild={setBuild} onManual={() => setMode("manual")} />}
 
       {mode === "manual" && (
         <form onSubmit={submitManual} noValidate className={styles.manual}>

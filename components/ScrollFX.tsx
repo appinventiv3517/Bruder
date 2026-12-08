@@ -138,8 +138,6 @@ export function ScrollFX() {
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    scan();
-    tick();
     let pending = 0;
     const mo = new MutationObserver(() => {
       if (pending) return;
@@ -149,11 +147,22 @@ export function ScrollFX() {
         tick();
       });
     });
-    mo.observe(main, { childList: true, subtree: true });
+    // Start once the browser is idle, after React has hydrated the page,
+    // including parts that hydrate late inside Suspense: marking markup that
+    // React has not reached yet makes it see a mismatch.
+    const start = () => {
+      scan();
+      tick();
+      mo.observe(main, { childList: true, subtree: true });
+    };
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idle = hasIdle ? window.requestIdleCallback(start, { timeout: 500 }) : setTimeout(start, 120);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
     return () => {
+      if (hasIdle) window.cancelIdleCallback(idle as number);
+      else clearTimeout(idle);
       io.disconnect();
       mo.disconnect();
       window.removeEventListener("scroll", onScroll);

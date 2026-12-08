@@ -1,0 +1,301 @@
+/* The stepped tow vehicle picker. */
+.picker {
+  display: grid;
+  gap: var(--s6);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.market {
+  font-size: 1rem;
+}
+.marketNote {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+
+/* Steps */
+.step {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.stepIn {
+  animation: stepIn 620ms var(--ease) both;
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+.legend {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  padding: 0;
+  margin-bottom: var(--s3);
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 1.0625rem;
+}
+.stepNo {
+  font-size: var(--size-xs);
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+.note {
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  margin-top: calc(var(--s2) * -1);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--s3);
+}
+.wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+/* A choice: a radio styled as a card, with its tow check beneath the name. */
+.choice {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  min-height: 76px;
+  padding: var(--s3) calc(var(--s4) + 22px) var(--s3) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  cursor: pointer;
+  transition: border-color var(--med) var(--ease), background var(--med) var(--ease), transform var(--med) var(--ease);
+}
+.stepIn .choice {
+  animation: choiceIn 520ms var(--ease) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+@keyframes choiceIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.compact {
+  min-height: 0;
+}
+.choice:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.choice:has(.radio:checked) {
+  border-color: var(--brand-white, #fff);
+  background: var(--surface-2);
+}
+.choice[data-state="outside"]:has(.radio:checked) {
+  border-color: var(--outside);
+}
+.choice[data-state="check"]:has(.radio:checked) {
+  border-color: var(--check);
+}
+.choice:has(.radio:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.choiceName {
+  font-size: 1rem;
+  color: var(--text);
+}
+.choiceDetail {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+.choiceState {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+}
+.choice[data-state="check"] .choiceState {
+  color: var(--check);
+}
+.choice[data-state="outside"] .choiceState {
+  color: var(--outside);
+}
+/* The tick in the corner draws in when the choice is made. */
+.tick {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition: border-color var(--med) var(--ease), background var(--med) var(--ease);
+}
+.tick::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 2.5px;
+  width: 4px;
+  height: 7px;
+  border: solid #000;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--med) var(--ease);
+}
+.choice:has(.radio:checked) .tick {
+  background: var(--brand-white, #fff);
+  border-color: var(--brand-white, #fff);
+}
+.choice:has(.radio:checked) .tick::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* State colours, always paired with a shape and words. */
+.ic-ok {
+  color: var(--ok);
+  flex: none;
+}
+.ic-check {
+  color: var(--check);
+  flex: none;
+}
+.ic-outside {
+  color: var(--outside);
+  flex: none;
+}
+
+/* Running status line */
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 1.5em;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.status:empty {
+  display: none;
+}
+
+/* A warning about the build itself, before any vehicle */
+.notice {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--check);
+  border-left-width: 3px;
+  font-size: var(--size-small);
+  animation: stepIn 520ms var(--ease) both;
+}
+.notice[data-state="outside"] {
+  border-color: var(--outside);
+}
+
+/* The result for the chosen vehicle */
+.result {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--ok);
+  animation: stepIn 620ms var(--ease) both;
+}
+.result[data-state="check"] {
+  border-left-color: var(--check);
+}
+.result[data-state="outside"] {
+  border-left-color: var(--outside);
+}
+.resultHead {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+}
+.resultState {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.resultVehicle {
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.issues li {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  font-size: var(--size-small);
+  animation: choiceIn 480ms var(--ease) both;
+}
+.issues li:nth-child(2) {
+  animation-delay: 80ms;
+}
+.issues li:nth-child(3) {
+  animation-delay: 160ms;
+}
+.issues li svg {
+  margin-top: 0.2em;
+}
+.allClear {
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.fine {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+.manualLink {
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepIn,
+  .stepIn .choice,
+  .notice,
+  .result,
+  .issues li {
+    animation: none;
+  }
+  .choice,
+  .tick,
+  .tick::after {
+    transition: none;
+  }
+}
