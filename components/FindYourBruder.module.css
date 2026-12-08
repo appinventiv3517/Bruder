@@ -170,33 +170,199 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-.optionOn {
-  background: var(--brand-white, #fff);
-  border-color: var(--brand-white, #fff);
+/* Multi-choice: priority cards */
+.picker {
+  display: grid;
+  gap: var(--s4);
+  padding-left: calc(22px + var(--s3));
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  max-width: 44rem;
+}
+.pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s3);
+  min-height: 48px;
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  animation: optionIn 420ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+  transition: border-color var(--med) var(--ease), background var(--med) var(--ease), opacity var(--med) var(--ease);
+}
+.pick::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--med) var(--ease);
+}
+.pick:hover {
+  border-color: var(--line-strong);
+}
+.pick:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pickOn {
+  border-color: var(--text);
+  background: var(--surface-2);
+}
+.pickOn::before {
+  transform: scaleY(1);
+}
+.pickFull {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pickFull:hover {
+  border-color: var(--line);
+}
+.pickBox {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1px solid var(--line-strong);
+  transition: background var(--med) var(--ease), border-color var(--med) var(--ease);
+}
+.pickOn .pickBox {
+  background: var(--text);
+  border-color: var(--text);
+}
+.pickNum {
   color: #000;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  animation: numIn 260ms var(--ease) both;
+}
+@keyframes numIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.pickText {
+  display: grid;
+  gap: 0.25rem;
+}
+.pickLabel {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.pickHint {
+  color: var(--text-muted);
+  font-size: var(--size-sm, 0.9rem);
+  line-height: 1.45;
+}
+.pickBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  max-width: 44rem;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  animation: optionIn 420ms var(--ease) both;
+  animation-delay: 320ms;
+}
+.pickCount {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--size-sm, 0.9rem);
+}
+.pickDots {
+  display: inline-flex;
+  gap: 5px;
+}
+.pickDots i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  transition: background var(--med) var(--ease), border-color var(--med) var(--ease);
+}
+.pickDots .dotOn {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .go {
-  animation: optionIn 420ms var(--ease) both;
-  animation-delay: 300ms;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.go:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.goArrow {
+  display: inline-block;
+  transition: transform var(--med) var(--ease);
+}
+.go:not(:disabled):hover .goArrow {
+  transform: translateX(4px);
 }
 
 .progress {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: var(--s3);
   padding-left: calc(22px + var(--s3));
 }
-.progress span {
-  width: 28px;
+.progressLabel {
+  color: var(--text-muted);
+  font-size: var(--size-xs);
+  letter-spacing: 0.04em;
+}
+.progressBars {
+  display: flex;
+  gap: 4px;
+}
+.progressBars span {
+  width: 22px;
   height: 2px;
   background: var(--line-strong);
   transition: background var(--med) var(--ease), width var(--med) var(--ease);
 }
-.progress .stepDone {
+.progressBars .stepDone {
   background: var(--text-muted);
 }
-.progress .stepNow {
-  width: 44px;
+.progressBars .stepNow {
+  width: 36px;
   background: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picker,
+  .progress {
+    padding-left: 0;
+  }
+  .go {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Live shortlist */
@@ -428,6 +594,9 @@
 @media (prefers-reduced-motion: reduce) {
   .line,
   .option,
+  .pick,
+  .pickNum,
+  .pickBar,
   .go,
   .result,
   .reasons li,
@@ -437,7 +606,11 @@
   }
   .barFill,
   .option,
-  .progress span {
+  .pick,
+  .pick::before,
+  .pickBox,
+  .goArrow,
+  .progressBars span {
     transition: none;
   }
 }

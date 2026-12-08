@@ -32,6 +32,7 @@ type QId = keyof Answers;
 interface Option<V> {
   value: V;
   label: string;
+  hint?: string;
 }
 
 interface Question<K extends QId = QId> {
@@ -88,10 +89,10 @@ const QUESTIONS: Question[] = [
     ask: "What matters most? Choose up to two.",
     multi: 2,
     options: () => [
-      { value: "space", label: "Room to live in" },
-      { value: "offgrid", label: "Longer off-grid" },
-      { value: "light", label: "An easier, lighter tow" },
-      { value: "compact", label: "Fits tight camps and tracks" },
+      { value: "space", label: "Room to live in", hint: "More floor and storage for slow days inside." },
+      { value: "offgrid", label: "Longer off-grid", hint: "More water, power and stores between resupplies." },
+      { value: "light", label: "An easier, lighter tow", hint: "Less weight behind you, a wider choice of tow vehicle." },
+      { value: "compact", label: "Fits tight camps and tracks", hint: "A shorter body for narrow tracks and small sites." },
     ],
   } as Question<"priorities">,
 ];
@@ -308,42 +309,86 @@ export function FindYourBruder() {
           )}
         </div>
 
-        {!done && !typing && q && (
+        {!done && !typing && q && !q.multi && (
           <div className={styles.answers} key={q.id} role="group" aria-label={q.ask}>
-            {(q.options(u) as Option<string | number>[]).map((o, i) => {
-              const on = multi.includes(String(o.value));
-              return q.multi ? (
-                <button
-                  key={String(o.value)}
-                  ref={i === 0 ? firstOption : undefined}
-                  type="button"
-                  className={`${styles.option} ${on ? styles.optionOn : ""}`}
-                  style={{ "--i": i } as CSSProperties}
-                  aria-pressed={on}
-                  disabled={!on && multi.length >= q.multi}
-                  onClick={() => setMulti(on ? multi.filter((x) => x !== String(o.value)) : [...multi, String(o.value)])}
-                >
-                  {o.label}
-                </button>
-              ) : (
-                <button key={String(o.value)} ref={i === 0 ? firstOption : undefined} type="button" className={styles.option} style={{ "--i": i } as CSSProperties} onClick={() => answer(q.id, o.value)}>
-                  {o.label}
-                </button>
-              );
-            })}
-            {q.multi && (
+            {(q.options(u) as Option<string | number>[]).map((o, i) => (
+              <button key={String(o.value)} ref={i === 0 ? firstOption : undefined} type="button" className={styles.option} style={{ "--i": i } as CSSProperties} onClick={() => answer(q.id, o.value)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!done && !typing && q && q.multi && (
+          <div className={styles.picker} key={q.id}>
+            <div className={styles.picks} role="group" aria-label={q.ask}>
+              {(q.options(u) as Option<string | number>[]).map((o, i) => {
+                const v = String(o.value);
+                const at = multi.indexOf(v);
+                const on = at >= 0;
+                const full = !on && multi.length >= (q.multi ?? 1);
+                return (
+                  <button
+                    key={v}
+                    ref={i === 0 ? firstOption : undefined}
+                    type="button"
+                    className={`${styles.pick} ${on ? styles.pickOn : ""} ${full ? styles.pickFull : ""}`}
+                    style={{ "--i": i } as CSSProperties}
+                    aria-pressed={on}
+                    aria-disabled={full || undefined}
+                    onClick={() => {
+                      if (full) return;
+                      setMulti(on ? multi.filter((x) => x !== v) : [...multi, v]);
+                    }}
+                  >
+                    <span className={styles.pickBox} aria-hidden="true">
+                      {on ? (
+                        <span key={at} className={styles.pickNum}>
+                          {at + 1}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className={styles.pickText}>
+                      <span className={styles.pickLabel}>{o.label}</span>
+                      {o.hint && <span className={styles.pickHint}>{o.hint}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className={styles.pickBar}>
+              <p className={styles.pickCount} aria-live="polite">
+                <span className={styles.pickDots} aria-hidden="true">
+                  {Array.from({ length: q.multi }, (_, i) => (
+                    <i key={i} className={i < multi.length ? styles.dotOn : ""} />
+                  ))}
+                </span>
+                {multi.length === 0
+                  ? `Choose up to ${q.multi === 2 ? "two" : q.multi}`
+                  : multi.length < q.multi
+                    ? "One chosen. Add another, or carry on."
+                    : "Two chosen. Clear one to change your pick."}
+              </p>
               <button type="button" className={`btn ${styles.go}`} disabled={!multi.length} onClick={() => answer(q.id, multi)}>
                 Show my match
+                <span className={styles.goArrow} aria-hidden="true">
+                  &rarr;
+                </span>
               </button>
-            )}
+            </div>
           </div>
         )}
 
         {!done && (
           <div className={styles.progress} aria-hidden="true">
-            {QUESTIONS.map((qq, i) => (
-              <span key={qq.id} className={i < step ? styles.stepDone : i === step ? styles.stepNow : ""} />
-            ))}
+            <span className={styles.progressLabel}>
+              Question {Math.min(step + 1, QUESTIONS.length)} of {QUESTIONS.length}
+            </span>
+            <span className={styles.progressBars}>
+              {QUESTIONS.map((qq, i) => (
+                <span key={qq.id} className={i < step ? styles.stepDone : i === step ? styles.stepNow : ""} />
+              ))}
+            </span>
           </div>
         )}
 
