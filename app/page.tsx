@@ -95,14 +95,9 @@ export default function Home() {
               </div>
               <div className={styles.rangeSide}>
                 <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
-                <div className={styles.row}>
-                  <Link href="#find" className="btn">
-                    Help me choose
-                  </Link>
-                  <Link href="/models#compare" className="btn btn-ghost">
-                    Compare the range
-                  </Link>
-                </div>
+                <Link href="/models#compare" className="btn btn-ghost">
+                  Compare the range
+                </Link>
               </div>
             </div>
           }
@@ -112,11 +107,15 @@ export default function Home() {
       <section id="find" className={styles.finder} aria-labelledby="finder-title">
         <div className="container">
           <div className={styles.finderHead}>
-            <p className="eyebrow">Find Your Bruder</p>
-            <h2 id="finder-title" className={styles.big}>
-              Not Sure Which One?
-            </h2>
-            <p className="lede">Answer five short questions and watch the range narrow to the machines that suit how you travel. Change any answer and the shortlist follows.</p>
+            <div>
+              <p className="eyebrow">Find Your Bruder</p>
+              <h2 id="finder-title" className={styles.finderTitle}>
+                Not Sure
+                <br />
+                Which One?
+              </h2>
+            </div>
+            <p className={`lede ${styles.finderLede}`}>Six machines, built for different kinds of travel. Answer five short questions and watch the range narrow to the one that suits how you go.</p>
           </div>
           <FindYourBruder />
         </div>

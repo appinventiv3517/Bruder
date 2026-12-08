@@ -196,6 +196,7 @@ export function FindYourBruder() {
   const [step, setStep] = useState(0);
   const [typing, setTyping] = useState(false);
   const [multi, setMulti] = useState<string[]>([]);
+  const [started, setStarted] = useState(false);
   const firstOption = useRef<HTMLButtonElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -278,8 +279,94 @@ export function FindYourBruder() {
   const top = ranked[0];
   const second = ranked.find((r, i) => i > 0 && !r.ruledOut);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Leave the intro: optionally answer the first question on the way in.
+  const begin = (first?: number) => {
+    setStarted(true);
+    if (first != null) {
+      setAnswers({ crew: first });
+      advance(1);
+    } else {
+      requestAnimationFrame(() => firstOption.current?.focus({ preventScroll: true }));
+    }
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView({ behavior: reduced.current ? "auto" : "smooth", block: "start" }));
+  };
+
+  if (!started) {
+    const first = QUESTIONS[0];
+    return (
+      <div className={styles.intro} ref={rootRef} data-fx="off">
+        <div className={styles.introCopy}>
+          <ol className={styles.steps}>
+            {[
+              ["Tell us how you travel", "Who comes along, where you are headed and for how long."],
+              ["Name your tow vehicle", "Anything above its rating drops down the list, with the reason shown."],
+              ["Watch the range narrow", "Six machines re-rank with every answer, and you can change any answer."],
+            ].map(([t, d], i) => (
+              <li key={t} className={styles.stepItem} style={{ "--i": i } as CSSProperties}>
+                <span className={styles.stepNum} aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <span>
+                  <strong className={styles.stepTitle}>{t}</strong>
+                  <span className={styles.stepLine}>{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div className={styles.quick}>
+            <p className={styles.quickAsk} id="fyb-first">
+              <span className={styles.mark} aria-hidden="true" />
+              {first.ask}
+            </p>
+            <div className={styles.answers} role="group" aria-labelledby="fyb-first">
+              {(first.options(u) as Option<number>[]).map((o, i) => (
+                <button key={o.value} type="button" className={styles.option} style={{ "--i": i + 3 } as CSSProperties} onClick={() => begin(o.value)}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.introFoot}>
+            <button type="button" className={`btn ${styles.go}`} onClick={() => begin()}>
+              Start the match
+              <span className={styles.goArrow} aria-hidden="true">
+                &rarr;
+              </span>
+            </button>
+            <p className={styles.introMeta}>Five questions, about a minute. A guided match on demo data, not advice.</p>
+          </div>
+        </div>
+
+        <figure className={styles.lineup} aria-label="The six machines in the range">
+          <ul>
+            {MODELS.map((m, i) => {
+              const img = imageFor(m.id);
+              const sub = subjectFor(img.file);
+              const pos = sub ? `${Math.round(((sub.box[0] + sub.box[2]) / 2) * 100)}% ${Math.round(((sub.box[1] + sub.box[3]) / 2) * 100)}%` : undefined;
+              return (
+                <li key={m.id} className={styles.tile} style={{ "--i": i } as CSSProperties}>
+                  <span className={styles.tilePhoto}>
+                    {img.src && <Image src={img.src} alt="" fill sizes="(max-width: 900px) 50vw, 18vw" style={{ objectPosition: pos }} />}
+                  </span>
+                  <span className={styles.tileName}>{m.id}</span>
+                  <span className={styles.tileMeta}>
+                    Sleeps {m.sleeps} &middot; {m.family}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <figcaption className={styles.lineupCap}>Representative images. One of these is likely to suit you best.</figcaption>
+        </figure>
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.wrap} data-fx="off">
+    <div className={`${styles.wrap} ${styles.wrapIn}`} ref={rootRef} data-fx="off">
       <div className={styles.chat}>
         <div className={styles.log} ref={logRef} role="log" aria-live="polite" aria-label="Conversation">
           {lines.map((l, i) => (

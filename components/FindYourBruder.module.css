@@ -641,3 +641,226 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Intro stage, before the first answer                                */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  scroll-margin-top: calc(var(--header-h) + var(--s5));
+}
+.introCopy {
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  align-content: start;
+}
+.steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.stepItem {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--line);
+  animation: optionIn 520ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+.stepNum {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.stepTitle {
+  display: block;
+  font-weight: 500;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+.stepLine {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: var(--size-sm, 0.95rem);
+  line-height: 1.5;
+}
+.quick {
+  display: grid;
+  gap: var(--s3);
+}
+.quickAsk {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-size: 1.15rem;
+}
+.quick .answers {
+  padding-left: calc(22px + var(--s3));
+}
+.introFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  animation: optionIn 520ms var(--ease) both;
+  animation-delay: 600ms;
+}
+.introMeta {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--text-muted);
+  font-size: var(--size-xs);
+  line-height: 1.5;
+}
+
+/* The lineup: six machines, a highlight that walks across them. */
+.lineup {
+  margin: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.lineup ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding-bottom: var(--s3);
+  animation: tileIn 640ms var(--ease) both;
+  animation-delay: calc(200ms + var(--i, 0) * 90ms);
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: scan 7.2s var(--ease) infinite;
+  animation-delay: calc(1.4s + var(--i, 0) * 1.2s);
+}
+@keyframes scan {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  6% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  14% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  20%,
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+.tilePhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: var(--s2);
+}
+.tilePhoto img {
+  object-fit: cover;
+  transition: transform 1.2s var(--ease), filter var(--med) var(--ease);
+  filter: saturate(0.85) brightness(0.85);
+}
+.tile:hover .tilePhoto img {
+  transform: scale(1.04);
+  filter: none;
+}
+.tileName {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+.tileMeta {
+  color: var(--text-muted);
+  font-size: var(--size-xs);
+}
+.lineupCap {
+  color: var(--text-muted);
+  font-size: var(--size-xs);
+}
+
+/* Handing over from the intro to the conversation. */
+.wrapIn {
+  scroll-margin-top: calc(var(--header-h) + var(--s5));
+  animation: wrapIn 600ms var(--ease) both;
+}
+@keyframes wrapIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lineup {
+    order: -1;
+  }
+}
+@media (max-width: 480px) {
+  .lineup ul {
+    gap: var(--s2);
+  }
+  .tileName {
+    font-size: 0.85rem;
+  }
+  .tileMeta {
+    display: none;
+  }
+  .quick .answers {
+    padding-left: 0;
+  }
+  .introFoot .go {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stepItem,
+  .introFoot,
+  .tile,
+  .tile::after,
+  .wrapIn {
+    animation: none;
+  }
+  .tilePhoto img {
+    transition: none;
+  }
+}
