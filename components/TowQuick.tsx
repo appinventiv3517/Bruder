@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
-import { MODELS, ModelId, VEHICLES, formatMass } from "@/lib/data";
+import { useId, useState } from "react";
+import { MODELS, ModelId, formatMass, vehicleById } from "@/lib/data";
 import { TOW_LABELS, towCheck } from "@/lib/build";
 import { PRESETS, PresetId, presetBuild } from "@/lib/towmatch";
 import { useRegion } from "./RegionProvider";
 import { StateIcon } from "./Icons";
 import { CaptureButton } from "./Capture";
+import { VehiclePicker } from "@/app/configure/VehiclePicker";
 import styles from "./TowQuick.module.css";
 
 /** Tow-Match in three choices: trailer, pack, vehicle. The answer is instant. */
@@ -15,30 +16,31 @@ export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; he
   const { region } = useRegion();
   const uid = useId();
   const market = region.id === "global" ? "au" : region.id;
-  const vehicles = useMemo(() => VEHICLES.filter((v) => v.market === market && v.year === 2026), [market]);
   const [model, setModel] = useState<ModelId>(fixed ?? "EXP-7");
   const [preset, setPreset] = useState<PresetId>("touring");
   const [vehicleId, setVehicleId] = useState<string>("");
-  const vid = vehicles.some((v) => v.id === vehicleId) ? vehicleId : "";
+  const vid = vehicleById(vehicleId)?.market === market ? vehicleId : "";
   const build = presetBuild(fixed ?? model, preset, vid || undefined);
   const check = towCheck(build);
   const H = heading;
   const m = (kg: number | null) => (kg == null ? "Unknown" : formatMass(kg, region.units));
-  const makes = [...new Set(vehicles.map((v) => v.make))];
   const full = `/tow-match?model=${build.model}&preset=${preset}${vid ? `&vehicle=${vid}` : ""}`;
 
   return (
     <div className={styles.quick}>
       <div className={styles.inputs}>
         {!fixed && (
-          <div className="field">
-            <label htmlFor={`${uid}-m`}>Bruder</label>
-            <select id={`${uid}-m`} className="select" value={model} onChange={(e) => setModel(e.target.value as ModelId)}>
+          <fieldset className={styles.fs}>
+            <legend>Bruder</legend>
+            <div className={styles.models}>
               {MODELS.map((x) => (
-                <option key={x.id}>{x.id}</option>
+                <label key={x.id}>
+                  <input type="radio" name={`${uid}-m`} checked={model === x.id} onChange={() => setModel(x.id)} />
+                  <span>{x.id}</span>
+                </label>
               ))}
-            </select>
-          </div>
+            </div>
+          </fieldset>
         )}
         <fieldset className={styles.fs}>
           <legend>How you will travel</legend>
@@ -52,25 +54,9 @@ export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; he
           </div>
           <p className="hint">{PRESETS.find((p) => p.id === preset)?.detail}</p>
         </fieldset>
-        <div className="field">
-          <label htmlFor={`${uid}-v`}>Your tow vehicle</label>
-          <select id={`${uid}-v`} className="select" value={vid} onChange={(e) => setVehicleId(e.target.value)}>
-            <option value="">Select your vehicle</option>
-            {makes.map((mk) => (
-              <optgroup key={mk} label={mk}>
-                {vehicles
-                  .filter((v) => v.make === mk)
-                  .map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.year} {v.model} {v.variant}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-          <p className="hint">
-            <span className="tag tag-demo">Demo</span> Fictional vehicles for {region.id === "global" ? "Australia" : region.label}. The full Tow-Match takes any vehicle by its ratings.
-          </p>
+        <div className={styles.fs}>
+          <p className={styles.legendLike}>Your tow vehicle</p>
+          <VehiclePicker build={build} setBuild={(b) => setVehicleId(b.vehicleId ?? "")} manualHref={full} showResult={false} compact />
         </div>
       </div>
 

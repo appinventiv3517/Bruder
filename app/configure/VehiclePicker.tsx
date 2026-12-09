@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Build, LimitRow, TowState, TOW_LABELS, towCheck } from "@/lib/build";
 import { VEHICLES, Vehicle, formatMass, vehicleById } from "@/lib/data";
@@ -43,7 +44,24 @@ function groupText(t: Tally): string {
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 
-export function VehiclePicker({ build, setBuild, onManual }: { build: Build; setBuild: (b: Partial<Build>) => void; onManual: () => void }) {
+export function VehiclePicker({
+  build,
+  setBuild,
+  onManual,
+  manualHref,
+  showResult = true,
+  compact,
+}: {
+  build: Build;
+  setBuild: (b: Partial<Build>) => void;
+  onManual?: () => void;
+  /** Where "Enter the ratings by hand" goes when this picker cannot take them itself. */
+  manualHref?: string;
+  /** Off when the host shows its own result beside the picker. */
+  showResult?: boolean;
+  /** Tighter spacing, for the quick check. */
+  compact?: boolean;
+}) {
   const { region } = useRegion();
   const u = region.units;
   // The market is the region in the top bar; "Global" lists Australian models.
@@ -123,7 +141,7 @@ export function VehiclePicker({ build, setBuild, onManual }: { build: Build; set
   const result = chosen ? towCheck({ ...build, vehicleId: chosen.id, manual: undefined }) : null;
 
   return (
-    <div className={styles.picker} data-fx="off">
+    <div className={`${styles.picker} ${compact ? styles.pickerCompact : ""}`} data-fx="off">
       <div className={styles.head}>
         <p className={styles.market}>
           Vehicles sold in <strong>{marketLabel}</strong>
@@ -195,13 +213,19 @@ export function VehiclePicker({ build, setBuild, onManual }: { build: Build; set
         )}
       </p>
 
-      {result && chosen && <Result key={chosen.id} result={result} vehicle={chosen} />}
+      {showResult && result && chosen && <Result key={chosen.id} result={result} vehicle={chosen} />}
 
       <p className={styles.manualLink}>
         Not listed?{" "}
-        <button type="button" className="btn btn-text" onClick={onManual}>
-          Enter the ratings by hand
-        </button>
+        {manualHref ? (
+          <Link href={manualHref} className="btn btn-text">
+            Enter the ratings in the full Tow-Match
+          </Link>
+        ) : (
+          <button type="button" className="btn btn-text" onClick={onManual}>
+            Enter the ratings by hand
+          </button>
+        )}
       </p>
     </div>
   );

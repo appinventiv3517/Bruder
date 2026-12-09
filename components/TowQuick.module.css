@@ -166,3 +166,54 @@
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* The Bruder, as six chips rather than a dropdown. */
+.models {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+.models label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: var(--s2);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-heading);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background var(--med) var(--ease), color var(--med) var(--ease), border-color var(--med) var(--ease);
+}
+.models label:hover {
+  border-color: var(--text);
+}
+.models input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.models label:has(input:checked) {
+  background: var(--brand-white);
+  border-color: var(--brand-white);
+  color: #000;
+}
+.models label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.legendLike {
+  margin: 0 0 var(--s2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .models label {
+    transition: none;
+  }
+}
+@media (min-width: 861px) {
+  .result {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s4));
+    align-self: start;
+  }
+}

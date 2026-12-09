@@ -3,6 +3,16 @@
   display: grid;
   gap: var(--s6);
 }
+.pickerCompact {
+  gap: var(--s5);
+}
+.pickerCompact .choices {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--s2);
+}
+.pickerCompact .wide {
+  grid-template-columns: minmax(0, 1fr);
+}
 .head {
   display: flex;
   flex-wrap: wrap;
