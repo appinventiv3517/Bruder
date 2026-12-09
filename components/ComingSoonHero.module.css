@@ -76,14 +76,18 @@
 /* A soft, local scrim behind the heading, where it may cross the sunlight. */
 .top {
   position: relative;
+  /* Shrink to the text, so the scrim behind it stays local. */
+  align-self: start;
+  justify-self: start;
 }
 .top::before {
   content: "";
   position: absolute;
-  inset: -3rem -7rem -3.5rem calc(-1 * var(--gutter));
+  /* The ellipse fades to nothing inside its own box, so no edge ever shows. */
+  inset: -4.5rem -9rem -5rem -12rem;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 62% 62% at 38% 50%, rgba(6, 6, 6, 0.62) 0%, rgba(6, 6, 6, 0.48) 50%, rgba(6, 6, 6, 0) 100%);
+  background: radial-gradient(closest-side, rgba(6, 6, 6, 0.7) 0%, rgba(6, 6, 6, 0.6) 55%, rgba(6, 6, 6, 0.3) 80%, rgba(6, 6, 6, 0) 100%);
 }
 .bottom {
   gap: var(--s4);
