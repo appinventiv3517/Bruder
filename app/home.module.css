@@ -128,9 +128,15 @@
   gap: var(--s5);
   justify-items: start;
 }
-/* Arriving: the closing line draws its letters together. */
+/* Arriving: the closing line rises into place. Only opacity and transform
+   move, so the line never re-wraps while scrolling. */
 .final .big {
-  letter-spacing: calc(0.02em + (1 - var(--sn, 1)) * 0.22em);
+  font-size: clamp(2rem, 1.1rem + 2.6vw, 3.5rem);
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  opacity: calc(0.35 + var(--sn, 1) * 0.65);
+  transform: translateY(calc((1 - var(--sn, 1)) * 1.5rem));
+  will-change: transform, opacity;
 }
 
 /* Spec Your Build */
