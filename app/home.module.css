@@ -59,7 +59,7 @@
   position: relative;
   isolation: isolate;
   padding-bottom: clamp(5rem, 10vw, 9rem);
-  overflow: hidden;
+  overflow: clip;
 }
 /* The landscape as a full-width band above the words, never under them. */
 .towBg {

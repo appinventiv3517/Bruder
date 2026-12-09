@@ -163,7 +163,7 @@
 }
 .sticky {
   position: sticky;
-  top: calc(var(--header-h) + var(--s4));
+  top: calc(var(--chrome-h, var(--header-h)) + var(--s4));
   display: grid;
   gap: var(--s4);
 }

@@ -368,7 +368,7 @@
 /* Live shortlist */
 .shortlist {
   position: sticky;
-  top: calc(var(--header-h) + var(--s5));
+  top: calc(var(--chrome-h, var(--header-h)) + var(--s5));
   display: grid;
   gap: var(--s4);
   padding: var(--s5);
@@ -649,7 +649,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  scroll-margin-top: calc(var(--header-h) + var(--s5));
+  scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + var(--s5));
 }
 .introCopy {
   display: grid;
@@ -816,7 +816,7 @@
 
 /* Handing over from the intro to the conversation. */
 .wrapIn {
-  scroll-margin-top: calc(var(--header-h) + var(--s5));
+  scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + var(--s5));
   animation: wrapIn 600ms var(--ease) both;
 }
 @keyframes wrapIn {

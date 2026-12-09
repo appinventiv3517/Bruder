@@ -134,8 +134,25 @@ export function Header() {
     };
   }, [open]);
 
+  // Publish the header's live height (it grows while the region notice shows),
+  // so sticky panels below it can sit clear of it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty("--chrome-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--chrome-h");
+    };
+  }, []);
+
   return (
-    <header className={`${styles.header} ${isConfigurator ? styles.solid : ""} ${overlay ? styles.overlay : ""} ${overlay && !scrolled && !open ? styles.clear : ""}`}>
+    <header ref={headerRef} className={`${styles.header} ${isConfigurator ? styles.solid : ""} ${overlay ? styles.overlay : ""} ${overlay && !scrolled && !open ? styles.clear : ""}`}>
       <div className={styles.bar} data-header-bar="">
         <Link href="/" className={styles.logo} aria-label="Bruder RV home">
           <Logo />
