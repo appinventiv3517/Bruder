@@ -7,6 +7,7 @@ import { REGIONS, RegionId } from "@/lib/data";
 import { PILLARS } from "@/lib/nav";
 import { useRegion } from "./RegionProvider";
 import { Logo } from "./Logo";
+import { LanguagePicker } from "./LanguagePicker";
 import { isSupported, subscribe, toggle } from "@/lib/ambient";
 import { Chevron, Close, Globe, Sound } from "./Icons";
 import styles from "./Header.module.css";
@@ -177,6 +178,7 @@ export function Header() {
         <div className={styles.tools}>
           <div className={styles.utility}>
             <RegionPicker id="region-desktop" />
+            <LanguagePicker />
             <SoundToggle />
           </div>
           <span className={styles.divider} aria-hidden="true" />
@@ -251,6 +253,7 @@ export function Header() {
         </nav>
         <div className={styles.panelTools}>
           <RegionSelect id="region-mobile" />
+          <LanguagePicker up labelled />
           <SoundToggle labelled />
         </div>
         <div className={styles.panelCtas}>
