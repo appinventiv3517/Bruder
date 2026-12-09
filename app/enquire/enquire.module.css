@@ -322,6 +322,34 @@
   border-color: var(--brand-white, #fff);
   color: #000;
 }
+/* Every chip shows its kind: a box for pick-any, a dot for pick-one. */
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.chip span::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.7;
+  box-sizing: border-box;
+}
+.chip[data-multi] span::before {
+  border-radius: 2px;
+}
+.chip:has(input:checked) span::before {
+  opacity: 1;
+  background: radial-gradient(circle, currentColor 0 3px, transparent 3.5px);
+}
+.chip[data-multi]:has(input:checked) span::before {
+  /* Selected chips are white with black text: a black box with a white tick. */
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.2 7.3l2.4 2.4 5.2-5.4' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat;
+  border-color: #000;
+}
 .chip:has(input:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

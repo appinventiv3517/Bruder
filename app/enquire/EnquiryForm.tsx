@@ -218,6 +218,14 @@ export function EnquiryForm() {
   };
   const toggle = (k: "visitTimes" | "callTimes" | "salesTopics" | "topics", item: string) => set(k, v[k].includes(item) ? v[k].filter((x) => x !== item) : [...v[k], item]);
 
+  // Several models can be chosen; "Any model" and "Not sure yet" stand alone.
+  const models = v.model ? v.model.split(", ") : [];
+  const toggleModel = (x: string) => {
+    const alone = x === "Any model" || x === "Not sure yet";
+    const next = models.includes(x) ? models.filter((m) => m !== x) : alone ? [x] : [...models.filter((m) => m !== "Any model" && m !== "Not sure yet"), x];
+    set("model", next.join(", "));
+  };
+
   const chooseIntent = (id: IntentId) => {
     setV((x) => ({ ...x, intent: id, contactBy: id === "sales" ? "phone" : id === "question" || x.intent === "sales" ? "email" : x.contactBy }));
     setErrors({});
@@ -226,7 +234,7 @@ export function EnquiryForm() {
   const validate = () => {
     const e: Partial<Record<Key, string>> = {};
     if (!v.intent) e.intent = "Choose what you would like to do.";
-    if (p.model && p.modelRequired && !v.model) e.model = "Choose a model, or choose Not sure yet.";
+    if (p.model && p.modelRequired && !v.model) e.model = "Choose one or more models, or choose Not sure yet.";
     if (p.timeframe && !v.timeframe) e.timeframe = "Choose when you expect to buy.";
     if (p.delivery && !v.delivery.trim()) e.delivery = "Enter the postcode or ZIP for delivery, so the quote includes it.";
     if (p.visit && !v.visitFormat) e.visitFormat = "Choose how you would like to see it.";
@@ -401,10 +409,10 @@ export function EnquiryForm() {
             {p.model && (
               <Chips
                 name="model"
-                legend={intent.id === "viewing" ? "Which model would you like to see?" : intent.id === "bespoke" ? "Closest model to start from (optional)" : p.modelRequired ? "Model" : "Model (optional)"}
+                legend={intent.id === "viewing" ? "Which models would you like to see?" : intent.id === "bespoke" ? "Closest models to start from (optional)" : p.modelRequired ? "Models" : "Models (optional)"}
                 options={[...MODELS.map((m) => m.id), intent.id === "viewing" ? "Any model" : "Not sure yet"]}
-                value={v.model}
-                onPick={(x) => set("model", x)}
+                values={models}
+                onToggle={toggleModel}
                 err={<Err k="model" />}
                 describedBy={errId("model")}
                 ids="model"
@@ -622,14 +630,15 @@ function Chips({
   hint?: string;
 }) {
   const multi = !!onToggle;
+  const note = hint ?? (multi ? "Choose any that apply." : undefined);
   return (
     <fieldset className={styles.fieldset} aria-describedby={describedBy}>
       <legend>{legend}</legend>
-      {hint && <p className="hint">{hint}</p>}
+      {note && <p className="hint">{note}</p>}
       {err}
       <div className={styles.chips}>
         {options.map((o, i) => (
-          <label key={o} className={styles.chip}>
+          <label key={o} className={styles.chip} data-multi={multi || undefined}>
             <input
               type={multi ? "checkbox" : "radio"}
               id={ids ? `${ids}-${i}` : undefined}
