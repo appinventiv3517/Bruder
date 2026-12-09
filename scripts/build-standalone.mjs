@@ -1,7 +1,10 @@
 // Packs the artifact build into one self-contained HTML file that opens from
 // disk with no server: script, styles, fonts, logos, photographs and films inlined.
 // Run after build:artifact. Output: artifact/standalone/bruder-rv-prototype.html
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import sharp from "sharp";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,18 +16,44 @@ mkdirSync(outDir, { recursive: true });
 const b64 = (file) => readFileSync(file).toString("base64");
 const MIME = { jpg: "image/jpeg", svg: "image/svg+xml", png: "image/png", webp: "image/webp", mp4: "video/mp4" };
 
-// Every file the bundle asks for by root-relative path, embedded exactly as the
-// hosted prototype serves it: photographs at 2,400 px and films at 1,920 px.
-// Nothing is resized or re-encoded, so the offline copy is as sharp as the
-// hosted one. The file is large (about 90 MB) and takes a few seconds to open.
-const lighter = async (file) => readFileSync(file);
+// Every file the bundle asks for by root-relative path. The single file must
+// stay under 25 MB so it can be emailed or uploaded, and embedding adds a third,
+// so media is re-encoded to fit: photographs as WebP (full-screen heroes at
+// 1,920 px, the rest at 1,600 px) and films as two-pass H.264 at 1,280 px.
+// Resizing and re-encoding only, no crop or colour change. The hosted
+// prototype keeps the full-resolution files.
+const tmp = mkdtempSync(resolve(tmpdir(), "bruder-standalone-"));
+const FULL = /(regions\/|exp10-track|adx-beach-profile|exp4-beach-dusk)/;
+const SKIP = new Set(["na-hero.mp4", "na-hero.jpg"]); // not shown on any page
+const lighter = async (file, ext, key) => {
+  if (ext === "jpg") {
+    const poster = key.startsWith("/media/films/");
+    const size = poster ? 1280 : FULL.test(key) ? 1920 : 1600;
+    const data = await sharp(file).resize({ width: size, height: size, fit: "inside", withoutEnlargement: true }).webp({ quality: poster ? 60 : 68, effort: 6 }).toBuffer();
+    return { data, mime: "image/webp" };
+  }
+  if (ext === "mp4") {
+    const out = resolve(tmp, "clip.mp4");
+    const log = resolve(tmp, "pass");
+    if (key.startsWith("/media/films/")) {
+      const base = ["-y", "-loglevel", "error", "-i", file, "-an", "-vf", "scale='min(1280,iw)':-2", "-c:v", "libx264", "-preset", "veryslow", "-b:v", "1000k", "-passlogfile", log];
+      execFileSync("ffmpeg", [...base, "-pass", "1", "-f", "mp4", "/dev/null"]);
+      execFileSync("ffmpeg", [...base, "-maxrate", "1800k", "-bufsize", "3600k", "-pass", "2", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]);
+    } else {
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", file, "-an", "-c:v", "libx264", "-preset", "veryslow", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]);
+    }
+    return { data: readFileSync(out), mime: MIME.mp4 };
+  }
+  return { data: readFileSync(file), mime: MIME[ext] };
+};
 const assets = {};
 for (const dir of ["brand", "media/library", "media/regions", "media/films"]) {
   for (const f of readdirSync(resolve(dist, dir))) {
     const ext = f.split(".").pop();
-    if (!MIME[ext]) continue;
-    const data = await lighter(resolve(dist, dir, f));
-    assets[`/${dir}/${f}`] = `data:${MIME[ext]};base64,${data.toString("base64")}`;
+    if (!MIME[ext] || SKIP.has(f)) continue;
+    const key = `/${dir}/${f}`;
+    const { data, mime } = await lighter(resolve(dist, dir, f), ext, key);
+    assets[key] = `data:${mime};base64,${data.toString("base64")}`;
   }
 }
 
@@ -55,4 +84,4 @@ const html = readFileSync(resolve(dist, "index.html"), "utf8")
 
 const out = resolve(outDir, "bruder-rv-prototype.html");
 writeFileSync(out, html);
-console.log(`Standalone file: ${out} (${(html.length / 1048576).toFixed(1)} MB, ${Object.keys(assets).length} embedded files)`);
+console.log(`Standalone file: ${out} (${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB, ${Object.keys(assets).length} embedded files)`);
