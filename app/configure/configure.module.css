@@ -670,6 +670,79 @@
 }
 .nextSteps {
   display: grid;
+  gap: var(--s4);
+}
+/* The reservation: the strongest next step, so it leads. */
+.reserveCta {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s5) calc(var(--s5) + 2.5rem) var(--s5) var(--s5);
+  border: 1px solid var(--brand-white, #fff);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  transition: background var(--med) var(--ease);
+}
+.reserveCta::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: reserveEdge 700ms var(--ease) 300ms forwards;
+}
+@keyframes reserveEdge {
+  to {
+    transform: scaleY(1);
+  }
+}
+.reserveCta:hover {
+  background: #232323;
+}
+.reserveCta:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.reserveKicker {
+  color: var(--accent);
+  font-size: var(--size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.reserveTitle {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.reserveLine {
+  color: var(--text-muted);
+  font-size: var(--size-sm, 0.9rem);
+  line-height: 1.5;
+}
+.reserveGo {
+  position: absolute;
+  right: var(--s5);
+  top: 50%;
+  font-size: 1.4rem;
+  transform: translateY(-50%);
+  transition: transform var(--med) var(--ease);
+}
+.reserveCta:hover .reserveGo {
+  transform: translate(5px, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reserveCta::before {
+    animation: none;
+    transform: none;
+  }
+  .reserveGo {
+    transition: none;
+  }
 }
 
 /* ---------- Persistent bar ---------- */

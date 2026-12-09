@@ -18,6 +18,7 @@ import ConfigurePage from "../app/configure/page";
 import EnquirePage from "../app/enquire/page";
 import NotesPage from "../app/notes/page";
 import TowMatchPage from "../app/tow-match/page";
+import ReservePage from "../app/reserve/page";
 import { MODELS } from "@/lib/data";
 import { PILLARS } from "@/lib/nav";
 import { useRoute } from "./router";
@@ -77,6 +78,7 @@ const TITLES: Record<string, string> = {
   enquire: "Enquire | Bruder RV",
   notes: "Project notes | Bruder RV",
   "tow-match": "Tow-Match | Bruder RV",
+  reserve: "Reserve a build slot | Bruder RV",
 };
 
 function titleFor(name: string) {
@@ -93,6 +95,7 @@ function Page({ name }: { name: string }) {
   if (name === "enquire") return <EnquirePage />;
   if (name === "notes") return <NotesPage />;
   if (name === "tow-match") return <TowMatchPage />;
+  if (name === "reserve") return <ReservePage />;
   if (name.startsWith("model-")) return <ModelView slug={name.slice(6)} />;
   if (name.startsWith("pillar-")) return <PillarView slug={name.slice(7)} />;
   throw new Error("Not found");

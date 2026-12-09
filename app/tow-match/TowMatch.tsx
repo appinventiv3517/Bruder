@@ -137,6 +137,9 @@ export function TowMatch() {
               <Link href={`/configure?b=${encodeURIComponent(encodeBuild(build))}`} className="btn btn-ghost">
                 Spec this build
               </Link>
+              <Link href={`/reserve?b=${encodeURIComponent(encodeBuild(build))}`} className="btn btn-ghost">
+                Reserve this build
+              </Link>
               <Link href={`/enquire?intent=advisor&model=${build.model}`} className="btn btn-text">
                 Ask an advisor about towing
               </Link>

@@ -216,6 +216,7 @@ export function Configurator() {
   const vehicleParam = check.vehicle ? `&vehicle=${encodeURIComponent(check.vehicle.label)}` : "";
   const enquireHref = `/enquire?model=${build.model}&b=${encodeURIComponent(fullCode)}${vehicleParam}&intent=quote`;
   const advisorHref = `/enquire?model=${build.model}&b=${encodeURIComponent(fullCode)}${vehicleParam}&intent=advisor`;
+  const reserveHref = `/reserve?b=${encodeURIComponent(fullCode)}`;
 
   const openSave = () => {
     const entry: Saved = { code: shortCode(build), full: fullCode, model: build.model, at: new Date().toLocaleString("en-GB") };
@@ -362,6 +363,7 @@ export function Configurator() {
                 build={build}
                 enquireHref={enquireHref}
                 advisorHref={advisorHref}
+                reserveHref={reserveHref}
                 onSave={openSave}
                 onEditVehicle={() => openPicker(null)}
                 headingLevel={3}
@@ -477,6 +479,7 @@ export function Configurator() {
             build={build}
             enquireHref={enquireHref}
             advisorHref={advisorHref}
+                reserveHref={reserveHref}
             onSave={() => {
               sheetRef.current?.close();
               openSave();

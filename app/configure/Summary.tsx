@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Build, shortCode, totals, towCheck } from "@/lib/build";
 import { CATEGORIES, formatMass } from "@/lib/data";
 import { useRegion } from "@/components/RegionProvider";
+import { DEPOSITS, money } from "@/lib/reserve";
 import { TowPanel } from "./TowPanel";
 import styles from "./configure.module.css";
 
@@ -11,6 +12,7 @@ export function Summary({
   build,
   enquireHref,
   advisorHref,
+  reserveHref,
   onSave,
   onEditVehicle,
   headingLevel = 2,
@@ -18,6 +20,7 @@ export function Summary({
   build: Build;
   enquireHref: string;
   advisorHref: string;
+  reserveHref: string;
   onSave: () => void;
   onEditVehicle: () => void;
   headingLevel?: 2 | 3;
@@ -101,8 +104,19 @@ export function Summary({
 
       <section aria-label="Next steps" className={styles.nextSteps}>
         <H className={styles.sumTitle}>Next Steps</H>
+        <Link href={reserveHref} className={styles.reserveCta}>
+          <span className={styles.reserveKicker}>Ready to commit</span>
+          <span className={styles.reserveTitle}>Reserve this build slot</span>
+          <span className={styles.reserveLine}>
+            {money(DEPOSITS[region.id].amount, DEPOSITS[region.id].currency)}, fully refundable until you sign the build specification and credited
+            against the price. A named advisor calls within one business day.
+          </span>
+          <span className={styles.reserveGo} aria-hidden="true">
+            &rarr;
+          </span>
+        </Link>
         <div className={styles.row}>
-          <Link href={enquireHref} className="btn">
+          <Link href={enquireHref} className="btn btn-ghost">
             Enquire with this build
           </Link>
           <Link href={advisorHref} className="btn btn-ghost">

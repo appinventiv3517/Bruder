@@ -51,6 +51,9 @@ export function Footer() {
               <Link href="/enquire?intent=advisor">Speak to an advisor</Link>
             </li>
             <li>
+              <Link href="/reserve">Reserve a build slot</Link>
+            </li>
+            <li>
               <Link href="/notes">Project notes and open questions</Link>
             </li>
           </ul>

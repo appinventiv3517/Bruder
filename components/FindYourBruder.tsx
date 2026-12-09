@@ -577,6 +577,11 @@ function MatchCard({ r, big, headingRef }: { r: Scored; big?: boolean; headingRe
             </Link>
           )}
           {big && (
+            <Link href={`/reserve?model=${r.model.id}`} className="btn btn-ghost">
+              Reserve a build slot
+            </Link>
+          )}
+          {big && (
             <Link href={`/tow-match?model=${r.model.id}`} className="btn btn-text">
               Check it with Tow-Match
             </Link>

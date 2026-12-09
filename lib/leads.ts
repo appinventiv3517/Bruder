@@ -8,13 +8,13 @@ import type { RegionId } from "./data";
  * reading of the brief text and must be confirmed with Bruder. Nothing is sent:
  * the CRM integration is not built.
  */
-export type CaptureId = "community" | "journey" | "guide" | "towmatch" | "tour" | "build" | "bespoke" | "advisor" | "sales";
+export type CaptureId = "community" | "journey" | "guide" | "towmatch" | "tour" | "build" | "bespoke" | "advisor" | "sales" | "reserve";
 
 export type Tier = "Cold" | "Cool" | "Warm" | "Hot";
 
 export interface CapturePoint {
   id: CaptureId;
-  /** Rung on the ladder, 1 to 7. Advisor shares the bespoke rung. */
+  /** Rung on the ladder, 1 to 8. Advisor shares the bespoke rung; a reservation is the top rung. */
   rung: number;
   label: string;
   /** Short promise shown above the form. */
@@ -116,6 +116,16 @@ export const CAPTURE: Record<CaptureId, CapturePoint> = {
     track: "Priority sales, call back",
     asks: ["name", "phone", "timeframe"],
     submit: "Request a call",
+  },
+  reserve: {
+    id: "reserve",
+    rung: 8,
+    label: "Reserve a build slot",
+    promise: "A refundable reservation that holds a place in the build queue, with a named advisor call within one business day.",
+    tier: "Hot",
+    track: "Reservation, advisor call within one business day",
+    asks: ["name", "phone", "timeframe"],
+    submit: "Reserve",
   },
 };
 
