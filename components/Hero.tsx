@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type React from "react";
 import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
 import { useRegion } from "./RegionProvider";
-import { REGION_CONTENT } from "@/lib/regions";
+import { REGION_CONTENT, REGION_SCENES } from "@/lib/regions";
+import { Atmosphere } from "./Atmosphere";
 import { useClearHero } from "./useClearHero";
 import styles from "./Hero.module.css";
 
@@ -42,11 +44,14 @@ export function Hero() {
   const { region } = useRegion();
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  // Each market opens on its own landscape and weather (lib/regions).
+  const scene = REGION_SCENES[region.id];
+  const photo = IMAGES[scene.hero] ?? IMAGES.hero;
 
   // No text over the trailer and vehicle. The photograph breathes (a slow zoom
   // and drift) and follows the pointer, so its whole range is kept clear.
-  useClearHero(ref, IMAGES.hero.file, {
-    focus: [0.5, 0.58],
+  useClearHero(ref, photo.file, {
+    focus: scene.heroFocus,
     motion: { states: [{ s: 1.02, x: -0.012 }, { s: 1.12, x: 0.012, y: -0.012 }], px: 14 },
   });
 
@@ -74,13 +79,22 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={ref} className={`${styles.hero} ${paused ? styles.paused : ""}`} aria-labelledby="hero-title" data-fx="off" data-scrub>
-      {IMAGES.hero.src ? (
-        <div className={styles.scene}>
+    <section
+      ref={ref}
+      className={`${styles.hero} ${paused ? styles.paused : ""}`}
+      aria-labelledby="hero-title"
+      data-fx="off"
+      data-scrub
+      data-region={region.id}
+      style={{ "--tone": scene.tone.accent, "--ground": scene.tone.ground } as React.CSSProperties}
+    >
+      {photo.src ? (
+        <div className={styles.scene} key={region.id}>
           <div className={styles.photo} data-hero-frame="">
-            <Image src={IMAGES.hero.src} alt={IMAGES.hero.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={IMAGES.hero.file} />
+            <Image src={photo.src} alt={photo.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={photo.file} />
           </div>
           <div className={styles.shade} aria-hidden="true" />
+          <Atmosphere kind={scene.atmos} paused={paused} />
         </div>
       ) : (
         <div className={styles.scene} aria-hidden="true">
@@ -126,7 +140,9 @@ export function Hero() {
       <span className={styles.cue} aria-hidden="true" />
 
       <div className={styles.meta}>
-        <span className={styles.credit}>{IMAGES.hero.src ? "Brand guide photography. Hero film to follow" : "Placeholder scene. Hero film or photograph pending"}</span>
+        <span className={styles.credit}>
+          <span className={styles.tag}>{region.label}</span> {photo.src ? scene.heroTag : "Placeholder scene. Hero photograph pending"}
+        </span>
         <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
           {paused ? "Play background motion" : "Pause background motion"}
         </button>

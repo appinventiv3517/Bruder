@@ -190,10 +190,19 @@
 }
 .credit {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(0, 0, 0, 0.55);
   padding: 0.3em 0.6em;
   border-radius: var(--radius-ui);
+}
+/* The market in its own colour: snow blue, ochre, sandstone, gold or sea. */
+.tag {
+  color: var(--tone, var(--text));
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.hero .top > :global(.eyebrow)::before {
+  background: var(--tone, var(--accent));
 }
 @keyframes drift {
   from {

@@ -1,5 +1,5 @@
 // Packs the artifact build into one self-contained HTML file that opens from
-// disk with no server: script, styles, fonts, logos and photographs inlined.
+// disk with no server: script, styles, fonts, logos, photographs and films inlined.
 // Run after build:artifact. Output: artifact/standalone/bruder-rv-prototype.html
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -11,11 +11,11 @@ const outDir = resolve(root, "artifact/standalone");
 mkdirSync(outDir, { recursive: true });
 
 const b64 = (file) => readFileSync(file).toString("base64");
-const MIME = { jpg: "image/jpeg", svg: "image/svg+xml", png: "image/png", webp: "image/webp" };
+const MIME = { jpg: "image/jpeg", svg: "image/svg+xml", png: "image/png", webp: "image/webp", mp4: "video/mp4" };
 
 // Every file the bundle asks for by root-relative path.
 const assets = {};
-for (const dir of ["brand", "images/guide"]) {
+for (const dir of ["brand", "images/guide", "media/regions"]) {
   for (const f of readdirSync(resolve(dist, dir))) {
     const ext = f.split(".").pop();
     if (!MIME[ext]) continue;

@@ -1,60 +1,473 @@
+/*
+ * The region as a place. A tall track holds the stage on screen while the
+ * picture opens in the market's own shape:
+ *   panorama  Australia      a horizon slit that opens to a wide band
+ *   window    Europe         an upright, frosted window on a snow road
+ *   triptych  North America  three sandstone panels at different speeds
+ *   aperture  the Emirates   a sun-shaped opening that widens
+ *   horizon   everywhere     a wide frame on the horizon with a turning globe
+ * --p is the scroll progress through the track (RegionFeature.tsx); styles
+ * fall back to the finished state, so nothing depends on script to be seen.
+ * Words sit beside or below the picture, never on it.
+ */
 .wrap {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 70% 30%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--canvas) 0%, var(--ground) 18%, var(--ground) 82%, var(--canvas) 100%);
   padding-bottom: clamp(5rem, 12vw, 10rem);
-  animation: fadeIn 1.2s var(--ease);
+  animation: regionIn 1.1s var(--ease);
 }
-@keyframes fadeIn {
+@keyframes regionIn {
   from {
-    opacity: 0.3;
+    opacity: 0.2;
   }
 }
-/* The region's landscape as a full-width band above the words, never under
-   them. */
-.band {
+
+/* ---------- The held stage ---------- */
+.track {
   position: relative;
+  height: 210svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  padding-top: var(--chrome-h, var(--header-h));
+}
+.weather {
+  z-index: 1;
+  opacity: 0.9;
+}
+.stageGrid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+/* ---------- Words ---------- */
+.intro {
+  display: grid;
+  gap: var(--s4);
+  align-content: center;
+}
+.kicker {
+  color: var(--tone);
+}
+.kicker::before {
+  background: var(--tone);
+  transform-origin: left;
+  transition: transform 1.2s var(--ease) 0.2s;
+}
+.title {
+  font-size: clamp(2.4rem, 1.1rem + 3.8vw, 5rem);
+  line-height: 0.98;
+  margin: 0;
+  text-wrap: balance;
+}
+.word {
+  display: inline-block;
   overflow: hidden;
-  height: clamp(300px, 56vw, 72svh);
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
-.img {
-  object-fit: cover;
-  /* Arriving: from close up to full frame, drifting a little as it passes. */
-  scale: calc(1.2 - var(--sn, 1) * 0.2);
-  translate: 0 calc((var(--sp, 0.5) - 0.5) * -6%);
+.word > span {
+  display: inline-block;
+  transition:
+    transform 1.1s cubic-bezier(0.22, 0.61, 0.2, 1) calc(var(--i) * 80ms + 0.1s),
+    opacity 0.8s var(--ease) calc(var(--i) * 80ms + 0.1s);
 }
-@media (prefers-reduced-motion: reduce) {
-  .img {
-    scale: none;
-    translate: none;
+.line {
+  max-width: 46ch;
+  color: var(--text-muted);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  margin: 0;
+  transition: opacity 1s var(--ease) 0.55s, transform 1s var(--ease) 0.55s;
+}
+.readout {
+  margin: var(--s3) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.reading {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--s1);
+  padding-top: var(--s3);
+  position: relative;
+  transition: opacity 0.9s var(--ease) calc(0.7s + var(--i) * 120ms), transform 0.9s var(--ease) calc(0.7s + var(--i) * 120ms);
+}
+.reading::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--tone) 70%, transparent);
+  transform-origin: left;
+  transition: transform 1.1s var(--ease) calc(0.8s + var(--i) * 120ms);
+}
+.reading dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+  line-height: 1.05;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.reading dt {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.flag {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--check);
+  border: 1px solid color-mix(in srgb, var(--check) 50%, transparent);
+  padding: 0.05em 0.45em;
+  border-radius: var(--radius-ui);
+}
+.readNote {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+  margin: 0;
+}
+
+/* Before the section is reached (script and motion only) the words wait. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.fx) .wrap:not([data-in]) .word > span {
+    transform: translateY(105%);
+    opacity: 0;
   }
+  :global(.fx) .wrap:not([data-in]) .kicker::before,
+  :global(.fx) .wrap:not([data-in]) .reading::before {
+    transform: scaleX(0);
+  }
+  :global(.fx) .wrap:not([data-in]) .line,
+  :global(.fx) .wrap:not([data-in]) .reading {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- Pictures ---------- */
+.visual {
+  position: relative;
+  min-width: 0;
+}
+.cap {
+  margin-top: var(--s3);
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+.cap::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--tone);
+  flex: none;
+}
+.still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stillImg {
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+
+/* Film */
+.film {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.filmVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.filmToggle {
+  position: absolute;
+  right: var(--s3);
+  bottom: var(--s3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 40px;
+  padding: 0 0.85rem;
+  font: inherit;
+  font-size: var(--size-xs);
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-ui);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.filmToggle:hover {
+  border-color: var(--tone);
+}
+.filmIcon {
+  width: 10px;
+  height: 12px;
+  flex: none;
+}
+.filmIcon[data-state="playing"] {
+  border-inline: 3px solid currentColor;
+}
+.filmIcon[data-state="paused"] {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background: currentColor;
+}
+
+/* Australia: a slit on the horizon that opens to a wide band. */
+.panorama .slit {
+  position: relative;
+  aspect-ratio: 2.1 / 1;
+  overflow: hidden;
+  clip-path: inset(calc((1 - min(1, var(--p, 1) * 2.2)) * 44%) 0 round 2px);
+  box-shadow: 0 40px 120px -40px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+.panorama .slit .filmVideo {
+  scale: calc(1.18 - min(1, var(--p, 1) * 2.2) * 0.18);
+}
+.panorama {
+  margin: 0;
+}
+/* The panorama runs the full width; the words form a band above it. */
+.wrap[data-variant="panorama"] .stageGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4svh, 3rem);
+}
+.wrap[data-variant="panorama"] .intro {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+.wrap[data-variant="panorama"] .intro > .kicker,
+.wrap[data-variant="panorama"] .intro > .title {
+  grid-column: 1;
+}
+.wrap[data-variant="panorama"] .intro > .title {
+  grid-row: 2 / span 3;
+  align-self: end;
+}
+.wrap[data-variant="panorama"] .intro > .line,
+.wrap[data-variant="panorama"] .intro > .readout,
+.wrap[data-variant="panorama"] .intro > .readNote {
+  grid-column: 2;
+}
+.wrap[data-variant="panorama"] .slit {
+  aspect-ratio: auto;
+  height: min(48svh, calc((100vw - 2 * var(--gutter)) / 2.35));
+}
+
+/* Europe: an upright window, frosted at its edge, on a snow road. */
+.window {
+  margin: 0 auto;
+  width: min(100%, calc(78svh * 9 / 16));
+  display: grid;
+  justify-items: stretch;
+}
+.pane {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  max-height: 74svh;
+  overflow: hidden;
+  border-radius: 999px 999px 10px 10px;
+  scale: calc(0.86 + min(1, var(--p, 1) * 2) * 0.14);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 0 0 12px rgba(185, 220, 242, 0.06),
+    0 50px 120px -30px rgba(120, 170, 210, 0.45);
+}
+.pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Frost gathers at the window's edge only; the middle stays clear. */
+  background: radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(230, 242, 250, 0.28) 100%);
+}
+.pane .filmToggle {
+  right: 50%;
+  translate: 50% 0;
+}
+
+/* North America: three sandstone panels, each moving at its own pace. */
+.triptych {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+  align-items: start;
+}
+.panel {
+  margin: 0;
+  translate: 0 calc((1 - min(1, var(--p, 1) * 1.8)) * (40px + var(--i) * 70px));
+}
+.panel:nth-child(2) {
+  margin-top: clamp(1.5rem, 6svh, 4rem);
+}
+.panelPic {
+  position: relative;
+  aspect-ratio: 3 / 5;
+  max-height: 66svh;
+  overflow: hidden;
+  clip-path: inset(calc((1 - min(1, var(--p, 1) * 2.4 - var(--i) * 0.2)) * 100%) 0 0 0);
+}
+.panelPic .stillImg {
+  scale: 1.12;
+  translate: 0 calc((var(--p, 0.5) - 0.5) * -8%);
+}
+
+/* The Emirates: the film seen through a sun that widens. */
+.aperture {
+  margin: 0;
+}
+.sun {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 72svh;
+  margin-inline: auto;
+  overflow: hidden;
+  /* Opens from a low sun to the full disc, never past it. */
+  clip-path: circle(calc(24% + min(1, var(--p, 1) * 2) * 26%) at 50% 50%);
+  box-shadow: 0 0 140px -10px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, transparent 78%, color-mix(in srgb, var(--tone) 30%, transparent) 99%, transparent 100%);
+}
+.aperture .cap {
+  justify-content: center;
+}
+.sun .filmToggle {
+  right: 50%;
+  bottom: 8%;
+  translate: 50% 0;
+}
+
+/* Everywhere else: a wide frame on the horizon, with a turning globe. */
+.horizon {
+  margin: 0;
+  position: relative;
+}
+.wide {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  clip-path: inset(0 calc((1 - min(1, var(--p, 1) * 2.2)) * 50%) 0 calc((1 - min(1, var(--p, 1) * 2.2)) * 50%));
+}
+.globe {
+  position: absolute;
+  width: clamp(140px, 15vw, 230px);
+  right: clamp(-90px, -5vw, -40px);
+  top: clamp(-110px, -7vw, -60px);
+  z-index: -1;
+  overflow: visible;
+  rotate: calc(var(--p, 0) * 40deg - 20deg);
+}
+.globeRim,
+.globeLat,
+.globeLong {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tone) 60%, transparent);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.globeLong {
+  transform-origin: 0 0;
+  animation: spin 18s linear infinite;
+  animation-delay: calc(var(--m) * -3s);
+}
+.globePin {
+  fill: var(--brand-red);
+}
+@keyframes spin {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- After the stage ---------- */
+.after {
+  display: grid;
+  gap: clamp(3rem, 7vw, 6rem);
+}
+.frames {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: end;
+}
+.frame {
+  margin: 0;
+}
+.framePic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.frame:first-child .framePic {
+  aspect-ratio: 16 / 10;
+}
+.frame:nth-child(2) {
+  translate: 0 clamp(2rem, 6vw, 5rem);
 }
 .inner {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--s7);
-  align-items: end;
-}
-@media (max-width: 860px) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  align-items: start;
+  margin-top: clamp(1rem, 4vw, 3rem);
 }
 .text {
   display: grid;
   gap: var(--s4);
   justify-items: start;
 }
-.title {
-  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem);
-  line-height: 1;
+.subtitle {
+  font-size: var(--size-h2);
+  margin: 0;
 }
 .body {
   max-width: 52ch;
   color: var(--text-muted);
+  margin: 0;
 }
 .points {
   list-style: none;
@@ -72,7 +485,7 @@
   content: "";
   width: 14px;
   height: 1px;
-  background: var(--accent);
+  background: var(--tone);
   flex: none;
   transform: translateY(-4px);
 }
@@ -91,28 +504,162 @@
   border-top: 1px solid var(--line-strong);
   padding-top: var(--s4);
   display: grid;
-  gap: var(--s3);
+  gap: var(--s4);
 }
 .leadLabel {
   font-size: var(--size-small);
   color: var(--text-muted);
+  margin: 0;
 }
-.lead ul {
+.leadList {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--s1);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
 }
-.lead a {
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-  letter-spacing: 0.04em;
+.leadCard {
+  display: grid;
+  gap: var(--s2);
   text-decoration: none;
-  line-height: 1.1;
+  color: inherit;
 }
-.lead a:hover {
+.leadPic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface);
+}
+.leadPic .stillImg {
+  transition: scale 0.9s var(--ease);
+}
+.leadCard:hover .stillImg,
+.leadCard:focus-visible .stillImg {
+  scale: 1.05;
+}
+.leadName {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.leadCard:hover .leadName {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--tone);
   text-underline-offset: 6px;
+}
+.leadNote {
+  font-size: var(--size-xs);
+  color: var(--text-subtle);
+}
+
+/* ---------- Smaller or shorter screens: the stage is not held ---------- */
+@media (max-width: 960px), (max-height: 680px) {
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    padding-block: clamp(4rem, 12vw, 6rem) var(--s7);
+  }
+  .stageGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .reading {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .reading dt {
+    text-align: left;
+  }
+  .panorama .slit,
+  .wide,
+  .sun,
+  .panelPic {
+    clip-path: none;
+  }
+  .pane,
+  .panel {
+    scale: none;
+    translate: none;
+  }
+  .window {
+    width: min(78%, 360px);
+  }
+  .sun {
+    clip-path: circle(49.5% at 50% 50%);
+  }
+  .panelPic {
+    aspect-ratio: 3 / 5;
+  }
+  .frames,
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame:nth-child(2) {
+    translate: none;
+  }
+  .globe {
+    left: auto;
+    right: -30px;
+    top: -60px;
+    width: 120px;
+  }
+  .wrap[data-variant="panorama"] .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrap[data-variant="panorama"] .intro > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .wrap[data-variant="panorama"] .slit {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 520px) {
+  .triptych {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .panel .cap {
+    display: none;
+  }
+  .leadList {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    animation: none;
+  }
+  .panorama .slit,
+  .wide,
+  .panelPic {
+    clip-path: none;
+  }
+  .sun {
+    clip-path: circle(49.5% at 50% 50%);
+  }
+  .pane,
+  .panel,
+  .panelPic .stillImg,
+  .panorama .slit .filmVideo,
+  .globe {
+    scale: none;
+    translate: none;
+    rotate: none;
+  }
+  .globeLong {
+    animation: none;
+  }
 }
