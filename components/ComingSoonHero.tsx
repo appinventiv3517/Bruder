@@ -218,10 +218,10 @@ export function ComingSoonHero() {
           <p className={`eyebrow ${styles.eyebrow}`}>Coming soon</p>
           <h1 id="hero-title" className={styles.title}>
             <span className={styles.mask}>
-              <span>Something New</span>
+              <span>The Next Chapter Of</span>
             </span>{" "}
             <span className={styles.mask}>
-              <span>Is Being Unveiled</span>
+              <span>Expedition Begins Soon</span>
             </span>
           </h1>
         </div>

@@ -53,7 +53,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       notice: !!document.querySelector("header [role=status]"),
     };
   });
-  check(hero.text === "Something New Is Being Unveiled", `hero heading reads "${hero.text}"`);
+  check(hero.text === "The Next Chapter Of Expedition Begins Soon", `hero heading reads "${hero.text}"`);
   check(hero.inView, "hero heading is on the first screen");
   check(hero.actions, "hero actions are on the first screen, without scrolling");
   check(!hero.notice, "no region notice under the header");
