@@ -2,7 +2,7 @@
    text sits over the covered vehicle. */
 .hero {
   /* Below the header, including the region notice while it shows. */
-  --pt: calc(var(--chrome-h, var(--header-h)) + clamp(1.25rem, 5vh, 3.25rem));
+  --pt: calc(var(--chrome-h, var(--header-h)) + clamp(1rem, 3.5vh, 2.75rem));
   position: relative;
   isolation: isolate;
   background: var(--canvas);
@@ -60,7 +60,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr;
   align-content: start;
-  gap: var(--s5);
+  gap: var(--s4);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 22px rgba(0, 0, 0, 0.5);
 }
 .top,
@@ -71,26 +71,34 @@
   justify-items: start;
 }
 .bottom {
-  max-width: 36rem;
+  max-width: 31rem;
 }
-/* A soft, local scrim behind the heading, where it may cross the sunlight. */
-.top {
+/* A soft, local scrim behind the heading and behind the lede and actions,
+   where they may cross the sunlight. Each ellipse fades to nothing inside
+   its own box, so no edge ever shows, and the rest of the photograph is
+   left as it is. */
+.top,
+.bottom {
   position: relative;
-  /* Shrink to the text, so the scrim behind it stays local. */
+  /* Shrink to the copy, so each scrim stays local. */
   align-self: start;
   justify-self: start;
 }
-.top::before {
+.top::before,
+.bottom::before {
   content: "";
   position: absolute;
-  /* The ellipse fades to nothing inside its own box, so no edge ever shows. */
   inset: -4.5rem -9rem -5rem -12rem;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(6, 6, 6, 0.7) 0%, rgba(6, 6, 6, 0.6) 55%, rgba(6, 6, 6, 0.3) 80%, rgba(6, 6, 6, 0) 100%);
+  background: radial-gradient(closest-side, rgba(6, 6, 6, 0.8) 0%, rgba(6, 6, 6, 0.72) 55%, rgba(6, 6, 6, 0.4) 80%, rgba(6, 6, 6, 0) 100%);
+}
+/* The heading reaches furthest towards the sun: its scrim reaches further right. */
+.top::before {
+  inset: -4.5rem -18rem -5rem -12rem;
 }
 .bottom {
-  gap: var(--s4);
+  gap: var(--s3);
 }
 
 /* edge: on a very wide screen, the copy at the screen's left margin rather than the page column. */
@@ -213,25 +221,21 @@
   text-shadow: none;
 }
 .ctas :global(.btn-ghost) {
-  background: rgba(11, 11, 11, 0.45);
-}
-.credit {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.82);
-  background: rgba(0, 0, 0, 0.55);
-  padding: 0.3em 0.6em;
-  border-radius: var(--radius-ui);
-  text-shadow: none;
+  background: rgba(11, 11, 11, 0.7);
 }
 
 @media (max-width: 560px) {
   .ctas {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3) var(--s4);
     width: 100%;
   }
   .ctas > :first-child {
     grid-column: 1 / -1;
+  }
+  .ctas > :global(.btn-ghost) {
+    padding-inline: 1rem;
   }
 }
 

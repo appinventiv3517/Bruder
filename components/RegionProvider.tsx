@@ -16,7 +16,12 @@ const RegionContext = createContext<Ctx>({ region: regionById("au"), setRegion: 
 
 const KEY = "bruder-proto-region";
 
-export function RegionProvider({ children }: { children: ReactNode }) {
+/**
+ * `quiet`: serve the detected region without the "based on your time zone"
+ * notice under the header (the home-only review build, where it could never
+ * be dismissed).
+ */
+export function RegionProvider({ children, quiet = false }: { children: ReactNode; quiet?: boolean }) {
   const [id, setId] = useState<RegionId>("au");
   const [detected, setDetected] = useState(false);
 
@@ -26,9 +31,9 @@ export function RegionProvider({ children }: { children: ReactNode }) {
     else {
       // Serve the detected region straight away; never block or redirect.
       setId(detectRegion());
-      setDetected(true);
+      setDetected(!quiet);
     }
-  }, []);
+  }, [quiet]);
 
   const setRegion = (next: RegionId) => {
     setId(next);

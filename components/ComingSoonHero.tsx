@@ -16,11 +16,14 @@ import styles from "./ComingSoonHero.module.css";
  *
  *   over   the heading, lede and actions together in the upper left
  *   split  the heading in the upper left, the lede and actions low on the left
- *   below  the heading in the upper left, the lede and actions on the dark
- *          ground beneath the photograph
- *   lift   (a phone held upright) as below, with the photograph starting a
- *          little lower so the heading sits above the cloth; the photograph
- *          still reaches the fold
+ *   lift   (a phone or tablet held upright) as over, with the photograph
+ *          starting lower so all the copy sits above the cloth; the
+ *          photograph still reaches the fold
+ *   below  fallback: the heading on the photograph, the lede and actions
+ *          on the dark ground beneath it
+ *
+ * Every layout but the fallbacks shows the heading, the lede and the
+ * actions on the first screen, without scrolling.
  *   stack  last resort (a short, wide screen): all the copy first, the
  *          photograph after it, so the heading is still on the first screen
  *
@@ -51,16 +54,12 @@ const CLOTH: Array<[number, number]> = [
 ];
 
 type Mode = "over" | "split" | "below" | "stack";
-const PLAN: Array<[Mode, number]> = [
-  ["over", 1],
-  ["split", 1],
-  ["over", 0.86],
-  ["split", 0.86],
-  ["below", 1],
-  ["below", 0.86],
-  ["below", 0.74],
-  ["below", 0.64],
-];
+/** Heading sizes tried in turn. */
+const SIZES = [1, 0.86, 0.74, 0.64, 0.56];
+/** All the copy on the photograph, so it is seen without scrolling. */
+const ON_PHOTO: Array<[Mode, number]> = [...SIZES.map((k) => ["over", k] as [Mode, number]), ...SIZES.map((k) => ["split", k] as [Mode, number])];
+/** Fallback: the heading on the photograph, the rest beneath it. */
+const BENEATH: Array<[Mode, number]> = SIZES.map((k) => ["below", k] as [Mode, number]);
 const FOCUS_X = 0.56; // the crop that centres the cloth
 const PAD = 18; // clear space kept between any text and the cloth, in px
 
@@ -155,16 +154,33 @@ export function ComingSoonHero() {
       const done = () => (section.dataset.ready = "");
       // 1. The photograph full screen, the copy over it or partly beneath it:
       //    in the page column first, then (on a very wide screen) out at the screen's left margin.
-      for (const edge of [false, true]) {
-        if (edge) section.dataset.edge = "";
-        else delete section.dataset.edge;
-        for (const [mode, k] of PLAN) if (attempt(mode, k, 0)) return done();
+      const upright = window.innerWidth < H * 1.2;
+      const sweep = (plan: Array<[Mode, number]>) => {
+        for (const edge of [false, true]) {
+          if (edge) section.dataset.edge = "";
+          else delete section.dataset.edge;
+          for (const [mode, k] of plan) if (attempt(mode, k, 0)) return true;
+        }
+        delete section.dataset.edge;
+        return false;
+      };
+      // 2. Upright screens (phones, tablets): rather than shrink the heading far,
+      //    the photograph starts lower, so all the copy sits above the cloth;
+      //    it still fills the screen to the fold.
+      const lifted = (sizes: number[]) => {
+        for (let lift = 16; lift <= H * 0.6; lift += 16) for (const k of sizes) if (attempt("over", k, lift)) return true;
+        return false;
+      };
+      if (upright) {
+        if (sweep(ON_PHOTO.filter(([, k]) => k >= 0.86))) return done();
+        if (lifted([1, 0.86, 0.74])) return done();
       }
-      delete section.dataset.edge;
-      // 2. A tall, narrow screen: the photograph starts a little lower, so the
-      //    heading sits above the cloth; it still fills the screen to the fold.
-      if (window.innerWidth < H * 1.2) for (let lift = 16; lift <= H * 0.4; lift += 16) for (const k of [1, 0.86, 0.74, 0.64]) if (attempt("below", k, lift)) return done();
-      // 3. Nothing else keeps the cloth clear: the copy first, the photograph after it.
+      if (sweep(ON_PHOTO)) return done();
+      if (upright && lifted(SIZES)) return done();
+      // 3. Fallback: the heading on the photograph, the rest beneath it.
+      if (sweep(BENEATH)) return done();
+      if (upright) for (let lift = 16; lift <= H * 0.4; lift += 16) for (const k of SIZES) if (attempt("below", k, lift)) return done();
+      // 4. Nothing else keeps the cloth clear: the copy first, the photograph after it.
       set("stack", 0.86, FOCUS_X, 0.5, 0);
       done();
     };
@@ -211,10 +227,10 @@ export function ComingSoonHero() {
         </div>
         <div className={styles.bottom}>
           <p className={styles.lede}>
-            A new machine is about to be unleashed. Engineered in Australia for the places roads stop, it is under wraps until the day it is shown in full.
+            A new machine is about to be unleashed, built for the places roads stop.
           </p>
           <p className={styles.when}>
-            Unveiling in 2027 <span className="tag tag-verify">Date and details to verify</span>
+            Unveiling in 2027 <span className="tag tag-verify">Teaser image. Date and details to verify</span>
           </p>
           <div className={styles.ctas}>
             <Link href="#range" className="btn">
@@ -227,7 +243,6 @@ export function ComingSoonHero() {
               Be first to know
             </Link>
           </div>
-          <p className={styles.credit}>Teaser image. The vehicle under the cover is not shown.</p>
         </div>
       </div>
     </section>

@@ -44,7 +44,7 @@ makeInert();
 
 function App() {
   return (
-    <RegionProvider>
+    <RegionProvider quiet>
       <Header />
       <main id="main" tabIndex={-1}>
         <ComingSoonHero />

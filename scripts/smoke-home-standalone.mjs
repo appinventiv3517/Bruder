@@ -43,14 +43,22 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       text: h1?.textContent?.replace(/\s+/g, " ").trim(),
       inView: !!r && r.top >= 0 && r.bottom <= innerHeight && r.width > 0,
       img: !!img && img.complete && img.naturalWidth > 0,
-      fills: !!ir && ir.top <= 0 && ir.left <= 0 && ir.right >= innerWidth - 1 && ir.bottom >= innerHeight - 1,
+      // Full width to the fold; on an upright screen it may start lower, below the copy.
+      fills: !!ir && (ir.top <= 0 || innerWidth < innerHeight * 1.2) && ir.top < innerHeight * 0.6 && ir.left <= 0 && ir.right >= innerWidth - 1 && ir.bottom >= innerHeight - 1,
       mode: document.querySelector("section[aria-labelledby=hero-title]")?.getAttribute("data-mode"),
+      actions: [...document.querySelectorAll("section[aria-labelledby=hero-title] [data-link]")].every((a) => {
+        const b = a.getBoundingClientRect();
+        return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight;
+      }),
+      notice: !!document.querySelector("header [role=status]"),
     };
   });
   check(hero.text === "Something New Is Being Unveiled", `hero heading reads "${hero.text}"`);
   check(hero.inView, "hero heading is on the first screen");
+  check(hero.actions, "hero actions are on the first screen, without scrolling");
+  check(!hero.notice, "no region notice under the header");
   check(hero.img, "hero photograph loaded");
-  check(hero.fills || hero.mode === "stack", `hero photograph fills the first screen (layout: ${hero.mode})`);
+  check(hero.fills || hero.mode === "stack", `hero photograph fills the first screen to the fold (layout: ${hero.mode})`);
 
   // Scroll the whole page so every lazy image and film loads.
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
