@@ -9,6 +9,7 @@ import { useRegion } from "./RegionProvider";
 import { StateIcon } from "./Icons";
 import { CaptureButton } from "./Capture";
 import { VehiclePicker } from "@/app/configure/VehiclePicker";
+import { useStickyFit } from "@/lib/useStickyFit";
 import styles from "./TowQuick.module.css";
 
 /** Tow-Match in three choices: trailer, pack, vehicle. The answer is instant. */
@@ -23,6 +24,7 @@ export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; he
   const build = presetBuild(fixed ?? model, preset, vid || undefined);
   const check = towCheck(build);
   const H = heading;
+  const stickyRef = useStickyFit<HTMLDivElement>();
   const m = (kg: number | null) => (kg == null ? "Unknown" : formatMass(kg, region.units));
   const full = `/tow-match?model=${build.model}&preset=${preset}${vid ? `&vehicle=${vid}` : ""}`;
 
@@ -60,7 +62,7 @@ export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; he
         </div>
       </div>
 
-      <div className={`${styles.result} ${vid ? styles[check.state] : ""}`} aria-live="polite">
+      <div ref={stickyRef} className={`${styles.result} ${vid ? styles[check.state] : ""}`} aria-live="polite">
         <H className={styles.verdict}>
           <StateIcon state={check.state} size={26} />
           <span>{vid ? TOW_LABELS[check.state] : "Select a vehicle"}</span>

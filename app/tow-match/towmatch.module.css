@@ -160,6 +160,7 @@
 }
 .side {
   min-width: 0;
+  align-self: stretch;
 }
 .sticky {
   position: sticky;

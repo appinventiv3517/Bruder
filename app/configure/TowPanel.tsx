@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { DATA_DATE, DATA_SOURCE, formatMass } from "@/lib/data";
 import { TOW_LABELS, towCheck } from "@/lib/build";
 import { StateIcon } from "@/components/Icons";
@@ -70,6 +70,7 @@ export function TowPanel({
   const { region } = useRegion();
   const H = headingLevel === 2 ? "h2" : "h3";
   const m = (kg: number | null) => (kg == null ? "Not entered" : formatMass(kg, region.units));
+  const [showHow, setShowHow] = useState(false);
 
   return (
     <section className={`${styles.tow} ${compact ? styles.towCompact : ""}`} aria-label="Tow suitability">
@@ -126,7 +127,7 @@ export function TowPanel({
                     <span className="visually-hidden">: {TOW_LABELS[r.state]}</span>
                   </span>
                 </span>
-                {!compact && <span className={styles.how}>{r.how}</span>}
+                {!compact && showHow && <span className={styles.how}>{r.how}</span>}
               </th>
               <td>{m(r.limit)}</td>
               <td>{m(r.figure)}</td>
@@ -136,6 +137,11 @@ export function TowPanel({
         </tbody>
       </table>
 
+      {!compact && (
+        <button type="button" className={`btn btn-text ${styles.howToggle}`} aria-expanded={showHow} onClick={() => setShowHow((x) => !x)}>
+          {showHow ? "Hide how each limit is worked out" : "How each limit is worked out"}
+        </button>
+      )}
       <p className="source">
         Source: {DATA_SOURCE}, {DATA_DATE}. Margins under 10 per cent of a limit are marked for a check (demo threshold).
       </p>

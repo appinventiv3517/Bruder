@@ -10,8 +10,8 @@
 }
 .stageCol {
   position: sticky;
-  top: var(--header-h);
-  height: calc(100svh - var(--header-h) - var(--bar-h));
+  top: var(--chrome-h, var(--header-h));
+  height: calc(100svh - var(--chrome-h, var(--header-h)) - var(--bar-h));
   overflow-y: auto;
   padding: var(--s5) var(--gutter);
   display: flex;
@@ -251,7 +251,7 @@
 /* ---------- Steps ---------- */
 .steps {
   position: sticky;
-  top: var(--header-h);
+  top: var(--chrome-h, var(--header-h));
   z-index: 5;
   background: var(--canvas);
   border-bottom: 1px solid var(--line);
@@ -585,8 +585,12 @@
 .row_outside .margin {
   color: var(--outside);
 }
+.howToggle {
+  justify-self: start;
+}
 .how {
   display: block;
+  animation: howIn 260ms var(--ease) both;
   font-size: var(--size-xs);
   color: var(--text-subtle);
   margin-top: 2px;
@@ -1093,4 +1097,16 @@
   align-items: center;
   gap: var(--s2);
   font-size: var(--size-small);
+}
+
+@keyframes howIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how {
+    animation: none;
+  }
 }

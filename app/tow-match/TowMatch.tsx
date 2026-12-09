@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { IMAGES } from "@/lib/assets";
 import { useEffect, useRef, useState } from "react";
+import { useStickyFit } from "@/lib/useStickyFit";
 import { useSearchParams } from "next/navigation";
 import { MODELS, ModelId, formatMass, vehicleById } from "@/lib/data";
 import { Build, DEFAULT_BUILD, STORAGE_KEY, TOW_LABELS, encodeBuild, shortCode, towCheck } from "@/lib/build";
@@ -16,6 +17,7 @@ import { useClearHero } from "@/components/useClearHero";
 import styles from "./towmatch.module.css";
 
 export function TowMatch() {
+  const stickyRef = useStickyFit<HTMLDivElement>();
   const params = useSearchParams();
   const { region } = useRegion();
   const [preset, setPreset] = useState<PresetId | "saved">((params.get("preset") as PresetId) || "touring");
@@ -121,7 +123,7 @@ export function TowMatch() {
         </div>
 
         <aside className={styles.side} aria-label="Result">
-          <div className={styles.sticky}>
+          <div ref={stickyRef} className={styles.sticky}>
             <TowPanel check={check} />
             <div className={styles.next}>
               <CaptureButton

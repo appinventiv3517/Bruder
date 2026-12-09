@@ -7,6 +7,7 @@ import { MODELS, Model, formatMass } from "@/lib/data";
 import { imageFor } from "@/lib/assets";
 import { subjectFor } from "@/lib/subjects";
 import { useRegion } from "./RegionProvider";
+import { useStickyFit } from "@/lib/useStickyFit";
 import styles from "./FindYourBruder.module.css";
 
 /*
@@ -197,6 +198,7 @@ export function FindYourBruder() {
   const [typing, setTyping] = useState(false);
   const [multi, setMulti] = useState<string[]>([]);
   const [started, setStarted] = useState(false);
+  const shortRef = useStickyFit<HTMLElement>();
   const firstOption = useRef<HTMLButtonElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -501,7 +503,7 @@ export function FindYourBruder() {
         )}
       </div>
 
-      <aside className={styles.shortlist} aria-label="Live shortlist">
+      <aside ref={shortRef} className={styles.shortlist} aria-label="Live shortlist">
         <p className={styles.shortTitle}>
           Live shortlist
           <span>{answeredCount ? `${answeredCount} of ${QUESTIONS.length} answers` : "Updates as you answer"}</span>
