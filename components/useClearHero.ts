@@ -111,7 +111,7 @@ function shift(el: Element): [number, number] {
 }
 
 /** Every line of text and every control in the hero, where it will rest once its entrance has played. */
-function obstacles(section: HTMLElement): Rect[] {
+export function obstacles(section: HTMLElement): Rect[] {
   const base = section.getBoundingClientRect();
   const out: Rect[] = [];
   const offset = (el: Element | null): [number, number] => {

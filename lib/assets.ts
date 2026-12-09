@@ -130,6 +130,8 @@ export const FILMS: Record<"au" | "eu" | "uae" | "global", FilmSlot> = {
 };
 
 export const IMAGES: Record<string, ImageSlot> = {
+  // Coming soon hero (home-only build): supplied with the brief, cropped and resized only.
+  veiled: { src: asset("/media/coming-soon/hero-veiled.jpg"), file: "hero-veiled", alt: "A vehicle hidden under a heavy cloth in a misty pine forest, with the sun rising through the trees behind it", source: "Supplied with the coming soon brief", tone: "forest", w: 1672 },
   // Site-wide photography, all from the Bruder asset library.
   hero: { ...lpic("beach-turquoise"), alt: "Black Bruder and tow vehicle on a white beach beside turquoise water", source: L, tone: "river" },
   redEarth: { ...lpic("red-earth-dusk"), alt: "ADX-21 with its door open and lights on, parked on red earth at sunset", source: L, tone: "dusk" },

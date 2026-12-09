@@ -1,0 +1,18 @@
+/* Home-only build: controls keep their look and ignore the pointer (see inert.ts). */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[role="option"],
+[role="listbox"],
+[data-link] {
+  pointer-events: none !important;
+}
+html,
+body {
+  cursor: default;
+}

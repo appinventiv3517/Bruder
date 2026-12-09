@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "import-assets": "bash scripts/import-brand-assets.sh",
     "build:artifact": "node scripts/build-artifact.mjs",
-    "build:standalone": "node scripts/build-artifact.mjs && node scripts/build-standalone.mjs"
+    "build:standalone": "node scripts/build-artifact.mjs && node scripts/build-standalone.mjs",
+    "build:home": "node scripts/build-home-artifact.mjs",
+    "build:home-standalone": "node scripts/build-home-artifact.mjs && node scripts/build-home-standalone.mjs"
   },
   "dependencies": {
     "@fontsource/jost": "^5.3.0",

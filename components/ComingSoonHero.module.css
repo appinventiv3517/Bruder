@@ -1,0 +1,241 @@
+/* Coming soon hero. Layout modes are chosen in ComingSoonHero.tsx so that no
+   text sits over the covered vehicle. */
+.hero {
+  /* Below the header, including the region notice while it shows. */
+  --pt: calc(var(--chrome-h, var(--header-h)) + clamp(1.25rem, 5vh, 3.25rem));
+  position: relative;
+  isolation: isolate;
+  background: var(--canvas);
+}
+
+/* The photograph: always the full first screen, cropped and resized only. */
+.frame {
+  position: absolute;
+  inset: var(--lift, 0px) 0 auto 0;
+  height: calc(100svh - var(--lift, 0px));
+  overflow: hidden;
+  z-index: -1;
+  animation: settle 2.6s cubic-bezier(0.22, 0.61, 0.2, 1) both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--px, 56%) var(--py, 50%);
+}
+
+/* Scrim for legibility over the dark trees on the left. The cloth itself is
+   left as photographed; only the last few per cent of ground blend into the page. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 6, 6, 0.62) 0%, rgba(6, 6, 6, 0.3) 16%, rgba(6, 6, 6, 0) 32%),
+    linear-gradient(90deg, rgba(6, 6, 6, 0.8) 0%, rgba(6, 6, 6, 0.55) 24%, rgba(6, 6, 6, 0.18) 40%, rgba(6, 6, 6, 0) 52%),
+    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 7%);
+}
+/* Lifted: the dark forest at the top of the photograph fades into the page above it. */
+.hero[data-lift] .scrim {
+  background:
+    linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 9%, rgba(11, 11, 11, 0) 24%),
+    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 7%);
+}
+.hero[data-mode="below"]:not([data-lift]) .scrim {
+  background:
+    linear-gradient(180deg, rgba(6, 6, 6, 0.78) 0%, rgba(6, 6, 6, 0.5) 18%, rgba(6, 6, 6, 0.12) 30%, rgba(6, 6, 6, 0) 36%),
+    linear-gradient(90deg, rgba(6, 6, 6, 0.45) 0%, rgba(6, 6, 6, 0) 45%),
+    linear-gradient(0deg, var(--canvas) 0%, rgba(11, 11, 11, 0) 7%);
+}
+
+.content {
+  position: relative;
+  min-height: 100svh;
+  padding-block: var(--pt) var(--s6);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: var(--s5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 22px rgba(0, 0, 0, 0.5);
+}
+.top,
+.bottom {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  justify-items: start;
+}
+.bottom {
+  max-width: 36rem;
+}
+/* A soft, local scrim behind the heading, where it may cross the sunlight. */
+.top {
+  position: relative;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -7rem -3.5rem calc(-1 * var(--gutter));
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 62% at 38% 50%, rgba(6, 6, 6, 0.62) 0%, rgba(6, 6, 6, 0.48) 50%, rgba(6, 6, 6, 0) 100%);
+}
+.bottom {
+  gap: var(--s4);
+}
+
+/* edge: on a very wide screen, the copy at the screen's left margin rather than the page column. */
+.hero[data-edge] .content {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* split: the heading high on the left, the lede and actions low on the left. */
+.hero[data-mode="split"] .content {
+  grid-template-rows: auto 1fr auto;
+}
+.hero[data-mode="split"] .bottom {
+  grid-row: 3;
+}
+
+/* below: the heading on the photograph, the rest on the ground beneath it. */
+.hero[data-mode="below"] .content {
+  min-height: 0;
+  grid-template-rows: minmax(calc(100svh - var(--pt)), auto) auto;
+  gap: 0;
+}
+.hero[data-mode="below"] .bottom {
+  padding-top: var(--s5);
+}
+
+/* stack: the copy first, then the photograph, so the heading is in view on a short, wide screen. */
+.hero[data-mode="stack"] {
+  display: flex;
+  flex-direction: column;
+}
+.hero[data-mode="stack"] .content {
+  min-height: 0;
+  padding-bottom: var(--s5);
+}
+.hero[data-mode="stack"] .frame {
+  position: relative;
+  order: 1;
+  height: 78svh;
+}
+
+.eyebrow {
+  color: #ecece8;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: var(--size-xs, 0.75rem);
+}
+.title {
+  font-size: calc(clamp(2.25rem, min(1.1rem + 4vw, 8.2svh), 5.25rem) * var(--k, 1));
+  line-height: 1.04;
+}
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.mask > span {
+  display: block;
+  animation: lineUp 1.4s cubic-bezier(0.22, 0.61, 0.2, 1) 0.6s both;
+}
+.mask + .mask > span {
+  animation-delay: 0.78s;
+}
+@keyframes lineUp {
+  from {
+    transform: translateY(108%);
+  }
+}
+.top > .eyebrow,
+.bottom > * {
+  animation: fade 1.1s var(--ease) both;
+}
+.top > .eyebrow {
+  animation-delay: 0.4s;
+}
+.bottom > :nth-child(1) {
+  animation-delay: 1.2s;
+}
+.bottom > :nth-child(2) {
+  animation-delay: 1.35s;
+}
+.bottom > :nth-child(3) {
+  animation-delay: 1.5s;
+}
+.bottom > :nth-child(4) {
+  animation-delay: 1.65s;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.lede {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  color: #ecece8;
+  max-width: 40ch;
+}
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  color: #ecece8;
+  font-size: var(--size-small);
+}
+.when :global(.tag) {
+  color: #ecece8;
+  background: rgba(0, 0, 0, 0.45);
+  text-shadow: none;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+.ctas > * {
+  text-shadow: none;
+}
+.ctas :global(.btn-ghost) {
+  background: rgba(11, 11, 11, 0.45);
+}
+.credit {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.3em 0.6em;
+  border-radius: var(--radius-ui);
+  text-shadow: none;
+}
+
+@media (max-width: 560px) {
+  .ctas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .ctas > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .mask > span,
+  .top > .eyebrow,
+  .bottom > * {
+    animation: none;
+  }
+}

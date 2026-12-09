@@ -9,3 +9,5 @@ next-env.d.ts
 /source-assets/
 /artifact/dist/
 /artifact/standalone/
+/artifact-home/dist/
+/artifact-home/standalone/
