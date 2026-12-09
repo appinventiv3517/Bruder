@@ -25,7 +25,10 @@ const MIME = { jpg: "image/jpeg", svg: "image/svg+xml", png: "image/png", webp: 
 const tmp = mkdtempSync(resolve(tmpdir(), "bruder-standalone-"));
 const FULL = /(regions\/|exp10-track|adx-beach-profile|exp4-beach-dusk)/;
 const SKIP = new Set(["na-hero.mp4", "na-hero.jpg"]); // not shown on any page
+// STANDALONE_FULL=1 embeds every file untouched, for a large local copy.
+const FULL_QUALITY = process.env.STANDALONE_FULL === "1";
 const lighter = async (file, ext, key) => {
+  if (FULL_QUALITY) return { data: readFileSync(file), mime: MIME[ext] };
   if (ext === "jpg") {
     const poster = key.startsWith("/media/films/");
     const size = poster ? 1280 : FULL.test(key) ? 1920 : 1600;
@@ -82,6 +85,6 @@ const html = readFileSync(resolve(dist, "index.html"), "utf8")
       `<script>window.__BRUDER_ASSETS=${JSON.stringify(assets)};</script>\n    <script>${safeScript(readFileSync(resolve(dist, "app.js"), "utf8"))}</script>`,
   );
 
-const out = resolve(outDir, "bruder-rv-prototype.html");
+const out = resolve(outDir, FULL_QUALITY ? "bruder-rv-prototype-full.html" : "bruder-rv-prototype.html");
 writeFileSync(out, html);
 console.log(`Standalone file: ${out} (${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB, ${Object.keys(assets).length} embedded files)`);
