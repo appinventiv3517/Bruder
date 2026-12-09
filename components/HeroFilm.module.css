@@ -1,0 +1,25 @@
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.toggle {
+  position: absolute;
+  right: var(--gutter, 1.5rem);
+  bottom: 1.25rem;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-ui);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.toggle:hover {
+  background: rgba(0, 0, 0, 0.75);
+}

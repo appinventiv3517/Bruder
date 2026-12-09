@@ -87,6 +87,10 @@ export interface RegionScene {
   heroFocus: [number, number];
   /** One line under the hero photograph: what it shows. */
   heroTag: string;
+  /** A background film for the hero, from CLIPS in lib/assets. The photograph is its fallback. */
+  heroFilm?: "auHero" | "uaeHero" | "naHero" | "globalHero";
+  /** Credit line while the film plays. */
+  heroFilmTag?: string;
   /** Weather drawn over the hero and the region section. */
   atmos: Atmos;
   tone: { accent: string; ground: string };
@@ -109,6 +113,8 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
     hero: "auRedDusk",
     heroFocus: [0.45, 0.48],
     heroTag: "ADX-21 at dusk, outback Australia",
+    heroFilm: "auHero",
+    heroFilmTag: "ADX-21 at sunset, outback Australia",
     atmos: "dust",
     tone: { accent: "#e98a5b", ground: "#160b07" },
     variant: "panorama",
@@ -177,6 +183,8 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
     hero: "uaeRedDunes",
     heroFocus: [0.55, 0.5],
     heroTag: "Cresting a dune. Photographed in Australia",
+    heroFilm: "uaeHero",
+    heroFilmTag: "Crossing a salt pan. Filmed in Australia",
     atmos: "sand",
     tone: { accent: "#ecc277", ground: "#151007" },
     variant: "aperture",
@@ -199,7 +207,9 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
   global: {
     hero: "globalStorm",
     heroFocus: [0.55, 0.5],
-    heroTag: "ADX-21 on the coast at sunset",
+    heroTag: "EXP-7 on the coast at sunset",
+    heroFilm: "globalHero",
+    heroFilmTag: "ADX-21 below coloured sand cliffs. Filmed in Australia",
     atmos: "spray",
     tone: { accent: "#8fd0cc", ground: "#071113" },
     variant: "horizon",

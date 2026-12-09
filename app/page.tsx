@@ -30,7 +30,7 @@ export default function Home() {
 
       <ScrollStory
         label="The machine"
-        note="Brand guide studio photograph of a Bruder. Figures from the brief, to verify."
+        note="EXP-10 from the Bruder asset library. Figures from the brief, to verify."
         chapters={[
           {
             image: "studio",
@@ -161,7 +161,7 @@ export default function Home() {
             </div>
           </div>
           <Link href="/configure" className={styles.specVisual} aria-label="Open the configurator" data-scrub>
-            <Media slot="studio" kind="engineering" ratio="1152 / 683" sizes="(max-width: 860px) 100vw, 55vw" />
+            <Media slot="studio" kind="engineering" ratio="3 / 2" sizes="(max-width: 860px) 100vw, 55vw" />
             {[
               ["Roof", 60, 21],
               ["Side lockers", 66, 44],
@@ -177,7 +177,7 @@ export default function Home() {
         </div>
       </section>
 
-      <MoodBlock id="world-title" wide="hero" life="lifestyle" macro="leather" eyebrow="The World" title="Cape To Cape" caption="Brand guide photography. Expedition film to follow.">
+      <MoodBlock id="world-title" wide="hero" film="forest" life="lifestyle" macro="leather" eyebrow="The World" title="Cape To Cape" caption="Bruder asset library. Film from the EXP-8 Stealth banner.">
         <p>A 20,000 km world-record expedition from one cape to another, made into a feature film. Follow the route, the people and the machine as it happens.</p>
         <span className="tag tag-verify">Route, record and dates to verify</span>
         <div className={styles.inlineCapture}>
@@ -187,7 +187,7 @@ export default function Home() {
 
       <RegionFeature />
 
-      <MoodBlock id="own-title" flip wide="grassDusk" life="bedroom" macro="emboss" eyebrow="Ownership" title="Owned For The Long Term">
+      <MoodBlock id="own-title" flip wide="grassDusk" film="interior" life="bedroom" macro="emboss" eyebrow="Ownership" title="Owned For The Long Term" caption="Bruder asset library. Interior film from the ADX-21 footage.">
         <p>A walk-through of every system at handover, servicing in your region and a pre-owned programme that shows what a Bruder is still worth years later.</p>
         <div className={styles.row}>
           <CaptureButton id="tour" className="btn" label="Book a tour" />

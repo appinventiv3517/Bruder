@@ -86,7 +86,7 @@ const FLAGS = [
 ];
 
 const MISSING = [
-  "Model-specific photography and renders. Model cards and model pages use brand guide photographs marked Representative image, as the guide does not say which model each photograph shows.",
+  "Model renders, ADX-18 photography and finish samples. Every photograph and film now comes from the Bruder asset library; ADX-18 shows an ADX series trailer marked Representative image.",
   "Option imagery for finishes, power and water, and exterior details, plus engineering photography. These render as labelled placeholders.",
   "Hero film (the Cape to Cape film is a dependency in the brief). The home hero uses the guide's beach sunset photograph with slow, breathing motion.",
   "Higher-resolution originals. The guide's photographs are compressed for the PDF, at most about 1,670 pixels wide.",

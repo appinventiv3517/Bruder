@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MODELS, modelBySlug } from "@/lib/data";
 import { STORIES } from "@/lib/stories";
-import { imageFor } from "@/lib/assets";
+import { MODEL_FILMS, imageFor } from "@/lib/assets";
+import { HeroFilm } from "@/components/HeroFilm";
 import { ScrollStory } from "@/components/ScrollStory";
 import { MoodBlock } from "@/components/MoodBlock";
 import { TowQuick } from "@/components/TowQuick";
@@ -19,12 +20,13 @@ export function ModelView({ slug }: { slug: string }) {
   if (!m) notFound();
   const s = STORIES[m.id];
   const hero = imageFor(m.id);
+  const film = MODEL_FILMS[m.id];
   const others = MODELS.filter((o) => o.id !== m.id);
 
   return (
     <>
       <ClearHero
-        file={hero.file}
+        file={film?.file ?? hero.file}
         // The photograph breathes: a slow zoom with a small drift to the left.
         options={{ motion: { states: [{ s: 1.02 }, { s: 1.1, x: -0.015 }] } }}
         className={styles.cine}
@@ -32,10 +34,14 @@ export function ModelView({ slug }: { slug: string }) {
         data-fx="off"
         data-scrub=""
       >
-        {hero.src && (
-          <div className={`${styles.cineFrame} hero-photo`} data-hero-frame="">
-            <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-subject={hero.file} />
-          </div>
+        {film ? (
+          <HeroFilm film={film} control rate={0.8} className={styles.cineImg} frameClassName={`${styles.cineFrame} hero-photo`} />
+        ) : (
+          hero.src && (
+            <div className={`${styles.cineFrame} hero-photo`} data-hero-frame="">
+              <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className={styles.cineImg} data-subject={hero.file} />
+            </div>
+          )
         )}
         <div className={styles.cineShade} aria-hidden="true" />
         <div className={`container ${styles.cineText}`}>
@@ -63,13 +69,15 @@ export function ModelView({ slug }: { slug: string }) {
             </Link>
           </div>
         </div>
-        <p className={styles.cineNote}>Representative brand photograph. {m.id} photography and film to be supplied.</p>
+        <p className={styles.cineNote}>
+          {hero.note ? `Representative image. ${m.id} photography and film to be supplied.` : `${m.id} ${film ? "on film" : "photographed"}. Bruder asset library.`}
+        </p>
         <span className={styles.cue} aria-hidden="true" />
       </ClearHero>
 
       <ScrollStory
         label={`The ${m.id} story`}
-        note="Brand guide photography. Not the selected model."
+        note="Bruder asset library photography. Not always the selected model."
         chapters={[
           { image: s.hero, camera: { zoom: 1.05, x: 50, y: 50 }, eyebrow: "Who it is for", title: s.who.title, body: <p>{s.who.body}</p> },
           { image: s.where.image, camera: { zoom: 1.25, x: 60, y: 60 }, eyebrow: "Where it goes", title: s.where.title, body: <p>{s.where.body}</p> },
@@ -87,7 +95,7 @@ export function ModelView({ slug }: { slug: string }) {
 
       <KeyFigures id={m.id} />
 
-      <MoodBlock id="finish-title" wide={s.board.wide} life={s.board.life} macro={s.board.macro} eyebrow="The finish" title="Built By Hand, Finished In Detail" caption="Landscape, lifestyle and macro layers. Brand guide photography.">
+      <MoodBlock id="finish-title" wide={s.board.wide} life={s.board.life} macro={s.board.macro} eyebrow="The finish" title="Built By Hand, Finished In Detail" caption="Landscape, lifestyle and macro layers. Bruder asset library.">
         <p>Upholstery, cabinetry and finish are chosen by you and fitted by hand. Every weld, seam and stitch is inspected before handover.</p>
         <p>
           <Link href={`/configure?model=${m.id}`} className="btn btn-text">

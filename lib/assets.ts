@@ -6,13 +6,12 @@
  * wordmark, and each viewBox was cropped to the mark. No path or colour was
  * changed. The files are CMYK, so the red renders at about #E02827.
  *
- * Photography: extracted from the full-resolution New Bruder RV Brand
- * Guidelines PDF (75 MB, pdfimages), cropped to the framing used in the
- * guide, at most 2,400 px wide, JPEG quality 86. Several are still under
- * 1,400 px, so components only fill the screen with photographs at least
- * that wide (see `isLarge`). Model-specific renders and
- * option imagery were not supplied: slots for them stay null and render a
- * labelled placeholder, or use a brand photograph marked as representative.
+ * Photography and film: all from the Bruder asset library (the Assets
+ * folder supplied by Bruder), none from the brand guide. Photographs are
+ * resized to 2,400 px on the long edge at JPEG quality 80 from originals of
+ * 2,600 to 7,000 px, with no crop, colour or retouching change. Films are
+ * single continuous shots, 1920 px, muted. Model renders were not supplied:
+ * that slot stays null and renders a labelled placeholder.
  */
 
 /**
@@ -50,9 +49,6 @@ export const LOGO = {
   ratio: 722.4 / 184.5,
 };
 
-const G = "Brand guide photography";
-const img = (file: string) => asset(`/images/guide/${file}.jpg`);
-const pic = (file: string) => ({ src: img(file), file });
 const REP = "Representative image";
 
 /*
@@ -62,6 +58,7 @@ const REP = "Representative image";
  */
 const L = "Bruder asset library";
 const rpic = (file: string) => ({ src: asset(`/media/regions/${file}.jpg`), file });
+const lpic = (file: string) => ({ src: asset(`/media/library/${file}.jpg`), file });
 
 /** A short muted film loop and its first frame. */
 export interface FilmSlot {
@@ -71,6 +68,8 @@ export interface FilmSlot {
   /** Upright phone footage, shown in an upright frame. */
   upright?: boolean;
   source: string;
+  /** File name, for the subject box in lib/subjects. */
+  file?: string;
 }
 
 /**
@@ -100,6 +99,29 @@ const film = (file: string, alt: string, upright?: boolean): FilmSlot => ({
   source: L,
 });
 
+const clip = (file: string, alt: string): FilmSlot => ({
+  src: asset(`/media/films/${file}.mp4`),
+  poster: asset(`/media/films/${file}.jpg`),
+  alt,
+  source: L,
+  file,
+});
+
+/**
+ * Full-screen background films: continuous single shots cut from the 4K
+ * ADX-21 footage and the EXP-10 and EXP-8 drone films. 1920 px, muted, looped.
+ * Each has a subject box covering the vehicle's whole path (lib/subjects).
+ */
+export const CLIPS = {
+  auHero: clip("au-hero", "Drone shot tracking an ADX-21 and tow vehicle across outback grassland at sunset, raising dust"),
+  uaeHero: clip("uae-hero", "A Bruder and tow vehicle crossing a white salt pan under a clear sky, trailing dust"),
+  naHero: clip("na-hero", "Drone shot at last light: headlights moving along a red track towards a glowing horizon"),
+  globalHero: clip("global-hero", "Drone shot along a beach of coloured sand cliffs, with a Bruder at the water's edge"),
+  exp10: clip("exp10-film", "Drone following an EXP-10 along a straight dirt road through bushland"),
+  forest: clip("forest", "A tow vehicle and black Bruder emerging through ferns in a pine forest, lights on"),
+  interior: clip("interior", "Camera moving through a Bruder interior from the bed to the kitchen, with the beach outside"),
+} satisfies Record<string, FilmSlot>;
+
 export const FILMS: Record<"au" | "eu" | "uae" | "global", FilmSlot> = {
   au: film("au-film", "A Bruder and its tow vehicle raising dust across red sand at dusk"),
   eu: film("eu-film", "A Bruder towed along a snow-covered road between frosted trees", true),
@@ -108,28 +130,29 @@ export const FILMS: Record<"au" | "eu" | "uae" | "global", FilmSlot> = {
 };
 
 export const IMAGES: Record<string, ImageSlot> = {
-  hero: { ...pic("hero-beach-sunset"), alt: "Bruder trailer and tow vehicle on a beach at sunset, reflected in the wet sand", source: G, tone: "dusk" },
-  redEarth: { ...pic("red-earth-sunset"), alt: "Bruder trailer and tow vehicle on red earth at sunset", source: G, tone: "earth" },
-  river: { ...pic("river-crossing"), alt: "Tow vehicle and Bruder trailer crossing a shallow river", source: G, tone: "river" },
-  forest: { ...pic("pine-forest"), alt: "Bruder trailer with lights on in a pine forest", source: G, tone: "forest" },
-  interior: { ...pic("interior-living"), alt: "Bruder interior with bed, kitchen and wet area doors", source: G, tone: "interior" },
-  bench: { ...pic("interior-bench"), alt: "Upholstered interior bench seat", source: G, tone: "interior" },
-  emboss: { ...pic("bruder-emboss"), alt: "Macro of the embossed BRUDER name", source: G, tone: "macro" },
-  leather: { ...pic("leather-macro"), alt: "Macro of leather upholstery", source: G, tone: "leather" },
-  studio: { ...pic("studio-trailer"), alt: "Bruder trailer in a dark studio", source: G, tone: "macro" },
-  dune: { ...pic("desert-dune"), alt: "Tow vehicle and Bruder trailer crossing desert dunes", source: G, tone: "earth" },
-  beachConvoy: { ...pic("beach-convoy"), alt: "Two vehicles towing along a beach at dusk", source: G, tone: "dusk" },
-  grassDusk: { ...pic("grass-dusk"), alt: "Bruder trailer in golden grassland at dusk", source: G, tone: "earth" },
-  redAerial: { ...pic("red-earth-aerial"), alt: "Aerial view of a Bruder trailer on a red earth track", source: G, tone: "earth" },
-  kitchen: { ...pic("kitchen"), alt: "External kitchen with the side hatch open", source: G, tone: "interior" },
-  bedroom: { ...pic("bedroom"), alt: "Bed with an ocean view through the window", source: G, tone: "interior" },
-  interiorDark: { ...pic("interior-dark"), alt: "Dark interior with lit kitchen and dinette", source: G, tone: "interior" },
-  lifestyle: { ...pic("beach-window"), alt: "Open door and window onto a beach at sunrise", source: G, tone: "dusk" },
-  dust: { ...pic("dust-plain"), alt: "Bruder trailer raising dust across an open plain", source: G, tone: "earth" },
-  rockCrawl: { ...pic("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "earth" },
-  interiorBright: { ...pic("interior-bright"), alt: "Bright interior with cushions and windows", source: G, tone: "interior" },
+  // Site-wide photography, all from the Bruder asset library.
+  hero: { ...lpic("beach-turquoise"), alt: "Black Bruder and tow vehicle on a white beach beside turquoise water", source: L, tone: "river" },
+  redEarth: { ...lpic("red-earth-dusk"), alt: "ADX-21 with its door open and lights on, parked on red earth at sunset", source: L, tone: "dusk" },
+  river: { ...lpic("water-crossing"), alt: "Tow vehicle and Bruder pushing through a shallow creek mouth", source: L, tone: "river" },
+  forest: { ...lpic("bush-green"), alt: "Side profile of a dark Bruder parked in green bushland", source: L, tone: "forest" },
+  interior: { ...lpic("interior-living"), alt: "Bruder interior with a leather lounge, kitchen bench and bed beyond", source: L, tone: "interior" },
+  bench: { ...lpic("interior-lounge"), alt: "Tan leather lounge along the side of a Bruder interior", source: L, tone: "interior" },
+  emboss: { ...lpic("bruder-emboss"), alt: "The BRUDER name embossed in the side of an EXP-10", source: L, tone: "macro" },
+  leather: { ...lpic("leather-dinette"), alt: "Tan leather dinette with a stone table top", source: L, tone: "leather" },
+  studio: { ...lpic("exp10-track"), alt: "EXP-10 seen from the rear three-quarter on a red outback track", source: L, tone: "earth" },
+  dune: { ...rpic("uae-dune-climb"), alt: "Tow vehicle and Bruder descending a sand dune in a cloud of sand", source: L, tone: "earth" },
+  beachConvoy: { ...lpic("beach-dusk-drive"), alt: "Aerial view of a tow vehicle and Bruder driving along a beach at dusk", source: L, tone: "dusk" },
+  grassDusk: { ...lpic("grass-dusk"), alt: "ADX-21 and tow vehicle on open grassland under a pink dusk sky", source: L, tone: "earth" },
+  redAerial: { ...lpic("red-earth-aerial"), alt: "Aerial view of a Bruder on a sand track through red desert scrub", source: L, tone: "earth" },
+  kitchen: { ...lpic("outdoor-kitchen"), alt: "Outdoor kitchen slide and hatches open on a beach", source: L, tone: "interior" },
+  bedroom: { ...lpic("bedroom-beach"), alt: "Bed with the beach and sea framed by the windows and door", source: L, tone: "interior" },
+  interiorDark: { ...lpic("interior-evening"), alt: "Bruder interior in the evening with the kitchen lit", source: L, tone: "interior" },
+  lifestyle: { ...lpic("window-sunset"), alt: "Kitchen window looking out on a calm sea at sunset", source: L, tone: "dusk" },
+  dust: { ...lpic("dust-track"), alt: "EXP-10 towed away along a dusty red outback track", source: L, tone: "earth" },
+  rockCrawl: { ...lpic("rock-crawl"), alt: "Tow vehicle and Bruder climbing a narrow rock gully", source: L, tone: "earth" },
+  interiorBright: { ...lpic("bedroom-bright"), alt: "Bright bedroom with cushions and a sunrise through the window", source: L, tone: "interior" },
 
-  // Regional photography (Bruder asset library)
+  // Regional photography
   auRedDusk: { ...rpic("au-red-dusk"), alt: "ADX-21 and tow vehicle on outback grassland under a dusk sky", source: L, tone: "dusk" },
   auDustTrail: { ...rpic("au-dust-trail"), alt: "Aerial view of an ADX-21 trailing dust across red earth at dusk", source: L, tone: "earth" },
   auSpinifex: { ...rpic("au-spinifex"), alt: "ADX-21 on a red track through golden spinifex", source: L, tone: "earth" },
@@ -143,41 +166,42 @@ export const IMAGES: Record<string, ImageSlot> = {
   uaeRedDunes: { ...rpic("uae-red-dunes"), alt: "A Bruder crossing the crest of a red sand dune under a clear sky", source: L, tone: "earth" },
   uaeDuneClimb: { ...rpic("uae-dune-climb"), alt: "Tow vehicle and Bruder descending a sand dune in a cloud of sand", source: L, tone: "earth" },
   uaeDuskSand: { ...rpic("uae-dusk-sand"), alt: "Headlights of a tow vehicle and Bruder on sand at sunset", source: L, tone: "dusk" },
-  globalStorm: { ...rpic("global-storm-sunset"), alt: "ADX-21 and tow vehicle on a beach under storm clouds at sunset", source: L, tone: "dusk" },
+  globalStorm: { ...rpic("global-storm-sunset"), alt: "EXP-7 and tow vehicle on a beach under a pink and gold sunset", source: L, tone: "dusk" },
   globalCoast: { ...rpic("global-coast-pass"), alt: "EXP-8 on a mountain road above a glacial coastline", source: L, tone: "river" },
   globalSplash: { ...rpic("global-river-splash"), alt: "Tow vehicle and Bruder splashing through a river mouth", source: L, tone: "river" },
 
-  // Not supplied: option and engineering imagery
-  finish: { src: null, alt: "Exterior finish sample", source: "Not supplied: option imagery", tone: "macro" },
-  chassis: { ...pic("rock-crawl"), alt: "Tow vehicle climbing a rocky gorge", source: G, tone: "macro", note: "Engineering photography to be supplied" },
-  power: { src: null, alt: "Power and water system detail", source: "Not supplied: option imagery", tone: "macro" },
-  macroDetail: { src: null, alt: "Exterior engineering detail", source: "Not supplied: option imagery", tone: "macro" },
+  // Option and detail imagery
+  finish: { ...lpic("bruder-emboss"), alt: "Textured exterior finish with the embossed BRUDER name", source: L, tone: "macro", note: "Finish samples to be supplied" },
+  chassis: { ...lpic("rock-crawl"), alt: "Tow vehicle and Bruder climbing a narrow rock gully", source: L, tone: "macro" },
+  power: { ...lpic("roof-detail"), alt: "Roof solar panels and awning on a Bruder", source: L, tone: "macro" },
+  macroDetail: { ...lpic("suspension"), alt: "Twin shock absorbers and air bag above a Bruder wheel", source: L, tone: "macro" },
   modelRender: { src: null, alt: "Model render", source: "Not supplied: model renders", tone: "dusk" },
 };
 
-/** Native widths of the supplied photographs. */
+/** Native widths of the photographs, read from SUBJECTS or listed here. */
 const WIDTHS: Record<string, number> = {
-  hero: 1672, interior: 1672, lifestyle: 1672, grassDusk: 1536, dust: 2400, redEarth: 2400, river: 2400, dune: 2400,
-  bedroom: 2400, interiorBright: 2400, rockCrawl: 2400, chassis: 2400, interiorDark: 2304, emboss: 2048, bench: 2400,
-  redAerial: 1388, leather: 1218, kitchen: 1179, studio: 1152, beachConvoy: 882, forest: 800,
-  auRedDusk: 1920, auDustTrail: 1920, auSpinifex: 1920, auDuskCamp: 1920, euSnowRidge: 1920, euSnowPines: 1050,
-  euSnowCreek: 1920, naCanyon: 1920, naMesa: 1920, naButte: 1920, uaeRedDunes: 1920, uaeDuneClimb: 1920,
-  uaeDuskSand: 1920, globalStorm: 1672, globalCoast: 1920, globalSplash: 1920,
+  interior: 2400, bench: 2400, emboss: 2400, leather: 2400, kitchen: 2400, bedroom: 2400, interiorDark: 2400,
+  lifestyle: 2400, interiorBright: 2400, finish: 2400, power: 2400, macroDetail: 1800, euSnowPines: 1536, globalSplash: 2368,
 };
-for (const [k, w] of Object.entries(WIDTHS)) if (IMAGES[k]) IMAGES[k].w = w;
+for (const [k, slot] of Object.entries(IMAGES)) if (slot.src) slot.w = WIDTHS[k] ?? 2400;
 
 /**
- * Images per model. ADX-21, EXP-8 and EXP-7 are photographs of that model from
- * the asset library; the rest stay representative until model photography is
- * supplied.
+ * Images per model, from the asset library. ADX-18 photography was not
+ * supplied, so it shows an ADX series trailer marked as representative.
  */
 export const MODEL_IMAGES: Record<string, ImageSlot> = {
   "ADX-21": { ...IMAGES.auDuskCamp },
-  "ADX-18": { ...IMAGES.river, note: REP },
-  "EXP-10": { ...IMAGES.dune, note: REP },
+  "ADX-18": { ...lpic("adx-beach-profile"), alt: "ADX series trailer side profile on a beach at dusk", source: L, tone: "dusk", w: 2400, note: REP },
+  "EXP-10": { ...IMAGES.studio },
   "EXP-8": { ...IMAGES.euSnowRidge },
   "EXP-7": { ...IMAGES.naMesa },
-  "EXP-4": { ...IMAGES.redEarth, note: REP },
+  "EXP-4": { ...lpic("exp4-beach-dusk"), alt: "EXP-4 with its rear hatch open on a beach at sunset", source: L, tone: "dusk", w: 2400 },
+};
+
+/** Background films for model heroes, where footage of that model exists. */
+export const MODEL_FILMS: Record<string, FilmSlot> = {
+  "ADX-21": CLIPS.auHero,
+  "EXP-10": CLIPS.exp10,
 };
 
 /** True when a photograph is large enough to fill a desktop screen. */

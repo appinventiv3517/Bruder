@@ -4,7 +4,7 @@ import type { ModelId } from "./data";
  * Draft story copy for each model page. Written to the brand voice (Queen's
  * English, no contractions, no exclamation marks, no em dashes, no leading
  * "luxury"). Every line needs Bruder review; facts are marked to verify.
- * Images are brand guide photography chosen for colour story, not model shots.
+ * Images are asset library photography chosen for colour story, not always model shots.
  */
 export interface ModelStory {
   /** Representative hero image slot. */

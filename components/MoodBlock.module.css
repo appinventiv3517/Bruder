@@ -132,3 +132,11 @@
     transform: none;
   }
 }
+
+/* The landscape layer as film: same frame as the photograph, hard corners. */
+.filmLayer {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0b0b0b;
+}

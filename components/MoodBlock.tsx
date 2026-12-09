@@ -2,6 +2,8 @@
 
 import { ReactNode, useEffect, useRef } from "react";
 import { Media } from "./Media";
+import { CLIPS } from "@/lib/assets";
+import { HeroFilm } from "./HeroFilm";
 import styles from "./MoodBlock.module.css";
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   flip?: boolean;
   id?: string;
   caption?: string;
+  /** A film for the landscape layer, in place of the photograph. */
+  film?: keyof typeof CLIPS;
 }
 
 /**
@@ -24,7 +28,7 @@ interface Props {
  * off the grid and moving at different rates, with the text breaking into
  * the landscape.
  */
-export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, id, caption }: Props) {
+export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, id, caption, film }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -54,7 +58,13 @@ export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, i
           <Media slot={macro} kind="lifestyle" ratio="1 / 1" compact sizes="(max-width: 760px) 40vw, 20vw" />
         </div>
         <div className={styles.wide}>
-          <Media slot={wide} kind="engineering" ratio="16 / 9" sizes="(max-width: 760px) 100vw, 72vw" />
+          {film ? (
+            <div className={styles.filmLayer}>
+              <HeroFilm film={CLIPS[film]} control />
+            </div>
+          ) : (
+            <Media slot={wide} kind="engineering" ratio="16 / 9" sizes="(max-width: 760px) 100vw, 72vw" />
+          )}
         </div>
         <div className={styles.life}>
           <Media slot={life} kind="lifestyle" ratio="4 / 5" compact sizes="(max-width: 760px) 50vw, 26vw" />

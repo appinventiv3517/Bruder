@@ -15,7 +15,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.92) 92%);
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.45) 58%, rgba(11, 11, 11, 0.94) 92%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 50%);
 }
 .heroImg {
   height: 100%;

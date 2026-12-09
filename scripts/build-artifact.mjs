@@ -35,6 +35,7 @@ await build({
 
 copyFileSync(resolve(root, "artifact/index.html"), resolve(out, "index.html"));
 cpSync(resolve(root, "public/brand"), resolve(out, "brand"), { recursive: true });
-cpSync(resolve(root, "public/images/guide"), resolve(out, "images/guide"), { recursive: true });
-cpSync(resolve(root, "public/media/regions"), resolve(out, "media/regions"), { recursive: true });
+for (const dir of ["library", "regions", "films"]) {
+  cpSync(resolve(root, `public/media/${dir}`), resolve(out, `media/${dir}`), { recursive: true });
+}
 console.log("Artifact built in artifact/dist");

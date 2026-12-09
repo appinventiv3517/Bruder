@@ -12,21 +12,21 @@ import styles from "./configure.module.css";
 type View = "studio" | "location" | "interior" | "detail";
 
 /**
- * Option zones on the brand guide studio photograph (a rear three-quarter
- * view). Positions are percentages of the image. The photograph shows a
+ * Option zones on the EXP-10 photograph from the asset library (a rear
+ * three-quarter view, rear to the left). Positions are percentages of the image. The photograph shows a
  * Bruder, not the selected specification: renders per model and finish are
  * still to be supplied.
  */
 const ZONES: Array<{ id: string; label: string; x: number; y: number; options: string[]; step: CategoryId }> = [
-  { id: "roof", label: "Roof", x: 60, y: 21, options: ["roof-rack", "solar-200", "solar-400", "aircon"], step: "power" },
-  { id: "side", label: "Side lockers", x: 66, y: 44, options: ["ext-kitchen", "water-2", "filtration"], step: "comfort" },
-  { id: "rear", label: "Rear", x: 27, y: 49, options: ["spare-2"], step: "chassis" },
-  { id: "running", label: "Running gear", x: 64, y: 70, options: ["susp-std", "susp-long", "wheels-16", "wheels-17"], step: "chassis" },
-  { id: "front", label: "Front", x: 80, y: 41, options: ["stone-guard", "coupling-hd"], step: "exterior" },
+  { id: "roof", label: "Roof", x: 46, y: 25, options: ["roof-rack", "solar-200", "solar-400", "aircon"], step: "power" },
+  { id: "side", label: "Side lockers", x: 50, y: 55, options: ["ext-kitchen", "water-2", "filtration"], step: "comfort" },
+  { id: "rear", label: "Rear", x: 8, y: 40, options: ["spare-2"], step: "chassis" },
+  { id: "running", label: "Running gear", x: 50, y: 78, options: ["susp-std", "susp-long", "wheels-16", "wheels-17"], step: "chassis" },
+  { id: "front", label: "Front", x: 72, y: 62, options: ["stone-guard", "coupling-hd"], step: "exterior" },
 ];
 
 const SCENES = ["hero", "redEarth", "river", "forest", "dune"] as const;
-const SCENE_NAMES: Record<(typeof SCENES)[number], string> = { hero: "Beach", redEarth: "Red earth", river: "River", forest: "Forest", dune: "Dunes" };
+const SCENE_NAMES: Record<(typeof SCENES)[number], string> = { hero: "Beach", redEarth: "Red earth", river: "River", forest: "Bushland", dune: "Dunes" };
 
 function Photo({ slot, priority }: { slot: string; priority?: boolean }) {
   const img = IMAGES[slot];
@@ -59,10 +59,10 @@ export function Stage({ build, focusOption, onJump }: { build: Build; focusOptio
   }, [build.options]);
 
   const caption: Record<View, string> = {
-    studio: "Brand photograph of a Bruder. It does not show the selected model or finish. Renders to be supplied",
-    location: "Brand guide photography. Representative, not the selected specification",
+    studio: "EXP-10 from the Bruder asset library. It does not show the selected model or finish. Renders to be supplied",
+    location: "Bruder asset library. Representative, not the selected specification",
     interior: "Brand photograph. Swatches show your selected materials",
-    detail: focus?.image && IMAGES[focus.image]?.src ? "Brand guide photography" : "Option imagery not supplied",
+    detail: focus?.image && IMAGES[focus.image]?.src ? "Bruder asset library" : "Option imagery not supplied",
   };
 
   return (

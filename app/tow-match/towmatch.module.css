@@ -7,6 +7,12 @@
   isolation: isolate;
   overflow: hidden;
 }
+.heroFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+}
 .heroImg {
   object-fit: cover;
   /* Crop, zoom and text scale set by useClearHero so that no text covers a vehicle. */
@@ -22,6 +28,9 @@
   background:
     linear-gradient(180deg, rgba(11, 11, 11, 0.35) 0%, var(--canvas) 100%),
     linear-gradient(90deg, rgba(11, 11, 11, 0.9) 20%, rgba(11, 11, 11, 0.2) 80%);
+}
+.heroText {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 24px rgba(0, 0, 0, 0.55);
 }
 .hero[data-x="end"] .heroText {
   text-align: right;
@@ -41,10 +50,10 @@
 .hero[data-layout="stack"] {
   padding-top: 0;
 }
-.hero[data-layout="stack"] .heroImg {
+.hero[data-layout="stack"] .heroFrame {
   margin-top: var(--stack-top, 0px);
-  position: relative !important;
-  height: var(--stack-h, 60svh) !important;
+  position: relative;
+  height: var(--stack-h, 60svh);
 }
 .hero[data-layout="stack"] .heroText {
   padding-top: var(--s6);

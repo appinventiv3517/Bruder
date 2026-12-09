@@ -84,7 +84,7 @@
 /* Studio photograph blends into the stage: its own background is near-black */
 .studio {
   position: relative;
-  aspect-ratio: 1152 / 683;
+  aspect-ratio: 3 / 2;
   max-height: 58svh;
   margin-inline: auto;
 }

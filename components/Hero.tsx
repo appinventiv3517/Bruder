@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import Image from "next/image";
-import { IMAGES } from "@/lib/assets";
+import { CLIPS, IMAGES } from "@/lib/assets";
+import { HeroFilm } from "./HeroFilm";
 import { useRegion } from "./RegionProvider";
 import { REGION_CONTENT, REGION_SCENES } from "@/lib/regions";
 import { Atmosphere } from "./Atmosphere";
@@ -47,10 +48,11 @@ export function Hero() {
   // Each market opens on its own landscape and weather (lib/regions).
   const scene = REGION_SCENES[region.id];
   const photo = IMAGES[scene.hero] ?? IMAGES.hero;
+  const film = scene.heroFilm ? CLIPS[scene.heroFilm] : undefined;
 
   // No text over the trailer and vehicle. The photograph breathes (a slow zoom
   // and drift) and follows the pointer, so its whole range is kept clear.
-  useClearHero(ref, photo.file, {
+  useClearHero(ref, film?.file ?? photo.file, {
     focus: scene.heroFocus,
     motion: { states: [{ s: 1.02, x: -0.012 }, { s: 1.12, x: 0.012, y: -0.012 }], px: 14 },
   });
@@ -91,7 +93,11 @@ export function Hero() {
       {photo.src ? (
         <div className={styles.scene} key={region.id}>
           <div className={styles.photo} data-hero-frame="">
-            <Image src={photo.src} alt={photo.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={photo.file} />
+            {film ? (
+              <HeroFilm film={film} paused={paused} rate={0.8} className={styles.photoImg} />
+            ) : (
+              <Image src={photo.src} alt={photo.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={photo.file} />
+            )}
           </div>
           <div className={styles.shade} aria-hidden="true" />
           <Atmosphere kind={scene.atmos} paused={paused} />
@@ -141,7 +147,7 @@ export function Hero() {
 
       <div className={styles.meta}>
         <span className={styles.credit}>
-          <span className={styles.tag}>{region.label}</span> {photo.src ? scene.heroTag : "Placeholder scene. Hero photograph pending"}
+          <span className={styles.tag}>{region.label}</span> {film ? scene.heroFilmTag : photo.src ? scene.heroTag : "Placeholder scene. Hero photograph pending"}
         </span>
         <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
           {paused ? "Play background motion" : "Pause background motion"}

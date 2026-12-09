@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { IMAGES } from "@/lib/assets";
+import { CLIPS } from "@/lib/assets";
+import { HeroFilm } from "@/components/HeroFilm";
 import { useEffect, useRef, useState } from "react";
 import { useStickyFit } from "@/lib/useStickyFit";
 import { useSearchParams } from "next/navigation";
@@ -50,7 +50,8 @@ export function TowMatch() {
 
   // No text over the vehicles in the banner photograph.
   const heroRef = useRef<HTMLElement>(null);
-  useClearHero(heroRef, IMAGES.dust.file, {
+  const towFilm = CLIPS.uaeHero;
+  useClearHero(heroRef, towFilm.file, {
     focus: [0.5, 0.6],
     layouts: [
       { layout: "over", x: "start", y: "bottom" },
@@ -64,7 +65,7 @@ export function TowMatch() {
   return (
     <div className={styles.page}>
       <section ref={heroRef} className={styles.hero} aria-labelledby="tm-title" data-fx="off">
-        {IMAGES.dust.src && <Image src={IMAGES.dust.src} alt="" fill priority sizes="100vw" className={`${styles.heroImg} hero-photo`} data-hero-frame="" data-subject={IMAGES.dust.file} />}
+        <HeroFilm film={towFilm} control rate={0.8} className={styles.heroImg} frameClassName={`${styles.heroFrame} hero-photo`} />
         <div className={`container ${styles.heroText}`}>
           <p className="eyebrow hero-rise">Build & Tow</p>
           <h1 id="tm-title" className={styles.title}>
