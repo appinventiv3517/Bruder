@@ -117,6 +117,16 @@ export function PillarView({ slug }: { slug: string }) {
             </span>
           </h1>
           <p className="lede hero-rise hero-at-lede">{c.lede}</p>
+          {slug === "build-and-tow" && (
+            <div className={`hero-rise ${styles.heroCtas}`}>
+              <Link href="/configure" className="btn">
+                Spec your build
+              </Link>
+              <Link href="/tow-match" className="btn btn-ghost">
+                Check your tow
+              </Link>
+            </div>
+          )}
         </div>
       </ClearHero>
 
