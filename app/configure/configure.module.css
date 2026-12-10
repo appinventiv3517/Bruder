@@ -1258,12 +1258,12 @@
   display: flex;
   gap: 0.25rem;
   margin: 0;
-  padding: 0.6rem var(--s4);
+  padding: 0.4rem var(--s4);
   list-style: none;
   white-space: nowrap;
 }
 .jump button {
-  min-height: 36px;
+  min-height: 32px;
   padding: 0 0.7rem;
   background: none;
   border: 1px solid transparent;
@@ -1285,32 +1285,31 @@
   border-color: var(--line-strong);
 }
 .block {
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--s5);
+  padding: var(--s5) var(--s5) var(--s6, 3rem);
   border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + 56px);
-  min-height: 70svh;
 }
 .block:last-child {
   border-bottom: 0;
 }
 .blockNum {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   color: var(--accent);
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.25rem;
 }
 .blockTitle {
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
-  margin: 0 0 0.75rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+  margin: 0 0 0.4rem;
   outline: none;
 }
 .blockIntro {
   color: var(--text-muted);
-  margin: 0 0 var(--s5);
+  margin: 0 0 var(--s4);
   max-width: 34rem;
 }
 .blockNext {
-  margin-top: var(--s5);
+  margin-top: var(--s4);
 }
 .towBlock {
   display: grid;

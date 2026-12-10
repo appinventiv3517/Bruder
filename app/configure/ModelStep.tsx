@@ -100,9 +100,9 @@ export function ModelStep({
         ) : (
           <>
             <p className={styles.modelTowLabel}>Tow check</p>
-            <p>Select your tow vehicle to check the {value} against its ratings before you configure it.</p>
+            <p>Optional: add your tow vehicle to check the {value} against its ratings.</p>
             <button type="button" className="btn btn-ghost" onClick={onAddVehicle}>
-              Select your tow vehicle
+              Add a tow vehicle (optional)
             </button>
           </>
         )}

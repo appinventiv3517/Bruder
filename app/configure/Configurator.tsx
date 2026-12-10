@@ -40,8 +40,8 @@ type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "summary";
  */
 type SectionId = "model" | "tow" | (typeof CATEGORIES)[number]["id"] | "summary";
 const SECTIONS: Array<{ id: SectionId; label: string; title: string; intro: string }> = [
-  { id: "model", label: "Model", title: "Choose Your Bruder", intro: "Six machines in two series. Each is checked against your tow vehicle." },
-  { id: "tow", label: "Tow vehicle", title: "Your Tow Vehicle", intro: "Add the vehicle you will tow with. The check below updates with every choice you make." },
+  { id: "model", label: "Model", title: "Choose Your Bruder", intro: "Six machines in two series." },
+  { id: "tow", label: "Tow vehicle (optional)", title: "Your Tow Vehicle", intro: "Optional. Add the vehicle you will tow with and the check updates with every choice. You can skip this and add it later." },
   ...CATEGORIES.map((c) => ({ id: c.id as SectionId, label: c.label, title: c.label, intro: c.intro })),
   { id: "summary", label: "Summary", title: "Your Build", intro: "Its mass, indicative price and the tow check, ready to save or send." },
 ];
@@ -140,6 +140,8 @@ export function Configurator() {
   const setBuild = useCallback((patch: Partial<Build>) => setBuildState((b) => ({ ...b, ...patch })), []);
 
   const hasVehicle = !!check.vehicle;
+  /** The tow vehicle is optional: say so rather than asking for a check. */
+  const towLabel = hasVehicle ? TOW_LABELS[check.state] : "Tow vehicle optional";
 
   /** Opens the vehicle picker in the Tow Check panel and brings it into view. */
   const openPicker = (target: number | null) => {
@@ -311,6 +313,11 @@ export function Configurator() {
                 <div ref={towRef} className={styles.towBlock}>
                   <TowStep build={build} setBuild={setBuild} />
                   <TowPanel check={check} compact headingLevel={3} model={build.model} />
+                  {!hasVehicle && (
+                    <button type="button" className="btn btn-ghost" onClick={() => goTo("exterior")}>
+                      Skip for now <Chevron dir="down" />
+                    </button>
+                  )}
                 </div>
               )}
               {CATEGORIES.some((c) => c.id === x.id) && (
@@ -397,7 +404,7 @@ export function Configurator() {
           </div>
           <button type="button" className={styles.barTow} onClick={() => sheetRef.current?.showModal()}>
             <StateIcon state={check.state} size={18} />
-            <span>{TOW_LABELS[check.state]}</span>
+            <span>{towLabel}</span>
           </button>
           <button type="button" className={`btn btn-ghost ${styles.barBtn}`} onClick={() => sheetRef.current?.showModal()}>
             Summary
@@ -414,7 +421,7 @@ export function Configurator() {
             </span>
             <span className={`${styles.barMobTow} ${styles[`st_${check.state}`]}`}>
               <StateIcon state={check.state} size={16} />
-              {TOW_LABELS[check.state]}
+              {towLabel}
             </span>
             <span className={styles.barMobOpen}>
               Summary <Chevron dir="up" size={14} />
