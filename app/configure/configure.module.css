@@ -1183,3 +1183,178 @@
     animation: none;
   }
 }
+
+/* ======================================================================
+   One-scroll configurator: a fixed photograph on the left that changes
+   with the section in view, and every step in order on the right.
+   ====================================================================== */
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(420px, 1fr);
+  align-items: start;
+}
+.visual {
+  position: sticky;
+  top: var(--chrome-h, var(--header-h));
+  height: calc(100svh - var(--chrome-h, var(--header-h)) - var(--bar-h));
+  overflow: hidden;
+  background: #080808;
+}
+.visualLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+.visualOn {
+  opacity: 1;
+}
+.visualImg {
+  object-fit: cover;
+}
+.visualFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.35rem 1.5rem;
+  padding: 3rem var(--s5) var(--s4);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  font-size: var(--size-xs);
+  color: #d8d8d4;
+}
+.visualStep {
+  width: 100%;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.visualCap {
+  flex: 1;
+}
+.visualMass strong {
+  color: #fff;
+}
+.sections {
+  border-left: 1px solid var(--line);
+  background: var(--canvas);
+  min-width: 0;
+}
+.jump {
+  position: sticky;
+  top: var(--chrome-h, var(--header-h));
+  z-index: 5;
+  background: rgba(11, 11, 11, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.jump ol {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.6rem var(--s4);
+  list-style: none;
+  white-space: nowrap;
+}
+.jump button {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.jump button span {
+  opacity: 0.6;
+  margin-right: 0.2rem;
+}
+.jump button:hover {
+  color: var(--text);
+}
+.jump button[aria-current="step"] {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.block {
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--s5);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + 56px);
+  min-height: 70svh;
+}
+.block:last-child {
+  border-bottom: 0;
+}
+.blockNum {
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin: 0 0 0.5rem;
+}
+.blockTitle {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  margin: 0 0 0.75rem;
+  outline: none;
+}
+.blockIntro {
+  color: var(--text-muted);
+  margin: 0 0 var(--s5);
+  max-width: 34rem;
+}
+.blockNext {
+  margin-top: var(--s5);
+}
+.towBlock {
+  display: grid;
+  gap: var(--s5);
+}
+.toastWrap {
+  position: fixed;
+  right: var(--s4);
+  bottom: calc(var(--bar-h) + var(--s3));
+  z-index: 40;
+  width: min(26rem, calc(100vw - 2 * var(--s4)));
+}
+.toast {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 999px) {
+  .flow {
+    grid-template-columns: 1fr;
+  }
+  .visual {
+    height: 42svh;
+    z-index: 4;
+  }
+  .sections {
+    border-left: 0;
+  }
+  .jump {
+    top: calc(var(--chrome-h, var(--header-h)) + 42svh);
+  }
+  .block {
+    padding-inline: var(--gutter);
+    scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + 42svh + 56px);
+    min-height: 0;
+  }
+  .visualFoot {
+    padding: 2rem var(--gutter) var(--s3);
+  }
+  .visualCap,
+  .visualMass {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visualLayer {
+    transition: none;
+  }
+}

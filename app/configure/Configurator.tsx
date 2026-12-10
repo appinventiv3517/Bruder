@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -17,10 +18,10 @@ import {
   totals,
   towCheck,
 } from "@/lib/build";
-import { CATEGORIES, ModelId, modelById, optionById } from "@/lib/data";
+import { CATEGORIES, ModelId, formatMass, modelById, optionById } from "@/lib/data";
 import { Chevron, Close, StateIcon } from "@/components/Icons";
 import { useRegion } from "@/components/RegionProvider";
-import { Stage } from "./Stage";
+import { IMAGES, MODEL_IMAGES } from "@/lib/assets";
 import { ModelStep } from "./ModelStep";
 import { OptionStep } from "./OptionStep";
 import { TowStep } from "./TowStep";
@@ -31,15 +32,18 @@ import styles from "./configure.module.css";
 type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "summary";
 
 /*
- * The tow vehicle is chosen before the build, not as a step of its own: the
- * model step checks each model against it, and every step after the model
- * waits until a vehicle is selected. The vehicle is chosen, and changed, in
- * the Tow Check panel under the stage.
+ * One scrolling page instead of separate steps. The photograph on the left
+ * stays fixed and changes as each section reaches the middle of the screen;
+ * the sections on the right run in order, from the model to the summary.
+ * The tow vehicle has its own section straight after the model, so the tow
+ * check is live for everything below it.
  */
-const STEPS: Array<{ id: StepId; label: string; intro: string }> = [
-  { id: "model", label: "Model", intro: "Choose a model, then your tow vehicle. Each model is checked against it." },
-  ...CATEGORIES.map((c) => ({ id: c.id as StepId, label: c.label, intro: c.intro })),
-  { id: "summary", label: "Summary", intro: "Your build, its mass and indicative price, and the tow check." },
+type SectionId = "model" | "tow" | (typeof CATEGORIES)[number]["id"] | "summary";
+const SECTIONS: Array<{ id: SectionId; label: string; title: string; intro: string }> = [
+  { id: "model", label: "Model", title: "Choose Your Bruder", intro: "Six machines in two series. Each is checked against your tow vehicle." },
+  { id: "tow", label: "Tow vehicle", title: "Your Tow Vehicle", intro: "Add the vehicle you will tow with. The check below updates with every choice you make." },
+  ...CATEGORIES.map((c) => ({ id: c.id as SectionId, label: c.label, title: c.label, intro: c.intro })),
+  { id: "summary", label: "Summary", title: "Your Build", intro: "Its mass, indicative price and the tow check, ready to save or send." },
 ];
 
 interface Saved {
@@ -99,8 +103,6 @@ export function Configurator() {
     if (model && modelById(model)) {
       const base = next ?? DEFAULT_BUILD;
       next = { ...base, model: model as ModelId, options: normaliseForModel(base.options, model as ModelId) };
-      // Straight to the exterior only when a tow vehicle is already known.
-      if (base.vehicleId || base.manual) setStep(1);
     }
     if (next) setBuildState(next);
     setSavedList(readSaved());
@@ -150,34 +152,28 @@ export function Configurator() {
     });
   };
 
-  // A build without a vehicle cannot sit past the model step, for example after
-  // the vehicle is removed or a saved build without one is loaded.
-  useEffect(() => {
-    if (!ready || hasVehicle || step === 0) return;
-    const back = step;
-    setStep(0);
-    openPicker(back);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasVehicle, ready]);
-
-  const goTo = (i: number) => {
-    const target = Math.max(0, Math.min(STEPS.length - 1, i));
-    // Every step after the model waits for a tow vehicle.
-    if (target > 0 && !hasVehicle) {
-      openPicker(target);
-      return;
-    }
-    setStep(target);
-    setPending(null);
-    setNotes(null);
-    requestAnimationFrame(() => {
-      headingRef.current?.focus({ preventScroll: true });
-      headingRef.current?.scrollIntoView({ block: "nearest" });
-      if (window.matchMedia("(max-width: 999px)").matches) {
-        document.getElementById("config-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
+  /** Scrolls a section to the top of the right-hand column. */
+  const goTo = (id: SectionId) => {
+    const el = document.getElementById(`cfg-${id}`);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    el?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   };
+
+  /* ---------- The section in the middle of the screen sets the photograph ---------- */
+  const [active, setActive] = useState<SectionId>("model");
+  useEffect(() => {
+    const els = SECTIONS.map((x) => document.getElementById(`cfg-${x.id}`)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setActive(hit.target.id.replace("cfg-", "") as SectionId);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
 
   const onToggle = (id: string) => {
     const prev = build;
@@ -243,149 +239,130 @@ export function Configurator() {
     setNotes({ messages: [`Loaded build ${match ? match.code : shortCode(decoded)}.`], undo: build });
   };
 
-  const current = STEPS[step];
-  const stepNo = `Step ${step + 1} of ${STEPS.length}`;
+  const upholstery = build.options.map(optionById).find((o) => o?.group === "upholstery");
+  const VISUALS: Record<SectionId, { slot: string; caption: string }> = {
+    model: { slot: build.model, caption: `${build.model}` },
+    tow: { slot: "river", caption: "Towing through a creek mouth" },
+    exterior: { slot: "forest", caption: "Side profile in bushland" },
+    chassis: { slot: "rockCrawl", caption: "Running gear on rock" },
+    power: { slot: "power", caption: "Roof solar and fittings" },
+    interior: { slot: upholstery && upholstery.id !== "uph-fabric" ? "leather" : "interiorBright", caption: upholstery?.label ?? "Interior" },
+    comfort: { slot: "kitchen", caption: "External slide-out kitchen" },
+    summary: { slot: build.model, caption: `${build.model}, your build` },
+  };
+  const visualSrc = (slot: string) => MODEL_IMAGES[slot] ?? IMAGES[slot];
+  const activeIndex = SECTIONS.findIndex((x) => x.id === active);
 
   return (
-    <div className={styles.shell} data-fx="off">
+    <div className={`${styles.shell} ${styles.scrollMode}`} data-fx="off">
       <h1 className="visually-hidden">Configure your Bruder</h1>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announce}
       </p>
 
-      <div className={styles.layout}>
-        <div className={styles.stageCol}>
-          <Stage build={build} focusOption={lastOption} onJump={(id) => goTo(STEPS.findIndex((st) => st.id === id))} />
-          <div className={`${styles.stageTow} ${picker ? styles.stageTowOpen : ""}`}>
-            <div ref={towRef} id="tow-check" className={styles.towAnchor}>
-              <TowPanel
-                check={check}
-                compact
-                headingLevel={2}
-                model={build.model}
-                onAddVehicle={picker ? undefined : () => openPicker(null)}
-                onChangeVehicle={picker ? undefined : () => openPicker(null)}
-              >
-                {picker && (
-                  <div className={`${styles.towPick} ${pending != null && !hasVehicle ? styles.towPickGate : ""}`}>
-                    <h3 ref={promptRef} tabIndex={-1} className={styles.towPickTitle}>
-                      {hasVehicle ? "Your tow vehicle" : "Select your tow vehicle"}
-                    </h3>
-                    <p className={styles.towPickIntro}>
-                      {pending != null && !hasVehicle
-                        ? `The ${build.model} is checked against your tow vehicle before you configure it. Select it from the list or enter its ratings to continue to ${STEPS[pending].label}.`
-                        : "The build is checked against its ratings and your planned load."}
-                    </p>
-                    <TowStep build={build} setBuild={setBuild} />
-                    <div className={styles.row}>
-                      {hasVehicle && pending != null ? (
-                        <button
-                          type="button"
-                          className="btn"
-                          onClick={() => {
-                            setPicker(false);
-                            goTo(pending);
-                          }}
-                        >
-                          Continue to {STEPS[pending].label} <Chevron />
-                        </button>
-                      ) : (
-                        hasVehicle && (
-                          <button type="button" className="btn" onClick={() => setPicker(false)}>
-                            Done
-                          </button>
-                        )
-                      )}
-                    </div>
-                  </div>
-                )}
-              </TowPanel>
-            </div>
+      <div className={styles.flow}>
+        {/* ---------- Fixed photograph, changes with the section in view ---------- */}
+        <div className={styles.visual} aria-hidden="true">
+          {SECTIONS.map((x) => {
+            const v = VISUALS[x.id];
+            const img = visualSrc(v.slot);
+            if (!img?.src) return null;
+            return (
+              <div key={x.id} className={`${styles.visualLayer} ${x.id === active ? styles.visualOn : ""}`}>
+                <Image src={img.src} alt="" fill sizes="(max-width: 999px) 100vw, 60vw" priority={x.id === "model"} className={styles.visualImg} />
+              </div>
+            );
+          })}
+          <div className={styles.visualFoot}>
+            <span className={styles.visualStep}>
+              {String(activeIndex + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")} · {SECTIONS[activeIndex].label}
+            </span>
+            <span className={styles.visualCap}>{VISUALS[active].caption}. Bruder asset library, not the selected specification</span>
+            <span className={styles.visualMass}>
+              Estimated build tare <strong>{formatMass(t.buildTare, region.units)}</strong> <span className="tag tag-demo">Demo</span>
+            </span>
           </div>
         </div>
 
-        <div className={styles.panel} id="config-panel">
-          <nav aria-label="Configurator steps" className={styles.steps}>
+        {/* ---------- Every step, in one scroll ---------- */}
+        <div className={styles.sections} id="config-panel">
+          <nav aria-label="Configurator sections" className={styles.jump}>
             <ol>
-              {STEPS.map((s, i) => (
-                <li key={s.id}>
-                  <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => goTo(i)}>
-                    <span className={styles.stepNum} aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    {s.label}
+              {SECTIONS.map((x, i) => (
+                <li key={x.id}>
+                  <button type="button" aria-current={x.id === active ? "step" : undefined} onClick={() => goTo(x.id)}>
+                    <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span> {x.label}
                   </button>
                 </li>
               ))}
             </ol>
           </nav>
 
-          <div className={styles.panelBody}>
-            <p className={styles.stepCount}>{stepNo}</p>
-            <h2 ref={headingRef} tabIndex={-1} className={styles.stepTitle}>
-              {current.label}
-            </h2>
-            <p className={styles.stepIntro}>{current.intro}</p>
+          {SECTIONS.map((x, i) => (
+            <section key={x.id} id={`cfg-${x.id}`} className={styles.block} aria-labelledby={`cfg-${x.id}-title`}>
+              <p className={styles.blockNum}>{String(i + 1).padStart(2, "0")}</p>
+              <h2 id={`cfg-${x.id}-title`} tabIndex={-1} className={styles.blockTitle}>
+                {x.title}
+              </h2>
+              <p className={styles.blockIntro}>{x.intro}</p>
 
-            <div role="status" className={styles.notesWrap}>
-              {notes && (
-                <div className={styles.notes}>
-                  <ul>
-                    {notes.messages.map((m) => (
-                      <li key={m}>{m}</li>
-                    ))}
-                  </ul>
-                  <div className={styles.notesActions}>
-                    <button
-                      type="button"
-                      className="btn btn-text"
-                      onClick={() => {
-                        setBuildState(notes.undo);
-                        setNotes(null);
-                      }}
-                    >
-                      Undo
-                    </button>
-                    <button type="button" className="btn btn-text" onClick={() => setNotes(null)}>
-                      Dismiss
-                    </button>
-                  </div>
+              {x.id === "model" && <ModelStep build={build} onChange={onModel} onAddVehicle={() => goTo("tow")} />}
+              {x.id === "tow" && (
+                <div ref={towRef} className={styles.towBlock}>
+                  <TowStep build={build} setBuild={setBuild} />
+                  <TowPanel check={check} compact headingLevel={3} model={build.model} />
                 </div>
               )}
-            </div>
-
-            {current.id === "model" && <ModelStep build={build} onChange={onModel} onAddVehicle={() => openPicker(STEPS.length > 1 ? 1 : null)} />}
-            {CATEGORIES.some((c) => c.id === current.id) && (
-              <OptionStep category={current.id as (typeof CATEGORIES)[number]["id"]} build={build} onToggle={onToggle} />
-            )}
-            {current.id === "summary" && (
-              <Summary
-                build={build}
-                enquireHref={enquireHref}
-                advisorHref={advisorHref}
-                reserveHref={reserveHref}
-                onSave={openSave}
-                onEditVehicle={() => openPicker(null)}
-                headingLevel={3}
-              />
-            )}
-
-            <div className={styles.stepNav}>
-              <button type="button" className="btn btn-ghost" onClick={() => goTo(step - 1)} disabled={step === 0}>
-                <Chevron dir="left" /> Back
-              </button>
-              {step < STEPS.length - 1 ? (
-                <button type="button" className="btn" onClick={() => goTo(step + 1)}>
-                  Next: {STEPS[step + 1].label} <Chevron />
-                </button>
-              ) : (
-                <Link href={enquireHref} className="btn">
-                  Enquire with this build
-                </Link>
+              {CATEGORIES.some((c) => c.id === x.id) && (
+                <OptionStep category={x.id as (typeof CATEGORIES)[number]["id"]} build={build} onToggle={onToggle} />
               )}
+              {x.id === "summary" && (
+                <Summary
+                  build={build}
+                  enquireHref={enquireHref}
+                  advisorHref={advisorHref}
+                  reserveHref={reserveHref}
+                  onSave={openSave}
+                  onEditVehicle={() => goTo("tow")}
+                  headingLevel={3}
+                />
+              )}
+
+              {i < SECTIONS.length - 1 && (
+                <button type="button" className={`btn btn-text ${styles.blockNext}`} onClick={() => goTo(SECTIONS[i + 1].id)}>
+                  Next: {SECTIONS[i + 1].label} <Chevron dir="down" />
+                </button>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <div role="status" className={styles.toastWrap}>
+        {notes && (
+          <div className={`${styles.notes} ${styles.toast}`}>
+            <ul>
+              {notes.messages.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+            <div className={styles.notesActions}>
+              <button
+                type="button"
+                className="btn btn-text"
+                onClick={() => {
+                  setBuildState(notes.undo);
+                  setNotes(null);
+                }}
+              >
+                Undo
+              </button>
+              <button type="button" className="btn btn-text" onClick={() => setNotes(null)}>
+                Dismiss
+              </button>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ---------- Persistent bar ---------- */}
@@ -394,7 +371,7 @@ export function Configurator() {
           <div className={styles.barModel}>
             <span className={styles.barLabel}>Model</span>
             <strong>{build.model}</strong>
-            <button type="button" className="btn btn-text" onClick={() => goTo(0)}>
+            <button type="button" className="btn btn-text" onClick={() => goTo("model")}>
               Change
             </button>
           </div>
@@ -444,23 +421,15 @@ export function Configurator() {
             </span>
           </button>
           <div className={styles.barMobNav}>
-            <button type="button" className="btn btn-ghost" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label={step > 0 ? `Back to ${STEPS[step - 1].label}` : "Back"}>
-              <Chevron dir="left" />
-              <span className="visually-hidden">Back</span>
-            </button>
             <span className={styles.barMobStep}>
-              <span>{stepNo}</span>
-              <strong>{current.label}</strong>
+              <span>
+                {activeIndex + 1} of {SECTIONS.length}
+              </span>
+              <strong>{SECTIONS[activeIndex].label}</strong>
             </span>
-            {step < STEPS.length - 1 ? (
-              <button type="button" className="btn" onClick={() => goTo(step + 1)}>
-                Next <Chevron />
-              </button>
-            ) : (
-              <Link href={enquireHref} className="btn">
-                Enquire
-              </Link>
-            )}
+            <Link href={enquireHref} className="btn">
+              Enquire
+            </Link>
           </div>
         </div>
       </div>
@@ -486,7 +455,7 @@ export function Configurator() {
             }}
             onEditVehicle={() => {
               sheetRef.current?.close();
-              openPicker(null);
+              goTo("tow");
             }}
             headingLevel={3}
           />
