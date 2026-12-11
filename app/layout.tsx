@@ -7,6 +7,7 @@ import "./globals.css";
 import { RegionProvider } from "@/components/RegionProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Subscribe } from "@/components/Subscribe";
 import { ScrollFX } from "@/components/ScrollFX";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" tabIndex={-1}>
             {children}
           </main>
+          <Subscribe />
           <Footer />
           <ScrollFX />
         </RegionProvider>
