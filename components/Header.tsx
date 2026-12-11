@@ -8,6 +8,7 @@ import { PILLARS } from "@/lib/nav";
 import { useRegion } from "./RegionProvider";
 import { Logo } from "./Logo";
 import { LanguagePicker } from "./LanguagePicker";
+import { SubscribeBar } from "./SubscribeBar";
 import { isSupported, subscribe, toggle } from "@/lib/ambient";
 import { Chevron, Close, Globe, Sound } from "./Icons";
 import styles from "./Header.module.css";
@@ -205,6 +206,7 @@ export function Header() {
         </div>
       </div>
 
+      <SubscribeBar />
       <RegionNotice />
 
       <div
