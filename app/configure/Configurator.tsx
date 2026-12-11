@@ -150,6 +150,10 @@ export function Configurator() {
   const keepRef = useRef<HTMLDialogElement>(null);
   const [keepReason, setKeepReason] = useState<"save" | "leave">("leave");
   const afterKeep = useRef<(() => void) | null>(null);
+  /** A site link held while the dialog asks, followed once it closes. */
+  const heldLink = useRef<HTMLAnchorElement | null>(null);
+  const passLink = useRef(false);
+  const DISMISSED = "bruder-proto-keep-dismissed";
   const known = () => !!window.localStorage.getItem(EMAIL_KEY);
   const askToKeep = (reason: "save" | "leave", then?: () => void) => {
     if (known() || keepRef.current?.open) return false;
@@ -160,11 +164,35 @@ export function Configurator() {
   };
   useEffect(() => {
     if (!ready) return;
-    const once = "bruder-proto-keep-asked";
     const leave = () => {
-      if (!touched.current || known() || window.sessionStorage.getItem(once)) return;
-      if (askToKeep("leave")) window.sessionStorage.setItem(once, "1");
+      if (known() || window.sessionStorage.getItem(DISMISSED)) return false;
+      return askToKeep("leave");
     };
+    // Leaving the configurator by a link on the site (header, footer, menu):
+    // hold the click, ask, then follow the link once the dialog closes.
+    const onClick = (e: MouseEvent) => {
+      if (passLink.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const attr = a.getAttribute("href") ?? "";
+      let to: string;
+      if (attr.startsWith("#")) {
+        // Hosted build links are "#route"; a hash that names an element is an in-page anchor.
+        to = attr.slice(1).replace(/^\//, "").split("?")[0];
+        if (!to || document.getElementById(to)) return;
+      } else {
+        const url = new URL(a.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname.replace(/\/$/, "") === window.location.pathname.replace(/\/$/, "")) return;
+        to = url.pathname;
+      }
+      if (/(^|\/)(configure|enquire|reserve)(\/|$)/.test(to)) return;
+      if (!leave()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      heldLink.current = a;
+    };
+    document.addEventListener("click", onClick, true);
     let wasHidden = false;
     const onVis = () => {
       if (document.hidden) wasHidden = true;
@@ -184,6 +212,7 @@ export function Configurator() {
     return () => {
       document.removeEventListener("visibilitychange", onVis);
       document.removeEventListener("mouseout", onOut);
+      document.removeEventListener("click", onClick, true);
       window.removeEventListener("beforeunload", onUnload);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -543,7 +572,17 @@ export function Configurator() {
           afterKeep.current = null;
           next?.();
         }}
-        onClose={() => undefined}
+        onClose={() => {
+          // Closed without saving: do not ask again in this visit.
+          if (!window.localStorage.getItem(EMAIL_KEY)) window.sessionStorage.setItem(DISMISSED, "1");
+          const a = heldLink.current;
+          heldLink.current = null;
+          if (a) {
+            passLink.current = true;
+            a.click();
+            passLink.current = false;
+          }
+        }}
       />
 
       {/* ---------- Save dialog ---------- */}
