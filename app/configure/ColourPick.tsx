@@ -11,6 +11,13 @@ const PRESETS = [
   { name: "Arctic White", hex: "#e8e8e4" },
 ];
 
+/** Exterior photographs for preset paint colours. */
+export const PAINT_PHOTO: Record<string, { slot: string; caption: string }> = {
+  "#2b2c2e": { slot: "expSideBlack", caption: "Raven Black side profile" },
+  "#6f7173": { slot: "expSideGrey", caption: "Gunmetal Grey side profile" },
+  "#a39684": { slot: "expSideSand", caption: "Desert Sand side profile" },
+};
+
 export function ColourPick({ id, label, value, onChange }: { id: string; label: string; value?: string; onChange: (v?: string) => void }) {
   return (
     <fieldset className={styles.fieldset}>

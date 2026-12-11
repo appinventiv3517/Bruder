@@ -28,7 +28,7 @@ import { TowStep } from "./TowStep";
 import { TowPanel } from "./TowPanel";
 import { Summary } from "./Summary";
 import { EMAIL_KEY, KeepBuild } from "./KeepBuild";
-import { ColourPick } from "./ColourPick";
+import { ColourPick, PAINT_PHOTO } from "./ColourPick";
 import styles from "./configure.module.css";
 
 type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "summary";
@@ -365,7 +365,7 @@ export function Configurator() {
   const VISUALS: Record<SectionId, { slot: string; caption: string }> = {
     model: { slot: build.model, caption: `${build.model}` },
     tow: { slot: "river", caption: "Towing through a creek mouth" },
-    exterior: { slot: "forest", caption: "Side profile in bushland" },
+    exterior: PAINT_PHOTO[build.paint ?? ""] ?? { slot: "forest", caption: "Side profile in bushland" },
     chassis: { slot: "rockCrawl", caption: "Running gear on rock" },
     power: { slot: "power", caption: "Roof solar and fittings" },
     interior: { slot: upholstery && upholstery.id !== "uph-fabric" ? "leather" : "interiorBright", caption: upholstery?.label ?? "Interior" },
