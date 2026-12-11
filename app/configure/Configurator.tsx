@@ -399,7 +399,7 @@ export function Configurator() {
             <span className={styles.visualStep}>
               {String(activeIndex + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")} · {SECTIONS[activeIndex].label}
             </span>
-            {isExp && (active === "exterior" ? build.paint : active === "interior" ? build.trim : undefined) && (
+            {(active === "exterior" ? build.paint : !isExp ? undefined : active === "interior" ? build.trim : undefined) && (
               <span className={styles.visualSwatch}>
                 <i style={{ background: active === "exterior" ? build.paint : build.trim }} aria-hidden="true" />
                 Your colour
@@ -449,7 +449,7 @@ export function Configurator() {
               {CATEGORIES.some((c) => c.id === x.id) && (
                 <OptionStep category={x.id as (typeof CATEGORIES)[number]["id"]} build={build} onToggle={onToggle} />
               )}
-              {isExp && x.id === "exterior" && <ColourPick id="paint" label="Custom body colour" value={build.paint} onChange={(paint) => setBuild({ paint })} />}
+              {x.id === "exterior" && <ColourPick id="paint" label="Custom body colour" value={build.paint} onChange={(paint) => setBuild({ paint })} />}
               {isExp && x.id === "interior" && <ColourPick id="trim" label="Custom interior colour" value={build.trim} onChange={(trim) => setBuild({ trim })} />}
               {x.id === "summary" && (
                 <Summary

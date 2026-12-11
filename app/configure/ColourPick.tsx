@@ -32,7 +32,7 @@ export function ColourPick({ id, label, value, onChange }: { id: string; label: 
         <input id={id} type="color" className={styles.colourInput} value={value ?? "#6f7173"} onChange={(e) => onChange(e.target.value)} />
         <label htmlFor={id} className={styles.colourText}>
           <strong>{PRESETS.find((c) => c.hex === value)?.name ?? (value ? value.toUpperCase() : "Or choose any colour")}</strong>
-          <span>EXP models can be finished in a colour of your choice. Price on application.</span>
+          <span>Every model can be finished in a colour of your choice. Price on application.</span>
         </label>
         {value && (
           <button type="button" className="btn btn-text" onClick={() => onChange(undefined)}>
