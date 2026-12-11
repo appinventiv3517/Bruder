@@ -55,6 +55,23 @@ interface Saved {
   at: string;
 }
 
+/** The last builds this visitor worked on, newest first, one per visit. */
+const RECENT_KEY = "bruder-proto-recent";
+interface Recent {
+  id: string;
+  full: string;
+  model: ModelId;
+  price: number;
+  at: string;
+}
+function readRecent(): Recent[] {
+  try {
+    return (JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]") as Recent[]).filter((r) => decodeBuild(r.full));
+  } catch {
+    return [];
+  }
+}
+
 function readSaved(): Saved[] {
   try {
     return JSON.parse(window.localStorage.getItem(SAVED_KEY) ?? "[]");
@@ -67,6 +84,9 @@ export function Configurator() {
   const params = useSearchParams();
   const { region } = useRegion();
   const [build, setBuildState] = useState<Build>(DEFAULT_BUILD);
+  const [resume, setResume] = useState<Recent[]>([]);
+  const resumeRef = useRef<HTMLDialogElement>(null);
+  const visit = useRef(`${Date.now()}`);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(0);
   const [notes, setNotes] = useState<{ messages: string[]; undo: Build } | null>(null);
@@ -108,9 +128,26 @@ export function Configurator() {
     }
     if (next) setBuildState(next);
     setSavedList(readSaved());
+    // Opened plainly (not from a shared code or a model page): offer earlier builds, if any.
+    if (!code && !model) {
+      const recent = readRecent();
+      if (recent.length) setResume(recent.slice(0, 3));
+    }
     setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (resume.length && !resumeRef.current?.open) resumeRef.current?.showModal();
+  }, [resume]);
+
+  /* ---------- Remember this visit's build among the recent ones ---------- */
+  useEffect(() => {
+    if (!ready || !touched.current) return;
+    const entry: Recent = { id: visit.current, full: encodeBuild(build), model: build.model, price: totals(build).price, at: new Date().toISOString() };
+    const list = [entry, ...readRecent().filter((r) => r.id !== entry.id)].slice(0, 3);
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  }, [build, ready]);
 
   /* ---------- Autosave on every change ---------- */
   useEffect(() => {
@@ -584,6 +621,47 @@ export function Configurator() {
           }
         }}
       />
+
+      {/* ---------- Start fresh or carry on ---------- */}
+      <dialog ref={resumeRef} className={styles.modal} aria-labelledby="resume-title">
+        <div className={styles.sheetHead}>
+          <h2 id="resume-title">Welcome Back</h2>
+        </div>
+        <p>Carry on with a build you started, or begin a new one.</p>
+        <ul className={styles.savedList}>
+          {resume.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                className={styles.savedItem}
+                onClick={() => {
+                  const b = decodeBuild(r.full);
+                  if (b) setBuildState({ ...b, vehicleLoad: b.vehicleLoad ?? DEFAULT_BUILD.vehicleLoad });
+                  visit.current = r.id;
+                  resumeRef.current?.close();
+                }}
+              >
+                <strong>{r.model}</strong>
+                <span>
+                  Indicative {r.price.toLocaleString("en-GB")} · {new Date(r.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.row}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setBuildState(DEFAULT_BUILD);
+              resumeRef.current?.close();
+            }}
+          >
+            Start a fresh configuration
+          </button>
+        </div>
+      </dialog>
 
       {/* ---------- Save dialog ---------- */}
       <dialog ref={saveRef} className={styles.modal} aria-labelledby="save-title">
