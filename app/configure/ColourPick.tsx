@@ -18,6 +18,13 @@ export const PAINT_PHOTO: Record<string, { slot: string; caption: string }> = {
   "#a39684": { slot: "expSideSand", caption: "Desert Sand side profile" },
 };
 
+/** Exterior photographs for the body finish options. */
+export const FINISH_PHOTO: Record<string, { slot: string; caption: string }> = {
+  "finish-black": { slot: "expSideBlack", caption: "Black finish side profile" },
+  "finish-grey": { slot: "expSideGrey", caption: "Standard grey finish side profile" },
+  "finish-stone": { slot: "expSideSand", caption: "Stone finish side profile" },
+};
+
 export function ColourPick({ id, label, value, onChange }: { id: string; label: string; value?: string; onChange: (v?: string) => void }) {
   return (
     <fieldset className={styles.fieldset}>
