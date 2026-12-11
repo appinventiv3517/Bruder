@@ -16,6 +16,18 @@ import { useRegion } from "@/components/RegionProvider";
 import { useClearHero } from "@/components/useClearHero";
 import styles from "./towmatch.module.css";
 
+const TRAVEL = [
+  { id: "often", label: "How often will you travel", options: ["A few weekends a year", "Several trips a year", "Full time or most of the year"] },
+  { id: "distance", label: "Typical distance per trip", options: ["Under 500 km", "500 to 2,000 km", "Over 2,000 km"] },
+  { id: "roads", label: "Where will you mostly drive", options: ["Sealed roads", "Gravel and dirt roads", "Remote four-wheel-drive tracks"] },
+];
+
+/** Turn travel answers into a load preset: more use and rougher roads mean more fitted gear. */
+function suggestPreset(t: Record<string, number>): PresetId {
+  const score = (t.often ?? 0) + (t.distance ?? 0) + (t.roads ?? 0) * 1.5;
+  return t.roads === 2 || score >= 4.5 ? "expedition" : score >= 1.5 ? "touring" : "standard";
+}
+
 export function TowMatch() {
   const stickyRef = useStickyFit<HTMLDivElement>();
   const params = useSearchParams();
@@ -37,6 +49,15 @@ export function TowMatch() {
       /* no saved build */
     }
   }, []);
+
+  const [who, setWho] = useState<"owner" | "buyer" | null>(null);
+  const [travel, setTravel] = useState<Record<string, number>>({ often: 1, distance: 1, roads: 1 });
+  const suggested = suggestPreset(travel);
+  const answer = (id: string, i: number) => {
+    const next = { ...travel, [id]: i };
+    setTravel(next);
+    choose(build.model, suggestPreset(next));
+  };
 
   const setBuild = (b: Partial<Build>) => setBuildState((x) => ({ ...x, ...b }));
   const choose = (model: ModelId, p: PresetId | "saved") => {
@@ -83,36 +104,54 @@ export function TowMatch() {
             <h2 id="tm-1" className={styles.stepTitle}>
               <span>01</span> Your Bruder
             </h2>
-            <div className={styles.models} role="radiogroup" aria-label="Model">
-              {MODELS.map((m) => (
-                <label key={m.id} className={styles.model}>
-                  <input type="radio" name="tm-model" checked={build.model === m.id} onChange={() => choose(m.id, preset === "saved" ? "touring" : preset)} />
-                  <span className={styles.modelName}>{m.id}</span>
-                  <span className={styles.modelMeta}>Tare {formatMass(m.tare, region.units)}</span>
-                </label>
-              ))}
-            </div>
             <fieldset className={styles.fs}>
-              <legend>How you will travel</legend>
-              <div className={styles.presets}>
-                {PRESETS.map((p) => (
-                  <label key={p.id} className={styles.preset}>
-                    <input type="radio" name="tm-preset" checked={preset === p.id} onChange={() => choose(build.model, p.id)} />
-                    <span className={styles.presetName}>{p.label}</span>
-                    <span className={styles.presetMeta}>{p.detail}</span>
+              <legend>First, tell us where you are</legend>
+              <div className={styles.choice}>
+                {([["owner", "I own a Bruder", "Check a new tow vehicle against the van you have"], ["buyer", "I am looking for a Bruder", "Find the model and setup your vehicle can tow"]] as const).map(([id, label, meta]) => (
+                  <label key={id} className={styles.preset}>
+                    <input type="radio" name="tm-who" checked={who === id} onChange={() => setWho(id)} />
+                    <span className={styles.presetName}>{label}</span>
+                    <span className={styles.presetMeta}>{meta}</span>
                   </label>
                 ))}
-                {saved && (
-                  <label className={styles.preset}>
-                    <input type="radio" name="tm-preset" checked={preset === "saved"} onChange={() => choose(saved.model, "saved")} />
-                    <span className={styles.presetName}>My saved build</span>
-                    <span className={styles.presetMeta}>
-                      {saved.model}, {shortCode(saved)}
-                    </span>
-                  </label>
-                )}
               </div>
             </fieldset>
+            {who && (
+              <>
+                <fieldset className={styles.fs}>
+                  <legend>{who === "owner" ? "Which Bruder do you own" : "Which Bruder interests you"}</legend>
+                  <div className={styles.models} role="radiogroup" aria-label="Model">
+                    {MODELS.map((m) => (
+                      <label key={m.id} className={styles.model}>
+                        <input type="radio" name="tm-model" checked={build.model === m.id} onChange={() => choose(m.id, preset === "saved" ? suggested : preset)} />
+                        <span className={styles.modelName}>{m.id}</span>
+                        <span className={styles.modelMeta}>Tare {formatMass(m.tare, region.units)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                {TRAVEL.map((q) => (
+                  <fieldset key={q.id} className={styles.fs}>
+                    <legend>{q.label}</legend>
+                    <div className={styles.choice}>
+                      {q.options.map((o, i) => (
+                        <label key={o} className={styles.preset}>
+                          <input type="radio" name={`tm-${q.id}`} checked={travel[q.id] === i} onChange={() => answer(q.id, i)} />
+                          <span className={styles.presetName}>{o}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+                <p className={styles.suggest} aria-live="polite">
+                  Load we will check: <strong>{preset === "saved" ? "My saved build" : PRESETS.find((p) => p.id === preset)?.label}</strong>
+                  {preset !== "saved" && <> ({PRESETS.find((p) => p.id === preset)?.detail})</>}
+                  {saved && preset !== "saved" && (
+                    <button type="button" className="btn btn-text" onClick={() => choose(saved.model, "saved")}>Use my saved build instead</button>
+                  )}
+                </p>
+              </>
+            )}
           </section>
 
           <section className={styles.step} aria-labelledby="tm-2">

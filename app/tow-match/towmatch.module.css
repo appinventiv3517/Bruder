@@ -214,3 +214,7 @@
 .hero[data-x="end"] :global(.eyebrow) {
   justify-content: flex-end;
 }
+
+.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s2); }
+.suggest { margin-top: var(--s3); color: var(--text-muted); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: baseline; }
+.suggest strong { color: var(--text); }
