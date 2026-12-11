@@ -27,6 +27,8 @@ import { OptionStep } from "./OptionStep";
 import { TowStep } from "./TowStep";
 import { TowPanel } from "./TowPanel";
 import { Summary } from "./Summary";
+import { EMAIL_KEY, KeepBuild } from "./KeepBuild";
+import { ColourPick } from "./ColourPick";
 import styles from "./configure.module.css";
 
 type StepId = "model" | (typeof CATEGORIES)[number]["id"] | "summary";
@@ -137,7 +139,56 @@ export function Configurator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [towKey, ready]);
 
-  const setBuild = useCallback((patch: Partial<Build>) => setBuildState((b) => ({ ...b, ...patch })), []);
+  /** The visitor has made a choice in this visit. */
+  const touched = useRef(false);
+  const setBuild = useCallback((patch: Partial<Build>) => {
+    touched.current = true;
+    setBuildState((b) => ({ ...b, ...patch }));
+  }, []);
+
+  /* ---------- Keep the build: ask for an email on save, tab change or leaving ---------- */
+  const keepRef = useRef<HTMLDialogElement>(null);
+  const [keepReason, setKeepReason] = useState<"save" | "leave">("leave");
+  const afterKeep = useRef<(() => void) | null>(null);
+  const known = () => !!window.localStorage.getItem(EMAIL_KEY);
+  const askToKeep = (reason: "save" | "leave", then?: () => void) => {
+    if (known() || keepRef.current?.open) return false;
+    setKeepReason(reason);
+    afterKeep.current = then ?? null;
+    keepRef.current?.showModal();
+    return true;
+  };
+  useEffect(() => {
+    if (!ready) return;
+    const once = "bruder-proto-keep-asked";
+    const leave = () => {
+      if (!touched.current || known() || window.sessionStorage.getItem(once)) return;
+      if (askToKeep("leave")) window.sessionStorage.setItem(once, "1");
+    };
+    let wasHidden = false;
+    const onVis = () => {
+      if (document.hidden) wasHidden = true;
+      else if (wasHidden) leave();
+    };
+    // Moving to the tab bar or the close button.
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget && e.clientY <= 0) leave();
+    };
+    // Closing the tab mid-build: the browser shows its own confirmation.
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (touched.current && !known()) e.preventDefault();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("mouseout", onOut);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("mouseout", onOut);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  const isExp = build.model.startsWith("EXP");
 
   const hasVehicle = !!check.vehicle;
   /** The tow vehicle is optional: say so rather than asking for a check. */
@@ -178,6 +229,7 @@ export function Configurator() {
   }, []);
 
   const onToggle = (id: string) => {
+    touched.current = true;
     const prev = build;
     const { options, notes: changes } = toggleOption(build, id);
     setBuildState({ ...build, options });
@@ -192,6 +244,7 @@ export function Configurator() {
   };
 
   const onModel = (id: ModelId) => {
+    touched.current = true;
     const prev = build;
     const options = normaliseForModel(build.options, id);
     const removed = build.options.filter((o) => !options.includes(o) && !optionById(o)?.standard);
@@ -217,6 +270,7 @@ export function Configurator() {
   const reserveHref = `/reserve?b=${encodeURIComponent(fullCode)}`;
 
   const openSave = () => {
+    if (askToKeep("save", openSave)) return;
     const entry: Saved = { code: shortCode(build), full: fullCode, model: build.model, at: new Date().toLocaleString("en-GB") };
     const list = [entry, ...readSaved().filter((s) => s.code !== entry.code)].slice(0, 8);
     window.localStorage.setItem(SAVED_KEY, JSON.stringify(list));
@@ -279,6 +333,12 @@ export function Configurator() {
             <span className={styles.visualStep}>
               {String(activeIndex + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")} · {SECTIONS[activeIndex].label}
             </span>
+            {isExp && (active === "exterior" ? build.paint : active === "interior" ? build.trim : undefined) && (
+              <span className={styles.visualSwatch}>
+                <i style={{ background: active === "exterior" ? build.paint : build.trim }} aria-hidden="true" />
+                Your colour
+              </span>
+            )}
             <span className={styles.visualCap}>{VISUALS[active].caption}. Bruder asset library, not the selected specification</span>
             <span className={styles.visualMass}>
               Estimated build tare <strong>{formatMass(t.buildTare, region.units)}</strong> <span className="tag tag-demo">Demo</span>
@@ -323,6 +383,8 @@ export function Configurator() {
               {CATEGORIES.some((c) => c.id === x.id) && (
                 <OptionStep category={x.id as (typeof CATEGORIES)[number]["id"]} build={build} onToggle={onToggle} />
               )}
+              {isExp && x.id === "exterior" && <ColourPick id="paint" label="Custom body colour" value={build.paint} onChange={(paint) => setBuild({ paint })} />}
+              {isExp && x.id === "interior" && <ColourPick id="trim" label="Custom interior colour" value={build.trim} onChange={(trim) => setBuild({ trim })} />}
               {x.id === "summary" && (
                 <Summary
                   build={build}
@@ -468,6 +530,21 @@ export function Configurator() {
           />
         </div>
       </dialog>
+
+      <KeepBuild
+        ref={keepRef}
+        model={build.model}
+        code={shortCode(build)}
+        hasVehicle={hasVehicle}
+        reason={keepReason}
+        onSaved={() => {
+          keepRef.current?.close();
+          const next = afterKeep.current;
+          afterKeep.current = null;
+          next?.();
+        }}
+        onClose={() => undefined}
+      />
 
       {/* ---------- Save dialog ---------- */}
       <dialog ref={saveRef} className={styles.modal} aria-labelledby="save-title">

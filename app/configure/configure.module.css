@@ -1357,3 +1357,53 @@
     transition: none;
   }
 }
+
+/* EXP custom colour */
+.colourRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.colourInput {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ui);
+  background: none;
+  cursor: pointer;
+}
+.colourText {
+  display: grid;
+  gap: 0.2rem;
+  flex: 1;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.colourText strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.visualSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+}
+.visualSwatch i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.keepCheck {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+.keepCheck input {
+  margin-top: 0.2rem;
+}

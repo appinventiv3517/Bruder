@@ -27,6 +27,10 @@ export interface Build {
   load: number;
   /** Planned load in the tow vehicle (people, cargo, accessories), kg. */
   vehicleLoad: number;
+  /** EXP only: a custom exterior colour from the colour picker, as #rrggbb. */
+  paint?: string;
+  /** EXP only: a custom interior colour from the colour picker, as #rrggbb. */
+  trim?: string;
 }
 
 export const DEFAULT_BUILD: Build = {
