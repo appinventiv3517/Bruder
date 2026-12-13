@@ -1190,7 +1190,7 @@
    ====================================================================== */
 .flow {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(420px, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 31vw, 560px);
   align-items: start;
 }
 .visual {
