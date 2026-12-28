@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type React from "react";
 import Image from "next/image";
 import { CLIPS, IMAGES } from "@/lib/assets";
@@ -43,7 +43,6 @@ function TrailerSilhouette() {
 
 export function Hero() {
   const { region } = useRegion();
-  const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLElement>(null);
   // Each market opens on its own landscape and weather (lib/regions).
   const scene = REGION_SCENES[region.id];
@@ -83,7 +82,7 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className={`${styles.hero} ${paused ? styles.paused : ""}`}
+      className={styles.hero}
       aria-labelledby="hero-title"
       data-fx="off"
       data-scrub
@@ -94,13 +93,13 @@ export function Hero() {
         <div className={styles.scene} key={region.id}>
           <div className={styles.photo} data-hero-frame="">
             {film ? (
-              <HeroFilm film={film} paused={paused} rate={0.8} className={styles.photoImg} />
+              <HeroFilm film={film} rate={0.8} className={styles.photoImg} />
             ) : (
               <Image src={photo.src} alt={photo.alt} fill priority sizes="100vw" className={styles.photoImg} data-subject={photo.file} />
             )}
           </div>
           <div className={styles.shade} aria-hidden="true" />
-          <Atmosphere kind={scene.atmos} paused={paused} />
+          <Atmosphere kind={scene.atmos} />
         </div>
       ) : (
         <div className={styles.scene} aria-hidden="true">
@@ -145,11 +144,6 @@ export function Hero() {
 
       <span className={styles.cue} aria-hidden="true" />
 
-      <div className={styles.meta}>
-        <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
-          {paused ? "Play background motion" : "Pause background motion"}
-        </button>
-      </div>
     </section>
   );
 }
