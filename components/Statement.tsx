@@ -7,7 +7,6 @@ import { subjectFor } from "@/lib/subjects";
 import styles from "./Statement.module.css";
 
 interface Row {
-  label: string;
   /** The statement, with the emphasised phrase between the two plain parts. */
   before: string;
   strong: string;
@@ -18,9 +17,9 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { label: "Origin", before: "Engineered in", strong: "Australia", after: ".", line: "Every Bruder is engineered and built in Australia, and tested first on Australian tracks.", slot: "studio" },
-  { label: "Proven", before: "Tested across", strong: "six continents", after: ".", line: "Owners travel with their Bruders on six continents, far from the nearest service.", slot: "river" },
-  { label: "Trusted", before: "Trusted by the", strong: "Australian Defence Force", after: ".", line: "The same engineering, chosen for Defence use.", slot: "rockCrawl" },
+  { before: "Engineered in", strong: "Australia", after: ".", line: "Every Bruder is engineered and built in Australia, and tested first on Australian tracks.", slot: "studio" },
+  { before: "Tested across", strong: "six continents", after: ".", line: "Owners travel with their Bruders on six continents, far from the nearest service.", slot: "river" },
+  { before: "Trusted by the", strong: "Australian Defence Force", after: ".", line: "The same engineering, chosen for Defence use.", slot: "rockCrawl" },
 ];
 
 const centre = (file?: string) => {
@@ -102,11 +101,8 @@ export function Statement() {
           </span>
           <span className={styles.bars}>
             {ROWS.map((r, i) => (
-              <i key={r.label} className={i === active ? styles.barOn : i < active ? styles.barPast : ""} />
+              <i key={r.slot} className={i === active ? styles.barOn : i < active ? styles.barPast : ""} />
             ))}
-          </span>
-          <span className={styles.stageLabel} key={`l-${active}`}>
-            {ROWS[active].label}
           </span>
         </div>
       </div>
@@ -129,7 +125,7 @@ export function Statement() {
           const img = IMAGES[r.slot];
           return (
             <li
-              key={r.label}
+              key={r.slot}
               ref={(el) => {
                 rows.current[ri] = el;
               }}
@@ -143,7 +139,6 @@ export function Statement() {
               <p className={styles.meta}>
                 <span className={styles.num}>{String(ri + 1).padStart(2, "0")}</span>
                 <span className={styles.rule} aria-hidden="true" />
-                {r.label}
               </p>
               <p className={styles.text}>
                 {words(r.before, false)} {words(r.strong, true)}

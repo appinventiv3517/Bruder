@@ -109,12 +109,6 @@
   background: var(--accent);
   transform: scaleX(1);
 }
-.stageLabel {
-  margin-left: auto;
-  color: var(--text-muted);
-  font-size: var(--size-small);
-  animation: tick 500ms var(--ease) both;
-}
 
 /* The statements */
 .rows {
@@ -271,8 +265,7 @@
   .bars i::after {
     transition: none;
   }
-  .countNow,
-  .stageLabel {
+  .countNow {
     animation: none;
   }
   .word,

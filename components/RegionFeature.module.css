@@ -66,7 +66,7 @@
   color: var(--tone);
 }
 .kicker::before {
-  background: var(--tone);
+  background: var(--accent);
   transform-origin: left;
   transition: transform 1.2s var(--ease) 0.2s;
 }
@@ -116,7 +116,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: color-mix(in srgb, var(--tone) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
   transform-origin: left;
   transition: transform 1.1s var(--ease) calc(0.8s + var(--i) * 120ms);
 }
@@ -135,11 +135,6 @@
   font-size: var(--size-xs);
   color: var(--text-muted);
   line-height: 1.35;
-}
-.readNote {
-  font-size: var(--size-xs);
-  color: var(--text-subtle);
-  margin: 0;
 }
 
 /* Before the section is reached (script and motion only) the words wait. */
@@ -176,7 +171,7 @@
   content: "";
   width: 18px;
   height: 1px;
-  background: var(--tone);
+  background: var(--accent);
   flex: none;
 }
 .still {
@@ -271,9 +266,6 @@
 }
 .wrap[data-variant="panorama"] .intro > .line,
 .wrap[data-variant="panorama"] .intro > .readout,
-.wrap[data-variant="panorama"] .intro > .readNote {
-  grid-column: 2;
-}
 .wrap[data-variant="panorama"] .slit {
   aspect-ratio: auto;
   height: min(48svh, calc((100vw - 2 * var(--gutter)) / 2.35));
@@ -482,7 +474,7 @@
   content: "";
   width: 14px;
   height: 1px;
-  background: var(--tone);
+  background: var(--accent);
   flex: none;
   transform: translateY(-4px);
 }

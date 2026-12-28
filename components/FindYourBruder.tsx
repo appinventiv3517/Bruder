@@ -361,7 +361,6 @@ export function FindYourBruder() {
               );
             })}
           </ul>
-          <figcaption className={styles.lineupCap}>Representative images. One of these is likely to suit you best.</figcaption>
         </figure>
       </div>
     );

@@ -135,7 +135,7 @@ export function RangeRail({ head }: { head: ReactNode }) {
                     </h3>
                     <p className={styles.line}>{m.line}</p>
                     <p className={styles.facts}>
-                      Sleeps {m.sleeps} <span aria-hidden="true">/</span> Tare {formatMass(m.tare, region.units)} <span className="tag tag-demo">Demo</span>
+                      Sleeps {m.sleeps} <span aria-hidden="true">/</span> Tare {formatMass(m.tare, region.units)}
                     </p>
                     <span className={styles.more} aria-hidden="true">
                       Explore the {m.id}

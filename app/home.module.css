@@ -286,3 +286,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The outline button under a scroll story line. */
+.storyCta {
+  justify-self: start;
+  margin-top: var(--s3);
+}

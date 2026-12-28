@@ -184,9 +184,6 @@
     transform: translateY(18px);
   }
 }
-.hero .top > :global(.eyebrow)::before {
-  background: var(--tone, var(--accent));
-}
 @keyframes drift {
   from {
     transform: translateX(0);

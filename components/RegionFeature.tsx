@@ -256,7 +256,6 @@ export function RegionFeature() {
                   </div>
                 ))}
               </dl>
-              <p className={styles.readNote}>Typical conditions in the region, for illustration. Not a product rating.</p>
             </header>
             <div className={styles.visual}>
               <Visual scene={scene} />

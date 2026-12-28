@@ -162,6 +162,13 @@
   font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
   line-height: 1;
 }
+.prefix {
+  display: block;
+  margin-bottom: 0.5em;
+  font-family: var(--font-body);
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
 .unit {
   font-size: 0.45em;
   margin-left: 0.2em;

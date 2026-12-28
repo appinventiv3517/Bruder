@@ -14,7 +14,7 @@ export interface Chapter {
   eyebrow: string;
   title: string;
   body: ReactNode;
-  figures?: Array<{ value: number; unit: string; label: string }>;
+  figures?: Array<{ prefix?: string; value: number; unit: string; label: string }>;
 }
 
 /**
@@ -222,6 +222,7 @@ export function ScrollStory({ chapters, label }: { chapters: Chapter[]; label: s
                     <div key={f.label}>
                       <dt>{f.label}</dt>
                       <dd>
+                        {f.prefix && <span className={styles.prefix}>{f.prefix}</span>}
                         {i <= active ? <CountUp value={f.value} /> : <span>0</span>}
                         <span className={styles.unit}>{f.unit}</span>
                       </dd>

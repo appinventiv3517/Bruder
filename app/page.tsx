@@ -49,8 +49,8 @@ export default function Home() {
             title: "Stay Out Longer",
             body: <p>A lithium system and roof solar sized for weeks away from mains power, with the air conditioner and induction cooking running off-grid.</p>,
             figures: [
-              { value: 900, unit: "Ah", label: "Lithium storage" },
-              { value: 1600, unit: "W", label: "Solar" },
+              { prefix: "Up to", value: 1200, unit: "Ah", label: "Lithium storage" },
+              { prefix: "Up to", value: 2000, unit: "W", label: "Solar" },
             ],
           },
           {
@@ -66,12 +66,12 @@ export default function Home() {
             eyebrow: "Proven",
             title: "Where Roads Stop",
             body: (
-              <p>
-                Tested on the tracks that break lesser trailers.{" "}
-                <Link href="/pillars/engineering" className="btn btn-text">
+              <>
+                <p>Tested on the tracks that break lesser trailers.</p>
+                <Link href="/pillars/engineering" className={`btn btn-ghost ${styles.storyCta}`}>
                   See the engineering
                 </Link>
-              </p>
+              </>
             ),
           },
         ]}

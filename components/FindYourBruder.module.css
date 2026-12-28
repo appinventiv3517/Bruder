@@ -809,11 +809,6 @@
   color: var(--text-muted);
   font-size: var(--size-xs);
 }
-.lineupCap {
-  color: var(--text-muted);
-  font-size: var(--size-xs);
-}
-
 /* Handing over from the intro to the conversation. */
 .wrapIn {
   scroll-margin-top: calc(var(--chrome-h, var(--header-h)) + var(--s5));

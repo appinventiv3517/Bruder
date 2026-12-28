@@ -77,7 +77,7 @@ const FLAGS = [
   },
   {
     title: "Proof points",
-    body: "The brief asks for Australian Defence Force use, six continents and the 20,000 km Cape to Cape world record to be stated as facts, and quotes 1,600W of solar and a 900Ah lithium system. No sources were supplied, so they still need checking before launch. The configurator uses demo figures instead.",
+    body: "The brief asks for Australian Defence Force use, six continents and the 20,000 km Cape to Cape world record to be stated as facts, and quotes 1,600W of solar and a 900Ah lithium system. The home page now says up to 2,000W and up to 1,200Ah, as asked in review. No sources were supplied, so they still need checking before launch. The configurator uses demo figures instead.",
   },
   {
     title: "Live site data",
