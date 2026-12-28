@@ -265,10 +265,13 @@
   align-self: end;
 }
 .wrap[data-variant="panorama"] .intro > .line,
-.wrap[data-variant="panorama"] .intro > .readout,
+.wrap[data-variant="panorama"] .intro > .readout {
+  grid-column: 2;
+}
 .wrap[data-variant="panorama"] .slit {
   aspect-ratio: auto;
-  height: min(48svh, calc((100vw - 2 * var(--gutter)) / 2.35));
+  /* On a short screen the film gives way, so the words and its caption stay in view. */
+  height: min(48svh, calc(100svh - var(--chrome-h, var(--header-h)) - 23rem), calc((100vw - 2 * var(--gutter)) / 2.35));
 }
 
 /* Europe: an upright window, frosted at its edge, on a snow road. */
@@ -436,6 +439,14 @@
 }
 .frame:nth-child(2) {
   translate: 0 clamp(2rem, 6vw, 5rem);
+}
+/* Australia: the two photographs share one top edge. */
+.wrap[data-variant="panorama"] .frames {
+  align-items: start;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.wrap[data-variant="panorama"] .frame:nth-child(2) {
+  translate: none;
 }
 .inner {
   display: grid;
