@@ -317,9 +317,6 @@
   margin: 0;
   translate: 0 calc((1 - min(1, var(--p, 1) * 1.8)) * (40px + var(--i) * 70px));
 }
-.panel:nth-child(2) {
-  margin-top: clamp(1.5rem, 6svh, 4rem);
-}
 .panelPic {
   position: relative;
   aspect-ratio: 3 / 5;
@@ -342,6 +339,9 @@
   max-height: 72svh;
   margin-inline: auto;
   overflow: hidden;
+  /* Not quite opaque: Chrome otherwise treats the film's square as solid and
+     leaves dark corners outside the disc. */
+  opacity: 0.999;
   /* Opens from a low sun to the full disc, never past it. */
   clip-path: circle(calc(24% + min(1, var(--p, 1) * 2) * 26%) at 50% 50%);
   box-shadow: 0 0 140px -10px color-mix(in srgb, var(--tone) 55%, transparent);
@@ -424,7 +424,8 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: clamp(1rem, 3vw, 2.5rem);
-  align-items: end;
+  /* The two photographs share one top edge. */
+  align-items: start;
 }
 .frame {
   margin: 0;
@@ -437,16 +438,9 @@
 .frame:first-child .framePic {
   aspect-ratio: 16 / 10;
 }
-.frame:nth-child(2) {
-  translate: 0 clamp(2rem, 6vw, 5rem);
-}
-/* Australia: the two photographs share one top edge. */
+/* Australia: the film above runs full width, so the photographs need more air. */
 .wrap[data-variant="panorama"] .frames {
-  align-items: start;
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
-}
-.wrap[data-variant="panorama"] .frame:nth-child(2) {
-  translate: none;
 }
 .inner {
   display: grid;
@@ -604,9 +598,6 @@
   .frames,
   .inner {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .frame:nth-child(2) {
-    translate: none;
   }
   .globe {
     left: auto;
