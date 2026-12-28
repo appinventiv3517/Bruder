@@ -5,7 +5,7 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.6fr) minmax(0, 0.95fr) minmax(0, 2.3fr);
   gap: var(--s6);
 }
 .brand {
@@ -14,9 +14,21 @@
   align-content: start;
   max-width: 36ch;
 }
-.small {
-  font-size: var(--size-small);
+.grid .social {
+  display: flex;
+  gap: var(--s2);
+  margin-left: -12px;
+}
+.grid .social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   color: var(--text-muted);
+  transition: color 0.3s linear;
+}
+.grid .social a:hover {
+  color: var(--text);
 }
 .h {
   font-size: 0.9375rem;
@@ -41,7 +53,54 @@
   text-decoration-color: var(--accent);
   text-underline-offset: 4px;
 }
+/* Offices: Australia in one column, the United States and Europe in the next. */
+.offices {
+  font-style: normal;
+  columns: 2;
+  column-gap: var(--s6);
+}
+.country {
+  break-inside: avoid;
+}
+.country:nth-child(2) {
+  break-before: column;
+}
+.country + .country + .country {
+  margin-top: var(--s5);
+}
+.office {
+  display: grid;
+  gap: 0.35rem;
+}
+.office + .office {
+  margin-top: var(--s4);
+}
+.place {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+.row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: var(--s3);
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.row > svg {
+  margin-top: 0.25em;
+}
+.grid .row a {
+  padding-block: 0;
+  justify-self: start;
+}
 .legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s2) var(--s5);
   margin-top: var(--s7);
   padding-block: var(--s5) var(--s6);
   border-top: 1px solid var(--line);
@@ -52,7 +111,30 @@
   .grid {
     grid-template-columns: 1fr 1fr;
   }
-  .brand {
+  .brand,
+  .offices {
     grid-column: 1 / -1;
+  }
+}
+.legal p {
+  margin: 0;
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .offices {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .offices {
+    columns: 1;
+  }
+  .country:nth-child(2) {
+    break-before: auto;
+  }
+  .country + .country {
+    margin-top: var(--s5);
   }
 }

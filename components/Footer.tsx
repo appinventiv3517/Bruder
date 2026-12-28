@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PILLARS } from "@/lib/nav";
-import { MODELS } from "@/lib/data";
+import { OFFICES, SOCIAL } from "@/lib/contact";
+import { Facebook, Instagram, Phone, Pin, Twitter } from "./Icons";
 import { Logo } from "./Logo";
 import styles from "./Footer.module.css";
 
@@ -9,11 +10,24 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div className={styles.brand}>
-          <Logo />
-          <p className={styles.small}>
-            UI prototype for the Bruder RV website revamp. All figures, vehicles, prices and rules are demo data. This is not
-            bruderrv.com.
-          </p>
+          <Logo height={56} />
+          <ul className={styles.social} aria-label="Social media">
+            <li>
+              <a href={SOCIAL.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+                <Instagram />
+              </a>
+            </li>
+            <li>
+              <a href={SOCIAL.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
+                <Facebook />
+              </a>
+            </li>
+            <li>
+              <a href={SOCIAL.twitter} target="_blank" rel="noreferrer" aria-label="X, formerly Twitter">
+                <Twitter />
+              </a>
+            </li>
+          </ul>
         </div>
         <nav aria-label="Pillars">
           <h2 className={styles.h}>Explore</h2>
@@ -23,19 +37,6 @@ export function Footer() {
                 <Link href={`/pillars/${p.slug}`}>{p.label}</Link>
               </li>
             ))}
-          </ul>
-        </nav>
-        <nav aria-label="Models">
-          <h2 className={styles.h}>Models</h2>
-          <ul>
-            {MODELS.map((m) => (
-              <li key={m.id}>
-                <Link href={`/models/${m.slug}`}>{m.id}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/models#compare">Compare models</Link>
-            </li>
           </ul>
         </nav>
         <nav aria-label="Next steps">
@@ -58,9 +59,35 @@ export function Footer() {
             </li>
           </ul>
         </nav>
+        <address className={styles.offices}>
+          {OFFICES.map((c) => (
+            <div key={c.country} className={styles.country}>
+              <h2 className={styles.h}>{c.country}</h2>
+              {c.offices.map((o, i) => (
+                <div key={o.name ?? i} className={styles.office}>
+                  {o.name && <h3 className={styles.place}>{o.name}</h3>}
+                  {o.address && (
+                    <p className={styles.row}>
+                      <Pin />
+                      <span>{o.address}</span>
+                    </p>
+                  )}
+                  {o.phones?.map((t) => (
+                    <p key={t.tel} className={styles.row}>
+                      <Phone />
+                      <a href={`tel:${t.tel}`}>{t.label}</a>
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </address>
       </div>
       <div className={`container ${styles.legal}`}>
-        <p>Prototype build, 4 Dec 2026. Tow results are provisional and are not a safety or legal certification.</p>
+        <p>&copy; 2026 Bruder RV. All rights reserved.</p>
+        <p>Terms &amp; Conditions</p>
+        <p>Privacy Policy</p>
       </div>
     </footer>
   );

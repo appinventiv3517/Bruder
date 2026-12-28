@@ -89,3 +89,45 @@ export function Globe({ size = 16 }: P) {
     </svg>
   );
 }
+
+export function Instagram({ size = 20 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function Facebook({ size = 20 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M13.6 21.5v-8.6h2.9l.45-3.4H13.6V7.35c0-1 .28-1.65 1.7-1.65h1.8V2.65a24 24 0 00-2.6-.15c-2.6 0-4.4 1.6-4.4 4.5v2.5H7.2v3.4h2.9v8.6z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function Twitter({ size = 20 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M17.7 3h3.2l-7 8 8.2 10h-6.4l-5-6.1L5 21H1.8l7.5-8.6L1.4 3H8l4.5 5.6zm-1.1 16.1h1.8L7 4.8H5.1z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function Phone({ size = 16 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6.6 2.5l3.2 1 1.2 4.6-2.3 2a13 13 0 005.2 5.2l2-2.3 4.6 1.2 1 3.2-2 3.6c-9 .6-16.6-7-16.5-16.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function Pin({ size = 16 }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2a7.5 7.5 0 00-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0012 2zm0 10.2a2.8 2.8 0 110-5.6 2.8 2.8 0 010 5.6z" fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
