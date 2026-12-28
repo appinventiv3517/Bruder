@@ -293,6 +293,7 @@ export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | 
     const focus = opts.focus ?? [0.5, 0.5];
     let raf = 0;
     let last = "";
+    const header = document.querySelector<HTMLElement>("[data-header-bar]")?.parentElement ?? null;
 
     const solve = () => {
       const frameEl = section.querySelector<HTMLElement>("[data-hero-frame]");
@@ -302,9 +303,9 @@ export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | 
 
       section.style.removeProperty("--stack-h");
       section.style.removeProperty("--stack-top");
-      // The site header sits over the top of the hero: anything under it is out of view.
-      const bar = document.querySelector<HTMLElement>("[data-header-bar]");
-      const under = bar ? Math.max(0, bar.getBoundingClientRect().bottom - section.getBoundingClientRect().top) : 0;
+      // The site header, with any bar under it, sits over the top of the hero:
+      // anything under it is out of view. Measured as at the top of the page.
+      const under = header ? Math.max(0, header.getBoundingClientRect().bottom - (section.getBoundingClientRect().top + window.scrollY)) : 0;
       outer: for (const size of SIZES) {
         section.style.setProperty("--hero-k", String(size));
         for (const l of layouts) {
@@ -369,10 +370,14 @@ export function useClearHero(ref: RefObject<HTMLElement | null>, file: string | 
     window.addEventListener("resize", onResize);
     const mo = new MutationObserver(schedule);
     mo.observe(section, { characterData: true, childList: true, subtree: true });
+    // The region notice or the subscribe bar opening or closing moves the text.
+    const ro = header && "ResizeObserver" in window ? new ResizeObserver(schedule) : null;
+    if (header) ro?.observe(header);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       mo.disconnect();
+      ro?.disconnect();
       delete document.documentElement.dataset.heroUnder;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

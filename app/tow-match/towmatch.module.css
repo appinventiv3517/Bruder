@@ -2,7 +2,7 @@
   padding-bottom: var(--s9);
 }
 .hero {
-  padding: calc(var(--header-h) + clamp(3rem, 7vw, 6rem)) 0 clamp(2.5rem, 5vw, 4rem);
+  padding: calc(var(--chrome-h, var(--header-h)) + clamp(3rem, 7vw, 6rem)) 0 clamp(2.5rem, 5vw, 4rem);
   position: relative;
   isolation: isolate;
   overflow: hidden;

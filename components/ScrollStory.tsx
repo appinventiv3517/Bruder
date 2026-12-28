@@ -92,12 +92,14 @@ export function ScrollStory({ chapters, label }: { chapters: Chapter[]; label: s
   useLayoutEffect(() => {
     const st = stage.current;
     if (!st) return;
+    const chrome = document.querySelector<HTMLElement>("[data-header-bar]")?.parentElement;
     const solve = () => {
       const W = st.offsetWidth;
       const H = st.offsetHeight;
       const css = getComputedStyle(st);
       const gutter = parseFloat(css.getPropertyValue("--gutter")) || 24;
-      const header = parseFloat(css.getPropertyValue("--header-h")) || 72;
+      // The header with any bar under it, such as the region notice.
+      const header = chrome?.offsetHeight ?? 72;
       const narrow = W < 900 || W <= H;
       const railBox = rail.current?.getBoundingClientRect();
       const next = chapters.map((c, i): Plan => {
@@ -149,7 +151,13 @@ export function ScrollStory({ chapters, label }: { chapters: Chapter[]; label: s
       solve();
     };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    // The region notice or the subscribe bar opening or closing.
+    const ro = chrome && "ResizeObserver" in window ? new ResizeObserver(solve) : null;
+    if (chrome) ro?.observe(chrome);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapters.length]);
 

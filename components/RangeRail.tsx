@@ -90,12 +90,16 @@ export function RangeRail({ head }: { head: ReactNode }) {
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
+    // The row also changes size when a bar under the header opens or closes.
+    const ro = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
+    ro?.observe(tr);
     wide.addEventListener("change", measure);
     still.addEventListener("change", measure);
     tr.addEventListener("focusin", onFocus);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
+      ro?.disconnect();
       wide.removeEventListener("change", measure);
       still.removeEventListener("change", measure);
       tr.removeEventListener("focusin", onFocus);

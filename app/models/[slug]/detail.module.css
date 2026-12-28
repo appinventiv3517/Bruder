@@ -435,7 +435,7 @@
   align-items: start;
 }
 .cine[data-y="top"] .cineText {
-  padding-top: calc(var(--header-h) + var(--s6));
+  padding-top: calc(var(--chrome-h, var(--header-h)) + var(--s6));
 }
 .cine[data-y="top"] .cineShade {
   background: linear-gradient(180deg, var(--canvas) 0%, rgba(11, 11, 11, 0.55) 34%, rgba(11, 11, 11, 0) 62%),
@@ -446,7 +446,7 @@
   align-items: center;
 }
 .cine[data-y="middle"] .cineText {
-  padding-block: var(--header-h) 0;
+  padding-block: var(--chrome-h, var(--header-h)) 0;
 }
 
 /* Last resort, one screen: the photograph across the top, the heading below it. */

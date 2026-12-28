@@ -198,7 +198,7 @@
     right: var(--gutter);
     top: auto;
     bottom: auto;
-    top: calc(var(--header-h) + var(--s4));
+    top: calc(var(--chrome-h, var(--header-h)) + var(--s4));
     transform: none;
     grid-auto-flow: column;
   }

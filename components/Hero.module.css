@@ -194,7 +194,8 @@
 }
 
 .content {
-  padding-block: calc(var(--header-h) + clamp(1.5rem, 5vh, 3.5rem)) clamp(5.5rem, 10vh, 8rem);
+  /* --chrome-h is the header with any bar under it, such as the region notice. */
+  padding-block: calc(var(--chrome-h, var(--header-h)) + clamp(1.5rem, 5vh, 3.5rem)) clamp(5.5rem, 10vh, 8rem);
   display: grid;
   grid-template-rows: auto 1fr auto;
   position: relative;
