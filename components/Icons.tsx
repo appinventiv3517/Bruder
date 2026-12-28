@@ -108,10 +108,10 @@ export function Facebook({ size = 20 }: P) {
   );
 }
 
-export function Twitter({ size = 20 }: P) {
+export function YouTube({ size = 20 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M17.7 3h3.2l-7 8 8.2 10h-6.4l-5-6.1L5 21H1.8l7.5-8.6L1.4 3H8l4.5 5.6zm-1.1 16.1h1.8L7 4.8H5.1z" fill="currentColor" />
+      <path d="M5 4.5h14a4 4 0 014 4v7a4 4 0 01-4 4H5a4 4 0 01-4-4v-7a4 4 0 014-4zM9.7 8.2v7.6l6.5-3.8z" fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }

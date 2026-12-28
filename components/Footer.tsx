@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PILLARS } from "@/lib/nav";
 import { OFFICES, SOCIAL } from "@/lib/contact";
-import { Facebook, Instagram, Phone, Pin, Twitter } from "./Icons";
+import { Facebook, Instagram, Phone, Pin, YouTube } from "./Icons";
 import { Logo } from "./Logo";
 import styles from "./Footer.module.css";
 
@@ -23,8 +23,8 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a href={SOCIAL.twitter} target="_blank" rel="noreferrer" aria-label="X, formerly Twitter">
-                <Twitter />
+              <a href={SOCIAL.youtube} target="_blank" rel="noreferrer" aria-label="YouTube">
+                <YouTube />
               </a>
             </li>
           </ul>

@@ -36,5 +36,5 @@ export const OFFICES: Array<{ country: string; offices: Office[] }> = [
 export const SOCIAL = {
   instagram: "https://www.instagram.com/",
   facebook: "https://www.facebook.com/",
-  twitter: "https://x.com/",
+  youtube: "https://www.youtube.com/",
 };

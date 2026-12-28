@@ -94,7 +94,7 @@ const MISSING = [
   "Option list, compatibility rules and availability by model and region.",
   "Tow vehicle database and its licence, by market.",
   "The tow check method and thresholds, supplied and approved by Bruder engineering.",
-  "Addresses of the Bruder Instagram, Facebook and X profiles, and the Terms & Conditions and Privacy Policy pages. The footer icons open each network's home page for now, and the two policies are text only.",
+  "Addresses of the Bruder Instagram, Facebook and YouTube profiles, and the Terms & Conditions and Privacy Policy pages. The footer icons open each network's home page for now, and the two policies are text only.",
   "Warranty, service, privacy and on-road cost wording for each region.",
   "A recorded soundtrack, if wanted. The sound button plays an original ambient score generated in the browser, off until the visitor turns it on.",
 ];
