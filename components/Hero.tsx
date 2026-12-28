@@ -146,9 +146,6 @@ export function Hero() {
       <span className={styles.cue} aria-hidden="true" />
 
       <div className={styles.meta}>
-        <span className={styles.credit}>
-          <span className={styles.tag}>{region.label}</span> {film ? scene.heroFilmTag : photo.src ? scene.heroTag : "Placeholder scene. Hero photograph pending"}
-        </span>
         <button type="button" className={styles.pause} onClick={() => setPaused(!paused)} aria-pressed={paused}>
           {paused ? "Play background motion" : "Pause background motion"}
         </button>

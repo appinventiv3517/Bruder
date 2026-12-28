@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DATA_DATE, DATA_SOURCE, formatMass } from "@/lib/data";
+import { formatMass } from "@/lib/data";
 import { TOW_LABELS, towCheck } from "@/lib/build";
 import { StateIcon } from "@/components/Icons";
 import { useRegion } from "@/components/RegionProvider";
@@ -143,7 +143,7 @@ export function TowPanel({
         </button>
       )}
       <p className="source">
-        Source: {DATA_SOURCE}, {DATA_DATE}. Margins under 10 per cent of a limit are marked for a check (demo threshold).
+        Margins under 10 per cent of a limit are marked for a check (demo threshold).
       </p>
       {!compact && (
         <p className={styles.disclaimer}>

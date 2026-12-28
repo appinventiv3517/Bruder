@@ -310,7 +310,7 @@ export function EnquiryForm() {
         <h2 ref={doneRef} tabIndex={-1}>
           Thank You, {v.name.trim().split(" ")[0]}
         </h2>
-        <p className="lede">{intent?.next(route)} Reply times are still to be confirmed by Bruder.</p>
+        <p className="lede">{intent?.next(route)}</p>
         <p className={styles.protoNote}>
           Scored <strong>{lead.tier}</strong>, routed to the {lead.routedTo} on the {lead.track.toLowerCase()} track. Demo scoring.
         </p>

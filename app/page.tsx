@@ -22,15 +22,11 @@ export default function Home() {
       <section className={styles.statement} aria-label="Proof">
         <div className="container">
           <Statement />
-          <p className={styles.statementNote}>
-            <span className="tag tag-verify">Claims to verify</span> Each statement needs a source before launch: Defence scope and dates, and the continents covered.
-          </p>
         </div>
       </section>
 
       <ScrollStory
         label="The machine"
-        note="EXP-10 from the Bruder asset library. Figures from the brief, to verify."
         chapters={[
           {
             image: "studio",
@@ -45,7 +41,6 @@ export default function Home() {
             eyebrow: "Suspension",
             title: "Proven In Service",
             body: <p>Independent suspension built for corrugations, rock steps and loaded travel over thousands of kilometres. The same approach is trusted in Defence use.</p>,
-            verify: true,
           },
           {
             image: "studio",
@@ -57,7 +52,6 @@ export default function Home() {
               { value: 900, unit: "Ah", label: "Lithium storage" },
               { value: 1600, unit: "W", label: "Solar" },
             ],
-            verify: true,
           },
           {
             image: "interior",
@@ -177,9 +171,8 @@ export default function Home() {
         </div>
       </section>
 
-      <MoodBlock id="world-title" wide="hero" film="forest" life="lifestyle" macro="leather" eyebrow="The World" title="Cape To Cape" caption="Bruder asset library. Film from the EXP-8 Stealth banner.">
+      <MoodBlock id="world-title" wide="hero" film="forest" life="lifestyle" macro="leather" eyebrow="The World" title="Cape To Cape">
         <p>A 20,000 km world-record expedition from one cape to another, made into a feature film. Follow the route, the people and the machine as it happens.</p>
-        <span className="tag tag-verify">Route, record and dates to verify</span>
         <div className={styles.inlineCapture}>
           <CaptureForm id="journey" inline />
         </div>
@@ -187,7 +180,7 @@ export default function Home() {
 
       <RegionFeature />
 
-      <MoodBlock id="own-title" flip wide="grassDusk" film="interior" life="bedroom" macro="emboss" eyebrow="Ownership" title="Owned For The Long Term" caption="Bruder asset library. Interior film from the ADX-21 footage.">
+      <MoodBlock id="own-title" flip wide="grassDusk" film="interior" life="bedroom" macro="emboss" eyebrow="Ownership" title="Owned For The Long Term">
         <p>A walk-through of every system at handover, servicing in your region and a pre-owned programme that shows what a Bruder is still worth years later.</p>
         <div className={styles.row}>
           <CaptureButton id="tour" className="btn" label="Book a tour" />
@@ -205,7 +198,7 @@ export default function Home() {
               Belong Before You Buy
             </h2>
             <p className="lede">
-              More than a million people follow where Bruders go. Join them for owner journeys, new builds and invitations to events. <span className="tag tag-verify">Audience figure to verify</span>
+              More than a million people follow where Bruders go. Join them for owner journeys, new builds and invitations to events.
             </p>
           </div>
           <CaptureForm id="community" inline />

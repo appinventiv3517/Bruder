@@ -35,7 +35,6 @@ export function Media({ slot, kind = "lifestyle", ratio = "16 / 9", priority, cl
         <span className={styles.caption} aria-hidden="true">
           <span className={styles.kicker}>Image placeholder</span>
           <span>{label ?? img.alt}</span>
-          <span className={styles.src}>{img.source}</span>
         </span>
       )}
     </div>

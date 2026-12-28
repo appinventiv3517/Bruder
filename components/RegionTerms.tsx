@@ -26,7 +26,6 @@ export function RegionTerms() {
           </div>
         ))}
       </dl>
-      <p className="source">Definitions are draft and need review by Bruder engineering for each market.</p>
     </div>
   );
 }

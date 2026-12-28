@@ -67,7 +67,6 @@ function SectionView({ s, i }: { s: Section; i: number }) {
                 </span>
                 <h3>{b.title}</h3>
                 <p>{b.body}</p>
-                {b.verify && <span className="tag tag-verify">To be supplied</span>}
               </li>
             ))}
           </ol>
@@ -79,7 +78,6 @@ function SectionView({ s, i }: { s: Section; i: number }) {
                 {b.image && <Media slot={b.image} kind={s.kind} ratio={s.kind === "engineering" ? "4 / 3" : "3 / 2"} compact sizes="(max-width: 760px) 100vw, 33vw" />}
                 <h3>{b.title}</h3>
                 <p>{b.body}</p>
-                {b.verify && <span className="tag tag-verify">Copy to verify</span>}
               </li>
             ))}
           </ul>

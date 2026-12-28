@@ -203,7 +203,6 @@ export function TowMatch() {
             </div>
           ))}
         </div>
-        <p className="source">Answer-shaped copy for search and AI answers. Draft, for Bruder review.</p>
       </section>
     </div>
   );

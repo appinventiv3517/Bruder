@@ -14,15 +14,6 @@
   padding-block: clamp(5rem, 12vw, 10rem);
   overflow-x: clip;
 }
-.statementNote {
-  margin-top: var(--s6);
-  font-size: var(--size-small);
-  color: var(--text-subtle);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s3);
-  align-items: center;
-}
 
 /* Range */
 .range {

@@ -85,12 +85,8 @@ export interface RegionScene {
   /** IMAGES key for the full-screen hero. */
   hero: string;
   heroFocus: [number, number];
-  /** One line under the hero photograph: what it shows. */
-  heroTag: string;
   /** A background film for the hero, from CLIPS in lib/assets. The photograph is its fallback. */
   heroFilm?: "auHero" | "uaeHero" | "naHero" | "globalHero";
-  /** Credit line while the film plays. */
-  heroFilmTag?: string;
   /** Weather drawn over the hero and the region section. */
   atmos: Atmos;
   tone: { accent: string; ground: string };
@@ -99,22 +95,18 @@ export interface RegionScene {
   title: string;
   line: string;
   /** Conditions in the region. Illustrative, never a product rating. */
-  readout: Array<{ value: string; label: string; verify?: boolean }>;
+  readout: Array<{ value: string; label: string }>;
   film?: "au" | "eu" | "uae" | "global";
   filmCaption?: string;
   /** IMAGES keys shown as the scene's stills (the triptych, or the frames row). */
   frames: Array<{ image: string; caption: string }>;
-  /** Claims in this scene that need a source before launch. */
-  verify: string;
 }
 
 export const REGION_SCENES: Record<RegionId, RegionScene> = {
   au: {
     hero: "auRedDusk",
     heroFocus: [0.45, 0.48],
-    heroTag: "ADX-21 at dusk, outback Australia",
     heroFilm: "auHero",
-    heroFilmTag: "ADX-21 at sunset, outback Australia",
     atmos: "dust",
     tone: { accent: "#e98a5b", ground: "#160b07" },
     variant: "panorama",
@@ -127,17 +119,15 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
       { value: "Remote", label: "Long stretches without service" },
     ],
     film: "au",
-    filmCaption: "Bruder film. Red sand at dusk",
+    filmCaption: "Red sand at dusk",
     frames: [
       { image: "auDustTrail", caption: "ADX-21 trailing dust at last light" },
       { image: "auSpinifex", caption: "ADX-21 on a red track through spinifex" },
     ],
-    verify: "That every Bruder is tested first on Australian tracks.",
   },
   eu: {
     hero: "euSnowRidge",
     heroFocus: [0.5, 0.55],
-    heroTag: "EXP-8 below the snow line. Location to confirm",
     atmos: "snow",
     tone: { accent: "#b9dcf2", ground: "#080e13" },
     variant: "window",
@@ -146,21 +136,19 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
     line: "European owners travel through winter as well as summer. Here the EXP-8 takes a snow road between frosted pines. Cold-weather specification is agreed with a European specialist.",
     readout: [
       { value: "−15°C", label: "Alpine winter nights" },
-      { value: "Chains", label: "Carried on many passes in winter", verify: true },
+      { value: "Chains", label: "Carried on many passes in winter" },
       { value: "Borders", label: "Registration and limits vary by country" },
     ],
     film: "eu",
-    filmCaption: "EXP-8 on a snow road. Owner film",
+    filmCaption: "EXP-8 on a snow road",
     frames: [
       { image: "euSnowPines", caption: "EXP-8 on a forest road in winter" },
       { image: "euSnowCreek", caption: "EXP-8 above a snowmelt river" },
     ],
-    verify: "Winter chain rules by country, and the EXP-8 cold-weather specification.",
   },
   na: {
     hero: "naCanyon",
     heroFocus: [0.5, 0.62],
-    heroTag: "EXP-7 in Utah canyon country",
     atmos: "motes",
     tone: { accent: "#eaa77c", ground: "#140c0a" },
     variant: "triptych",
@@ -177,14 +165,11 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
       { image: "naCanyon", caption: "EXP-7 under a storm sky, Utah" },
       { image: "naMesa", caption: "EXP-7 and pickup on the desert floor, Utah" },
     ],
-    verify: "Export specification and compliance for the United States and Canada.",
   },
   uae: {
     hero: "uaeRedDunes",
     heroFocus: [0.55, 0.5],
-    heroTag: "Cresting a dune. Photographed in Australia",
     heroFilm: "uaeHero",
-    heroFilmTag: "Crossing a salt pan. Filmed in Australia",
     atmos: "sand",
     tone: { accent: "#ecc277", ground: "#151007" },
     variant: "aperture",
@@ -197,19 +182,16 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
       { value: "One advisor", label: "From first call to handover" },
     ],
     film: "uae",
-    filmCaption: "A desert ridge at dusk. Filmed in Africa",
+    filmCaption: "A desert ridge at dusk",
     frames: [
-      { image: "uaeDuneClimb", caption: "Descending a dune. Photographed in Australia" },
+      { image: "uaeDuneClimb", caption: "Descending a dune" },
       { image: "uaeDuskSand", caption: "On the sand at sunset" },
     ],
-    verify: "Desert specification for sand and heat, to confirm with Bruder engineering.",
   },
   global: {
     hero: "globalStorm",
     heroFocus: [0.55, 0.5],
-    heroTag: "EXP-7 on the coast at sunset",
     heroFilm: "globalHero",
-    heroFilmTag: "ADX-21 below coloured sand cliffs. Filmed in Australia",
     atmos: "spray",
     tone: { accent: "#8fd0cc", ground: "#071113" },
     variant: "horizon",
@@ -217,17 +199,16 @@ export const REGION_SCENES: Record<RegionId, RegionScene> = {
     title: "Six Continents And Counting",
     line: "Bruders travel a long way from where they are built. Tell us where you are going and we will tell you what it takes to deliver one there.",
     readout: [
-      { value: "6", label: "Continents with Bruder owners", verify: true },
+      { value: "6", label: "Continents with Bruder owners" },
       { value: "Any route", label: "Delivery assessed case by case" },
       { value: "Your climate", label: "Specification agreed per destination" },
     ],
     film: "global",
-    filmCaption: "Bruder film. A beach at sunset",
+    filmCaption: "A beach at sunset",
     frames: [
       { image: "globalCoast", caption: "EXP-8 above a glacial coastline" },
       { image: "globalSplash", caption: "Crossing a river mouth" },
     ],
-    verify: "The continents where Bruder owners travel.",
   },
 };
 

@@ -250,7 +250,7 @@ export function Reserve() {
                 <Panel key="pay" title="Reserve" headRef={headRef} lead="Read the terms, choose how to pay, and your slot is held.">
                   <section className={styles.terms} aria-labelledby="terms-title">
                     <h3 id="terms-title" className={styles.subTitle}>
-                      Reservation terms <span className="tag tag-verify">Copy to verify</span>
+                      Reservation terms
                     </h3>
                     <ul>
                       {TERMS.map((t, i) => (
@@ -523,7 +523,6 @@ function Confirmation({ build, done, flagged, name, headRef }: { build: Build; d
             </span>
           ))}
         </strong>
-        <span className="tag tag-verify">Placeholder</span>
       </div>
 
       <div className={styles.facts}>

@@ -90,15 +90,6 @@
   width: 32px !important;
   background: var(--accent) !important;
 }
-.note {
-  position: absolute;
-  right: var(--gutter);
-  bottom: var(--s5);
-  font-size: var(--size-xs);
-  color: var(--text-subtle);
-  max-width: 40ch;
-  text-align: right;
-}
 
 /* Scroll distance only: one spacer per chapter. */
 .panels {
@@ -203,9 +194,6 @@
     top: calc(var(--header-h) + var(--s4));
     transform: none;
     grid-auto-flow: column;
-  }
-  .note {
-    display: none;
   }
 }
 

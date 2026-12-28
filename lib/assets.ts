@@ -174,7 +174,7 @@ export const IMAGES: Record<string, ImageSlot> = {
   globalSplash: { ...rpic("global-river-splash"), alt: "Tow vehicle and Bruder splashing through a river mouth", source: L, tone: "river" },
 
   // Option and detail imagery
-  finish: { ...lpic("bruder-emboss"), alt: "Textured exterior finish with the embossed BRUDER name", source: L, tone: "macro", note: "Finish samples to be supplied" },
+  finish: { ...lpic("bruder-emboss"), alt: "Textured exterior finish with the embossed BRUDER name", source: L, tone: "macro" },
   chassis: { ...lpic("rock-crawl"), alt: "Tow vehicle and Bruder climbing a narrow rock gully", source: L, tone: "macro" },
   power: { ...lpic("roof-detail"), alt: "Roof solar panels and awning on a Bruder", source: L, tone: "macro" },
   macroDetail: { ...lpic("suspension"), alt: "Twin shock absorbers and air bag above a Bruder wheel", source: L, tone: "macro" },

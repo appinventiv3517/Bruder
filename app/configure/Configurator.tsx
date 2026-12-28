@@ -405,7 +405,7 @@ export function Configurator() {
                 Your colour
               </span>
             )}
-            <span className={styles.visualCap}>{VISUALS[active].caption}. Bruder asset library, not the selected specification</span>
+            <span className={styles.visualCap}>{VISUALS[active].caption}. Representative image</span>
             <span className={styles.visualMass}>
               Estimated build tare <strong>{formatMass(t.buildTare, region.units)}</strong> <span className="tag tag-demo">Demo</span>
             </span>

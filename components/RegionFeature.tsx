@@ -252,7 +252,6 @@ export function RegionFeature() {
                     <dt>{r.label}</dt>
                     <dd>
                       {r.value}
-                      {r.verify && <span className={styles.flag}>to verify</span>}
                     </dd>
                   </div>
                 ))}
@@ -308,15 +307,12 @@ export function RegionFeature() {
                         {img.src && <Image src={img.src} alt="" fill sizes="(max-width: 760px) 50vw, 18vw" className={styles.stillImg} />}
                       </span>
                       <span className={styles.leadName}>{id}</span>
-                      <span className={styles.leadNote}>{img.note ?? "Photographed as this model"}</span>
+                      {img.note && <span className={styles.leadNote}>{img.note}</span>}
                     </Link>
                   </li>
                 );
               })}
             </ul>
-            <p className="source">
-              <span className="tag tag-verify">To verify</span> {scene.verify} Shows, dealers and terms are placeholders for Bruder to confirm.
-            </p>
           </div>
         </div>
       </div>

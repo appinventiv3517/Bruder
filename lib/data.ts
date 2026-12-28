@@ -8,8 +8,6 @@
  * Replace this module with data supplied and approved by Bruder engineering.
  */
 
-export const DATA_SOURCE = "Demo dataset";
-export const DATA_DATE = "4 Dec 2026";
 
 export type ModelId = "ADX-21" | "ADX-18" | "EXP-10" | "EXP-8" | "EXP-7" | "EXP-4";
 export type Family = "ADX" | "EXP";

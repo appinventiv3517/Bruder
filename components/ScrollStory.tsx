@@ -15,7 +15,6 @@ export interface Chapter {
   title: string;
   body: ReactNode;
   figures?: Array<{ value: number; unit: string; label: string }>;
-  verify?: boolean;
 }
 
 /**
@@ -46,7 +45,7 @@ const overlaps = (a: Rect, b: Rect) => a.l < b.r && a.r > b.l && a.t < b.b && a.
  * Chapters that share an image keep one picture, so the camera travels across
  * it rather than cutting. Figures count up only once their chapter is reached.
  */
-export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; label: string; note?: string }) {
+export function ScrollStory({ chapters, label }: { chapters: Chapter[]; label: string }) {
   const [active, setActive] = useState(0);
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const panels = useRef<Array<HTMLDivElement | null>>([]);
@@ -54,7 +53,6 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLOListElement>(null);
-  const noteRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const els = panels.current.filter(Boolean) as HTMLDivElement[];
@@ -102,7 +100,6 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
       const header = parseFloat(css.getPropertyValue("--header-h")) || 72;
       const narrow = W < 900 || W <= H;
       const railBox = rail.current?.getBoundingClientRect();
-      const noteH = noteRef.current && noteRef.current.offsetParent ? noteRef.current.offsetHeight + 32 : 0;
       const next = chapters.map((c, i): Plan => {
         const card = cards.current[i];
         const cw = card?.offsetWidth ?? 0;
@@ -139,7 +136,7 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
         const railW = 72;
         const l = side === "start" ? t.r + gap - PAD : gutter + railW;
         const r = side === "start" ? W - gutter - railW : t.l - gap + PAD;
-        return frame(c.image, side, { l, t: header + 16, w: Math.max(200, r - l), h: H - header - 16 - Math.max(noteH, 24) }, zoom, sub);
+        return frame(c.image, side, { l, t: header + 16, w: Math.max(200, r - l), h: H - header - 16 - 24 }, zoom, sub);
       });
       setPlans(next);
     };
@@ -202,11 +199,6 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
             </li>
           ))}
         </ol>
-        {note && (
-          <p ref={noteRef} className={styles.note}>
-            {note}
-          </p>
-        )}
 
         {/* The chapters' text, held still in its own area while the reader scrolls. */}
         <div className={styles.cards}>
@@ -237,7 +229,6 @@ export function ScrollStory({ chapters, label, note }: { chapters: Chapter[]; la
                   ))}
                 </dl>
               )}
-              {c.verify && <span className="tag tag-verify">Claim to verify</span>}
             </div>
           ))}
         </div>

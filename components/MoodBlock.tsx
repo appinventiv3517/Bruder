@@ -18,7 +18,6 @@ interface Props {
   children: ReactNode;
   flip?: boolean;
   id?: string;
-  caption?: string;
   /** A film for the landscape layer, in place of the photograph. */
   film?: keyof typeof CLIPS;
 }
@@ -28,7 +27,7 @@ interface Props {
  * off the grid and moving at different rates, with the text breaking into
  * the landscape.
  */
-export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, id, caption, film }: Props) {
+export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, id, film }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -76,7 +75,6 @@ export function MoodBlock({ wide, life, macro, eyebrow, title, children, flip, i
           {title}
         </h2>
         <div className={styles.body}>{children}</div>
-        {caption && <p className="source">{caption}</p>}
       </div>
     </section>
   );

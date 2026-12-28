@@ -42,7 +42,7 @@ const QUESTIONS = [
   },
   {
     title: "Proof claims",
-    body: "The home page states the Defence, six continents, 20,000 km record and million-strong community claims from the brief, each marked to verify. Sources and approved wording are needed before launch.",
+    body: "The home page states the Defence, six continents, 20,000 km record and million-strong community claims from the brief. The site shows them without a marker, so sources and approved wording are needed before launch. The same applies to the regional claims: testing on Australian tracks first, winter chain rules and the EXP-8 cold-weather specification, export compliance for the United States and Canada, and the desert specification for sand and heat.",
   },
   {
     title: "Porsche reference",
@@ -77,7 +77,7 @@ const FLAGS = [
   },
   {
     title: "Proof points",
-    body: "The brief asks for Australian Defence Force use, six continents and the 20,000 km Cape to Cape world record to be stated as facts, and quotes 1,600W of solar and a 900Ah lithium system. No sources were supplied, so these are marked Copy to verify, and the configurator uses demo figures instead.",
+    body: "The brief asks for Australian Defence Force use, six continents and the 20,000 km Cape to Cape world record to be stated as facts, and quotes 1,600W of solar and a 900Ah lithium system. No sources were supplied, so they still need checking before launch. The configurator uses demo figures instead.",
   },
   {
     title: "Live site data",
@@ -103,7 +103,6 @@ const BENCH = {
     "A persistent price and tow-status bar",
     "Save at any time with a build code",
     "Indicative price kept separate from on-road costs",
-    "A source and date beside each figure",
     "A running total with an image per option",
     "Purchase time frame captured at handoff",
   ],

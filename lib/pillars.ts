@@ -2,13 +2,12 @@ import type { PillarSlug } from "./nav";
 
 /**
  * Draft pillar content for the template. Copy is draft and needs Bruder review.
- * Any factual claim is marked `verify` and must be substantiated before launch.
+ * Claims that need a source before launch are listed in app/notes.
  */
 
 export interface Block {
   title: string;
   body: string;
-  verify?: boolean;
   image?: string;
 }
 
@@ -77,7 +76,7 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
   engineering: {
     title: "Engineering",
     summary: "The chassis, suspension and systems behind each model.",
-    lede: "The engineering comes first. This section will carry the measured facts that prove it, each with its source and date.",
+    lede: "The engineering comes first. Chassis, suspension, coupling and sealing, and how each is made.",
     image: "rockCrawl",
     kind: "engineering",
     board: ["rockCrawl", "interiorDark", "emboss"],
@@ -88,10 +87,10 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
         intro: "Each block will hold a specific, verifiable fact supplied by Bruder engineering.",
         kind: "engineering",
         items: [
-          { title: "Chassis", body: "Construction, material and testing method. Specification to be supplied.", verify: true, image: "chassis" },
-          { title: "Suspension", body: "Travel, configuration and load rating. Specification to be supplied.", verify: true, image: "dune" },
-          { title: "Coupling", body: "Articulation and rated capacity. Specification to be supplied.", verify: true, image: "macroDetail" },
-          { title: "Body and sealing", body: "Panel construction and dust sealing method. Specification to be supplied.", verify: true, image: "emboss" },
+          { title: "Chassis", body: "Construction, material and testing method.", image: "chassis" },
+          { title: "Suspension", body: "Travel, configuration and load rating.", image: "dune" },
+          { title: "Coupling", body: "Articulation and rated capacity.", image: "macroDetail" },
+          { title: "Body and sealing", body: "Panel construction and dust sealing method.", image: "emboss" },
         ],
       },
       { type: "quote", text: "Placeholder for a statement from Bruder engineering on design and testing.", by: "Bruder engineering, to be supplied" },
@@ -111,8 +110,8 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
         title: "Journeys",
         kind: "lifestyle",
         items: [
-          { title: "Cape to Cape", body: "Expedition story. Route, year and vehicle to be confirmed.", verify: true, image: "redEarth" },
-          { title: "Six continents", body: "Owner journeys across six continents. Source to be confirmed.", verify: true, image: "river" },
+          { title: "Cape to Cape", body: "Expedition story.", image: "redEarth" },
+          { title: "Six continents", body: "Owner journeys across six continents.", image: "river" },
           { title: "Forest and alpine", body: "Story slot for a cold-climate journey.", image: "forest" },
         ],
       },
@@ -131,10 +130,10 @@ export const PILLAR_CONTENT: Record<PillarSlug, PillarContent> = {
         type: "steps",
         title: "After Commissioning",
         items: [
-          { title: "Handover", body: "A walk-through of every system with a Bruder specialist. Format to be confirmed." },
-          { title: "Warranty", body: "Terms to be supplied by Bruder for each region.", verify: true },
-          { title: "Service", body: "Service intervals and the regional network. Details to be supplied.", verify: true },
-          { title: "Parts and accessories", body: "Ordering route to be confirmed. Phase to be agreed." },
+          { title: "Handover", body: "A walk-through of every system with a Bruder specialist." },
+          { title: "Warranty", body: "Terms for each region." },
+          { title: "Service", body: "Service intervals and the regional network." },
+          { title: "Parts and accessories", body: "Parts and accessories for your Bruder." },
         ],
       },
     ],

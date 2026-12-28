@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { MODELS, Model, ModelId, formatMass, DATA_SOURCE, DATA_DATE, KG_TO_LB } from "@/lib/data";
+import { MODELS, Model, ModelId, formatMass, KG_TO_LB } from "@/lib/data";
 import { useRegion } from "@/components/RegionProvider";
 import { ModelCard } from "@/components/ModelCard";
 import { StateIcon } from "@/components/Icons";
@@ -153,8 +153,7 @@ export function RangeExplorer() {
           <div className={styles.compareHead}>
             <h2 id="compare-title">Compare</h2>
             <p className={styles.note}>
-              <span className="tag tag-demo">Demo data</span> All figures are invented placeholders. {DATA_SOURCE}, {DATA_DATE}. Figures
-              on the live site conflict between pages and were not used.
+              <span className="tag tag-demo">Demo data</span> Figures are illustrative.
             </p>
           </div>
           {chosen.length === 0 ? (
@@ -259,7 +258,7 @@ export function RangeExplorer() {
             </div>
           )}
           <p className="source">
-            Source: {DATA_SOURCE}, {DATA_DATE}. Indicative price excludes on-road costs, which vary by region.
+            Indicative price excludes on-road costs, which vary by region.
           </p>
         </div>
       </section>

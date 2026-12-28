@@ -1,13 +1,12 @@
 "use client";
 
-import { DATA_DATE, DATA_SOURCE, ModelId, formatMass, modelById } from "@/lib/data";
+import { ModelId, formatMass, modelById } from "@/lib/data";
 import { useRegion } from "@/components/RegionProvider";
 import styles from "./detail.module.css";
 
 export function SpecTable({ id }: { id: ModelId }) {
   const { region } = useRegion();
   const m = modelById(id)!;
-  const src = `${DATA_SOURCE}, ${DATA_DATE}`;
   const rows: Array<[string, string]> = [
     ["Tare", formatMass(m.tare, region.units)],
     [region.terms.trailerMax, formatMass(m.atm, region.units)],
@@ -20,8 +19,7 @@ export function SpecTable({ id }: { id: ModelId }) {
   return (
     <>
       <p className={styles.specNote}>
-        <span className="tag tag-demo">Demo data</span> Invented placeholder figures. Final specifications to be supplied and
-        approved by Bruder engineering.
+        <span className="tag tag-demo">Demo data</span> Figures are illustrative.
       </p>
       <table className={styles.spec}>
         <caption className="visually-hidden">{m.id} specifications, demo data</caption>
@@ -29,7 +27,6 @@ export function SpecTable({ id }: { id: ModelId }) {
           <tr>
             <th scope="col">Item</th>
             <th scope="col">Figure</th>
-            <th scope="col">Source and date</th>
           </tr>
         </thead>
         <tbody>
@@ -37,7 +34,6 @@ export function SpecTable({ id }: { id: ModelId }) {
             <tr key={k}>
               <th scope="row">{k}</th>
               <td>{v}</td>
-              <td className="source">{src}</td>
             </tr>
           ))}
         </tbody>

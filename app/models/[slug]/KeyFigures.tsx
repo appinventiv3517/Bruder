@@ -1,6 +1,6 @@
 "use client";
 
-import { DATA_DATE, DATA_SOURCE, KG_TO_LB, ModelId, modelById } from "@/lib/data";
+import { KG_TO_LB, ModelId, modelById } from "@/lib/data";
 import { useRegion } from "@/components/RegionProvider";
 import { CountUp } from "@/components/CountUp";
 import styles from "./detail.module.css";
@@ -33,7 +33,7 @@ export function KeyFigures({ id }: { id: ModelId }) {
         ))}
       </dl>
       <p className="source">
-        <span className="tag tag-demo">Demo data</span> {DATA_SOURCE}, {DATA_DATE}. Final figures to be supplied by Bruder engineering.
+        <span className="tag tag-demo">Demo data</span>
       </p>
     </section>
   );

@@ -284,9 +284,6 @@ strong {
   border-color: var(--check);
   color: var(--check);
 }
-.tag-verify {
-  border-style: dashed;
-}
 /* A hint that opens with a tag keeps its text aligned beside the tag */
 .hint:has(> .tag:first-child) {
   display: flex;

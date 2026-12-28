@@ -36,7 +36,7 @@ export function Summary({
       <div className={styles.summaryHead}>
         <p className={styles.summaryModel}>{build.model}</p>
         <p className={styles.code}>
-          Build code <strong>{shortCode(build)}</strong> <span className="tag tag-verify">Placeholder code</span>
+          Build code <strong>{shortCode(build)}</strong>
         </p>
       </div>
 

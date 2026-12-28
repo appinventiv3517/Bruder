@@ -59,10 +59,10 @@ export function Stage({ build, focusOption, onJump }: { build: Build; focusOptio
   }, [build.options]);
 
   const caption: Record<View, string> = {
-    studio: "EXP-10 from the Bruder asset library. It does not show the selected model or finish. Renders to be supplied",
-    location: "Bruder asset library. Representative, not the selected specification",
-    interior: "Brand photograph. Swatches show your selected materials",
-    detail: focus?.image && IMAGES[focus.image]?.src ? "Bruder asset library" : "Option imagery not supplied",
+    studio: "Representative image, not the selected model or finish",
+    location: "Representative image, not the selected specification",
+    interior: "Swatches show your selected materials",
+    detail: "Representative image",
   };
 
   return (

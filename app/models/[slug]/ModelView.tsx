@@ -69,15 +69,12 @@ export function ModelView({ slug }: { slug: string }) {
             </Link>
           </div>
         </div>
-        <p className={styles.cineNote}>
-          {hero.note ? `Representative image. ${m.id} photography and film to be supplied.` : `${m.id} ${film ? "on film" : "photographed"}. Bruder asset library.`}
-        </p>
+        {hero.note && <p className={styles.cineNote}>Representative image</p>}
         <span className={styles.cue} aria-hidden="true" />
       </ClearHero>
 
       <ScrollStory
         label={`The ${m.id} story`}
-        note="Bruder asset library photography. Not always the selected model."
         chapters={[
           { image: s.hero, camera: { zoom: 1.05, x: 50, y: 50 }, eyebrow: "Who it is for", title: s.who.title, body: <p>{s.who.body}</p> },
           { image: s.where.image, camera: { zoom: 1.25, x: 60, y: 60 }, eyebrow: "Where it goes", title: s.where.title, body: <p>{s.where.body}</p> },
@@ -87,15 +84,14 @@ export function ModelView({ slug }: { slug: string }) {
             camera: { zoom: 1.7, x: 62, y: 74 },
             eyebrow: "What sits underneath",
             title: "Engineering First",
-            body: <p>Independent suspension, a chassis built for corrugations and systems sized for time away. Measured figures for the {m.id} will appear here with their source.</p>,
-            verify: true,
+            body: <p>Independent suspension, a chassis built for corrugations and systems sized for time away.</p>,
           },
         ]}
       />
 
       <KeyFigures id={m.id} />
 
-      <MoodBlock id="finish-title" wide={s.board.wide} life={s.board.life} macro={s.board.macro} eyebrow="The finish" title="Built By Hand, Finished In Detail" caption="Landscape, lifestyle and macro layers. Bruder asset library.">
+      <MoodBlock id="finish-title" wide={s.board.wide} life={s.board.life} macro={s.board.macro} eyebrow="The finish" title="Built By Hand, Finished In Detail">
         <p>Upholstery, cabinetry and finish are chosen by you and fitted by hand. Every weld, seam and stitch is inspected before handover.</p>
         <p>
           <Link href={`/configure?model=${m.id}`} className="btn btn-text">
@@ -131,7 +127,6 @@ export function ModelView({ slug }: { slug: string }) {
                 <Media slot={p.i} kind="engineering" ratio="4 / 3" compact sizes="(max-width: 760px) 100vw, 33vw" />
                 <h3>{p.t}</h3>
                 <p>{p.b}</p>
-                <span className="tag tag-verify">To be supplied by Bruder engineering</span>
               </li>
             ))}
           </ul>

@@ -136,15 +136,6 @@
   color: var(--text-muted);
   line-height: 1.35;
 }
-.flag {
-  font-family: var(--font-body);
-  font-size: 0.6875rem;
-  letter-spacing: 0.04em;
-  color: var(--check);
-  border: 1px solid color-mix(in srgb, var(--check) 50%, transparent);
-  padding: 0.05em 0.45em;
-  border-radius: var(--radius-ui);
-}
 .readNote {
   font-size: var(--size-xs);
   color: var(--text-subtle);
