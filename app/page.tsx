@@ -218,7 +218,6 @@ export default function Home() {
               Spec your build
             </Link>
             <CaptureButton id="advisor" label="Speak to an advisor" />
-            <CaptureButton id="bespoke" className="btn btn-text" label="Bespoke enquiry" />
           </div>
         </div>
       </section>
