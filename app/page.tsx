@@ -10,7 +10,6 @@ import { Media } from "@/components/Media";
 import { Marquee } from "@/components/Marquee";
 import { Statement } from "@/components/Statement";
 import { FindYourBruder } from "@/components/FindYourBruder";
-import type { CSSProperties } from "react";
 import styles from "./home.module.css";
 
 
@@ -149,24 +148,13 @@ export default function Home() {
               <Link href="/configure" className="btn">
                 Start your build
               </Link>
-              <Link href="/configure?model=ADX-18" className="btn btn-ghost">
-                Spec the ADX-18
+              <Link href="/models" className="btn btn-ghost">
+                Explore models
               </Link>
             </div>
           </div>
           <Link href="/configure" className={styles.specVisual} aria-label="Open the configurator" data-scrub>
             <Media slot="studio" kind="engineering" ratio="3 / 2" sizes="(max-width: 860px) 100vw, 55vw" />
-            {[
-              ["Roof", 60, 21],
-              ["Side lockers", 66, 44],
-              ["Rear", 27, 49],
-              ["Running gear", 64, 70],
-            ].map(([l, x, y], k) => (
-              <span key={l as string} className={styles.dot} style={{ left: `${x}%`, top: `${y}%`, "--k": k } as CSSProperties} aria-hidden="true">
-                <i />
-                <b>{l}</b>
-              </span>
-            ))}
           </Link>
         </div>
       </section>
