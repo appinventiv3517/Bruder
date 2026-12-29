@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PILLARS } from "@/lib/nav";
-import { OFFICES, POLICIES, SOCIAL } from "@/lib/contact";
+import { OFFICES, SOCIAL } from "@/lib/contact";
 import { Facebook, Instagram, Phone, Pin, YouTube } from "./Icons";
 import { Logo } from "./Logo";
 import styles from "./Footer.module.css";
@@ -86,16 +86,8 @@ export function Footer() {
       </div>
       <div className={`container ${styles.legal}`}>
         <p>&copy; 2026 Bruder RV. All rights reserved.</p>
-        <p>
-          <a href={POLICIES.terms} target="_blank" rel="noreferrer">
-            Terms &amp; Conditions
-          </a>
-        </p>
-        <p>
-          <a href={POLICIES.privacy} target="_blank" rel="noreferrer">
-            Privacy Policy
-          </a>
-        </p>
+        <p>Terms &amp; Conditions</p>
+        <p>Privacy Policy</p>
       </div>
     </footer>
   );

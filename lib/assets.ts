@@ -189,12 +189,12 @@ const WIDTHS: Record<string, number> = {
 for (const [k, slot] of Object.entries(IMAGES)) if (slot.src) slot.w = WIDTHS[k] ?? 2400;
 
 /**
- * Images per model, from the asset library. There is no ADX-18 photography
- * yet, so it shows the design render from the ADX-18 page of bruderrv.com.
+ * Images per model, from the asset library. ADX-18 photography was not
+ * supplied, so it shows an ADX series trailer marked as representative.
  */
 export const MODEL_IMAGES: Record<string, ImageSlot> = {
   "ADX-21": { ...IMAGES.auDuskCamp },
-  "ADX-18": { ...lpic("adx18-render"), alt: "Design render of the ADX-18 from the front three-quarter", source: "bruderrv.com", tone: "macro", w: 2400, note: "Design render" },
+  "ADX-18": { ...lpic("adx-beach-profile"), alt: "ADX series trailer side profile on a beach at dusk", source: L, tone: "dusk", w: 2400, note: REP },
   "EXP-10": { ...IMAGES.studio },
   "EXP-8": { ...IMAGES.euSnowRidge },
   "EXP-7": { ...IMAGES.naMesa },

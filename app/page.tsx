@@ -39,7 +39,7 @@ export default function Home() {
             camera: { zoom: 1.75, x: 63, y: 76 },
             eyebrow: "Suspension",
             title: "Proven In Service",
-            body: <p>Patented independent suspension with up to 300 mm of usable wheel travel, adjustable ride height and push-button levelling. Trusted by the Australian Defence Force.</p>,
+            body: <p>Independent suspension built for corrugations, rock steps and loaded travel over thousands of kilometres. The same approach is trusted in Defence use.</p>,
           },
           {
             image: "studio",
@@ -87,7 +87,7 @@ export default function Home() {
                 </h2>
               </div>
               <div className={styles.rangeSide}>
-                <p>ADX for full-size caravan space, engineered for remote travel. EXP for expeditions, from the compact EXP-4 to the 48V EXP-10. Models leading in your region come first.</p>
+                <p>ADX for sustained remote travel. EXP for a lighter tow and a wider choice of vehicles. Models leading in your region come first.</p>
                 <Link href="/models#compare" className="btn btn-ghost">
                   Compare the range
                 </Link>
@@ -122,7 +122,7 @@ export default function Home() {
             <h2 id="tow-title" className={styles.big}>
               Can Your Vehicle Tow It?
             </h2>
-            <p className="lede">The question every buyer asks first. Choose a Bruder and enter your vehicle's towing capacity to check it against the trailer's maximum loaded mass.</p>
+            <p className="lede">The question every buyer asks first. Choose a Bruder, how you will travel and your vehicle. Tow-Match adds the mass of every option and answers instantly.</p>
           </div>
           <TowQuick />
         </div>

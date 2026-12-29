@@ -105,7 +105,7 @@ export function ModelView({ slug }: { slug: string }) {
           <div className={styles.secHead}>
             <p className="eyebrow">Tow-Match</p>
             <h2 id="tow-title">Will Your Vehicle Tow The {m.id}?</h2>
-            <p className="lede">Enter your vehicle's towing capacity to check it against the maximum loaded mass of the {m.id}.</p>
+            <p className="lede">Choose how you will travel and select your vehicle. The answer accounts for the options each pack adds.</p>
           </div>
           <TowQuick model={m.id} />
         </div>

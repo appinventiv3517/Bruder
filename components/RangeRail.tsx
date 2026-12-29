@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { MODELS, formatMass } from "@/lib/data";
-import { SPECS } from "@/lib/specs";
 import { REGION_CONTENT } from "@/lib/regions";
 import { imageFor } from "@/lib/assets";
 import { subjectFor } from "@/lib/subjects";
@@ -138,10 +137,9 @@ export function RangeRail({ head }: { head: ReactNode }) {
                         {m.id}
                       </Link>
                     </h3>
-                    <p className={styles.line}>{SPECS[m.id].line}</p>
+                    <p className={styles.line}>{m.line}</p>
                     <p className={styles.facts}>
-                      {SPECS[m.id].sleepsLabel} <span aria-hidden="true">/</span> {region.terms.trailerMax} {SPECS[m.id].atm.length > 1 && "from "}
-                      {formatMass(SPECS[m.id].atm[0], region.units)}
+                      Sleeps {m.sleeps} <span aria-hidden="true">/</span> Tare {formatMass(m.tare, region.units)}
                     </p>
                     <span className={styles.more} aria-hidden="true">
                       Explore the {m.id}

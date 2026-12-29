@@ -2,47 +2,34 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { KG_TO_LB, MODELS, ModelId, formatMass } from "@/lib/data";
-import type { TowState } from "@/lib/build";
-import { SPECS } from "@/lib/specs";
+import { MODELS, ModelId, formatMass, vehicleById } from "@/lib/data";
+import { TOW_LABELS, towCheck } from "@/lib/build";
+import { PRESETS, PresetId, presetBuild } from "@/lib/towmatch";
 import { useRegion } from "./RegionProvider";
 import { StateIcon } from "./Icons";
 import { CaptureButton } from "./Capture";
+import { VehiclePicker } from "@/app/configure/VehiclePicker";
 import { useStickyFit } from "@/lib/useStickyFit";
 import styles from "./TowQuick.module.css";
 
-const VERDICT: Record<TowState, string> = {
-  ok: "Within your towing capacity",
-  check: "Within capacity, with little margin",
-  outside: "Above your towing capacity",
-};
-
-/**
- * Tow-Match at its simplest: the published maximum loaded mass of a Bruder
- * against the towing capacity in the visitor's own handbook.
- */
+/** Tow-Match in three choices: trailer, pack, vehicle. The answer is instant. */
 export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; heading?: "h2" | "h3" }) {
   const { region } = useRegion();
   const uid = useId();
-  const [picked, setPicked] = useState<ModelId>(fixed ?? "EXP-7");
-  const [chassis, setChassis] = useState(0);
-  const [typed, setTyped] = useState("");
-  const model = fixed ?? picked;
-  const spec = SPECS[model];
-  const atm = spec.atm[Math.min(chassis, spec.atm.length - 1)];
+  const market = region.id === "global" ? "au" : region.id;
+  const [model, setModel] = useState<ModelId>(fixed ?? "EXP-7");
+  const [preset, setPreset] = useState<PresetId>("touring");
+  const [vehicleId, setVehicleId] = useState<string>("");
+  const vid = vehicleById(vehicleId)?.market === market ? vehicleId : "";
+  const build = presetBuild(fixed ?? model, preset, vid || undefined);
+  const check = towCheck(build);
   const H = heading;
   const stickyRef = useStickyFit<HTMLDivElement>();
-  const m = (kg: number) => formatMass(kg, region.units);
-  const term = region.terms.trailerMax;
-
-  const entered = Number(typed.replace(/[,\s]/g, ""));
-  const cap = entered > 0 ? (region.units === "lb" ? entered / KG_TO_LB : entered) : null;
-  // Rounded to the kilogram, so a rating typed in pounds still equals its metric twin.
-  const spare = cap == null ? null : Math.round(cap - atm);
-  const state: TowState = cap == null || spare == null ? "check" : spare < 0 ? "outside" : spare < cap * 0.1 ? "check" : "ok";
+  const m = (kg: number | null) => (kg == null ? "Unknown" : formatMass(kg, region.units));
+  const full = `/tow-match?model=${build.model}&preset=${preset}${vid ? `&vehicle=${vid}` : ""}`;
 
   return (
-    <div className={styles.quick} data-fx="off">
+    <div className={styles.quick}>
       <div className={styles.inputs}>
         {!fixed && (
           <fieldset className={styles.fs}>
@@ -50,72 +37,71 @@ export function TowQuick({ model: fixed, heading = "h3" }: { model?: ModelId; he
             <div className={styles.models}>
               {MODELS.map((x) => (
                 <label key={x.id}>
-                  <input type="radio" name={`${uid}-m`} checked={model === x.id} onChange={() => setPicked(x.id)} />
+                  <input type="radio" name={`${uid}-m`} checked={model === x.id} onChange={() => setModel(x.id)} />
                   <span>{x.id}</span>
                 </label>
               ))}
             </div>
           </fieldset>
         )}
-        {spec.atm.length > 1 && (
-          <fieldset className={styles.fs}>
-            <legend>Chassis rating</legend>
-            <div className={`${styles.seg} ${styles.segTwo}`}>
-              {spec.atm.map((kg, i) => (
-                <label key={kg}>
-                  <input type="radio" name={`${uid}-c`} checked={atm === kg} onChange={() => setChassis(i)} />
-                  <span>{m(kg)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <div className="field">
-          <label htmlFor={`${uid}-cap`}>
-            Your vehicle&rsquo;s {region.terms.towCap.toLowerCase()} ({region.units})
-          </label>
-          <input id={`${uid}-cap`} className="input" type="text" inputMode="numeric" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby={`${uid}-hint`} />
-          <p id={`${uid}-hint`} className="hint">
-            You will find it in your vehicle handbook.
-          </p>
+        <fieldset className={styles.fs}>
+          <legend>How you will travel</legend>
+          <div className={styles.seg}>
+            {PRESETS.map((p) => (
+              <label key={p.id} title={p.detail}>
+                <input type="radio" name={`${uid}-p`} checked={preset === p.id} onChange={() => setPreset(p.id)} />
+                <span>{p.label}</span>
+              </label>
+            ))}
+          </div>
+          <p className="hint">{PRESETS.find((p) => p.id === preset)?.detail}</p>
+        </fieldset>
+        <div className={styles.fs}>
+          <p className={styles.legendLike}>Your tow vehicle</p>
+          <VehiclePicker build={build} setBuild={(b) => setVehicleId(b.vehicleId ?? "")} manualHref={full} showResult={false} compact />
         </div>
       </div>
 
-      <div ref={stickyRef} className={`${styles.result} ${cap != null ? styles[state] : ""}`} aria-live="polite">
+      <div ref={stickyRef} className={`${styles.result} ${vid ? styles[check.state] : ""}`} aria-live="polite">
         <H className={styles.verdict}>
-          <StateIcon state={state} size={26} />
-          <span>{cap != null ? VERDICT[state] : "Enter your towing capacity"}</span>
+          <StateIcon state={check.state} size={26} />
+          <span>{vid ? TOW_LABELS[check.state] : "Select a vehicle"}</span>
         </H>
         <p className={styles.against}>
-          {model}, {term} {m(atm)}
-          {spec.tare ? `, ${region.units === "lb" ? "dry weight" : "tare"} from ${m(spec.tare)}` : ""}
+          {build.model}, {PRESETS.find((p) => p.id === preset)?.label.toLowerCase()}, loaded {m(check.totals.loaded)}
+          {check.vehicle ? `, behind a ${check.vehicle.label}` : ""}
         </p>
-        {cap != null && spare != null && (
+        {vid && (
           <ul className={styles.rows}>
-            <li className={styles[state]}>
-              <span className={styles.rowHead}>
-                <StateIcon state={state} size={14} />
-                {region.terms.towCap}
-              </span>
-              <span className={styles.bar} aria-hidden="true">
-                <span style={{ width: `${(Math.min(1.15, atm / cap) / 1.15) * 100}%` }} />
-                <i style={{ left: `${(1 / 1.15) * 100}%` }} />
-              </span>
-              <span className={styles.nums}>
-                {m(atm)} of {m(cap)}
-              </span>
-            </li>
+            {check.rows
+              .filter((r) => r.key !== "trailerMax")
+              .map((r) => {
+                const used = r.limit ? Math.min(1.15, r.figure / r.limit) : 0;
+                return (
+                  <li key={r.key} className={styles[r.state]}>
+                    <span className={styles.rowHead}>
+                      <StateIcon state={r.state} size={14} />
+                      {region.terms[r.key]}
+                    </span>
+                    <span className={styles.bar} aria-hidden="true">
+                      <span style={{ width: `${(used / 1.15) * 100}%` }} />
+                      <i style={{ left: `${(1 / 1.15) * 100}%` }} />
+                    </span>
+                    <span className={styles.nums}>
+                      {m(r.figure)} of {m(r.limit)}
+                    </span>
+                  </li>
+                );
+              })}
           </ul>
         )}
         <div className={styles.actions}>
-          <Link href={`/tow-match?model=${model}`} className="btn">
+          <Link href={full} className="btn">
             Open full Tow-Match
           </Link>
-          {cap != null && <CaptureButton id="towmatch" model={model} hasVehicle context={`${region.terms.towCap} ${m(cap)}: ${VERDICT[state]}`} label="Email me this result" />}
+          {vid && <CaptureButton id="towmatch" model={build.model} hasVehicle context={`${check.vehicle?.label}: ${TOW_LABELS[check.state]}`} label="Email me this result" />}
         </div>
-        <p className="source">
-          Trailer figures as published by Bruder; weights vary with options and build. This checks towing capacity only. Confirm {region.terms.ball.toLowerCase()}, {region.terms.vehicleMax} and {region.terms.combined} in your vehicle handbook. Not a safety or legal certification.
-        </p>
+        <p className="source">Provisional. Demo ratings and method. Not a safety or legal certification.</p>
       </div>
     </div>
   );
