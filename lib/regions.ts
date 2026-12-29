@@ -17,6 +17,8 @@ export interface RegionContent {
   cta: { label: string; capture: CaptureId };
   /** Where an enquiry from this region is routed. Demo. */
   route: string;
+  /** The Bruder office for this region, from bruderrv.com. */
+  office: { name: string; phone: string; tel: string };
 }
 
 export const REGION_CONTENT: Record<RegionId, RegionContent> = {
@@ -26,9 +28,10 @@ export const REGION_CONTENT: Record<RegionId, RegionContent> = {
     eyebrow: "In Australia",
     title: "The Proof Market",
     body: "Every Bruder is engineered and built in Australia, and tested first on Australian tracks. See one in person before you commission yours.",
-    points: ["Factory tours by appointment", "ADX-18 pre-order now open", "Handover and service from the factory"],
+    points: ["Factory tours by appointment", "Offices in Victoria and Brisbane", "Handover and service from the factory"],
     cta: { label: "Book a factory tour", capture: "tour" },
     route: "Australian sales team",
+    office: { name: "Australia", phone: "1300 138 787", tel: "1300138787" },
   },
   na: {
     lead: ["EXP-7", "EXP-10"],
@@ -36,9 +39,10 @@ export const REGION_CONTENT: Record<RegionId, RegionContent> = {
     eyebrow: "In North America",
     title: "Built In Australia, Delivered To You",
     body: "Bruder builds to order for North American buyers. Export terms cover compliance, shipping and handover. Where there is no showroom near you, a virtual tour walks you through a build.",
-    points: ["Export terms and delivery timelines", "Virtual tours with a Bruder specialist", "Shows and owner events across the continent"],
+    points: ["Export terms and delivery timelines", "Virtual tours with a Bruder specialist", "Dallas office in Irving, Texas"],
     cta: { label: "Book a virtual tour", capture: "tour" },
     route: "North American export team",
+    office: { name: "Dallas office", phone: "+1 (972) 944 9700", tel: "+19729449700" },
   },
   eu: {
     lead: ["EXP-8"],
@@ -46,9 +50,10 @@ export const REGION_CONTENT: Record<RegionId, RegionContent> = {
     eyebrow: "In Europe",
     title: "Led By The EXP-8",
     body: "The EXP-8 is the model most European buyers choose: room to live and work for two, in a body that suits European roads and borders.",
-    points: ["EXP-8 European specification", "Meet Bruder at Caravan Salon", "Virtual tours where there is no dealer"],
+    points: ["EXP-8 European specification", "Meet Bruder at Caravan Salon", "Showroom at Camp Impuls, Karlsruhe"],
     cta: { label: "Register for Caravan Salon", capture: "tour" },
     route: "European specialist",
+    office: { name: "Camp Impuls", phone: "+49 721 9613373", tel: "+497219613373" },
   },
   uae: {
     lead: ["ADX-21", "EXP-10"],
@@ -59,6 +64,7 @@ export const REGION_CONTENT: Record<RegionId, RegionContent> = {
     points: ["Bespoke specification for desert use", "Private dealer appointments", "A single advisor from first call to handover"],
     cta: { label: "Start a bespoke enquiry", capture: "bespoke" },
     route: "UAE bespoke advisor",
+    office: { name: "Australia", phone: "+61 370 346 686", tel: "+61370346686" },
   },
   global: {
     lead: ["EXP-7", "ADX-21"],
@@ -69,6 +75,7 @@ export const REGION_CONTENT: Record<RegionId, RegionContent> = {
     points: ["Enquiries from every country are answered", "Delivery and compliance assessed case by case", "Virtual tours with a Bruder specialist"],
     cta: { label: "Speak to an advisor", capture: "advisor" },
     route: "Global nurture track",
+    office: { name: "Australia", phone: "+61 370 346 686", tel: "+61370346686" },
   },
 };
 

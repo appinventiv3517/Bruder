@@ -105,10 +105,6 @@
 .lead dd {
   margin: 0;
 }
-.why {
-  font-size: var(--size-xs);
-  color: var(--text-subtle);
-}
 .tier {
   display: inline-block;
   font-size: var(--size-xs);

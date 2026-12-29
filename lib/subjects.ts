@@ -33,6 +33,7 @@ export const SUBJECTS: Record<string, Subject> = {
   suspension: { w: 1800, h: 2400, box: [0, 0, 1, 1] },
   "exp10-track": { w: 2400, h: 1600, box: [0.01, 0.17, 0.98, 0.88] },
   "exp4-beach-dusk": { w: 2400, h: 1800, box: [0.16, 0.32, 0.87, 0.8] },
+  "adx18-render": { w: 2400, h: 1600, box: [0.1, 0.14, 0.9, 0.92] },
   "adx-beach-profile": { w: 2400, h: 1589, box: [0.08, 0.37, 1, 0.76] },
 
   // Regional photography

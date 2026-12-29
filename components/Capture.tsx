@@ -28,7 +28,6 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
   const [v, setV] = useState({ name: "", email: "", phone: "", timeframe: "", tourFormat: "person", message: "", consent: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState<LeadRecord | null>(null);
-  const [reasons, setReasons] = useState<string[]>([]);
   const doneRef = useRef<HTMLDivElement>(null);
 
   const set = (k: keyof typeof v, val: string | boolean) => {
@@ -63,7 +62,6 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
       at: new Date().toISOString(),
     };
     logLead(rec);
-    setReasons(s.reasons);
     setDone(rec);
     requestAnimationFrame(() => doneRef.current?.focus());
   };
@@ -89,10 +87,6 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
             </dd>
           </div>
           <div>
-            <dt>Intent score</dt>
-            <dd>{done.score}</dd>
-          </div>
-          <div>
             <dt>Track</dt>
             <dd>{done.track}</dd>
           </div>
@@ -113,7 +107,6 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
             </div>
           )}
         </dl>
-        <p className={styles.why}>{reasons.join(". ")}. Demo scoring, weights to be agreed.</p>
       </div>
     );
   }

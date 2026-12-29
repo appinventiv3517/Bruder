@@ -11,15 +11,15 @@ interface Row {
   before: string;
   strong: string;
   after: string;
-  /** One supporting line, restating claims made elsewhere on the site. Copy to verify. */
+  /** One supporting line, restating claims made elsewhere on the site. From bruderrv.com. */
   line: string;
   slot: string;
 }
 
 const ROWS: Row[] = [
-  { before: "Engineered in", strong: "Australia", after: ".", line: "Every Bruder is engineered and built in Australia, and tested first on Australian tracks.", slot: "studio" },
-  { before: "Tested across", strong: "six continents", after: ".", line: "Owners travel with their Bruders on six continents, far from the nearest service.", slot: "river" },
-  { before: "Trusted by the", strong: "Australian Defence Force", after: ".", line: "The same engineering, chosen for Defence use.", slot: "rockCrawl" },
+  { before: "Engineered in", strong: "Australia", after: ".", line: "Proudly designed and manufactured from the ground up in Australia.", slot: "studio" },
+  { before: "Tested across", strong: "six continents", after: ".", line: "Hundreds of thousands of kilometres, from below −30°C to above 50°C and over 12,000 ft.", slot: "river" },
+  { before: "Trusted by the", strong: "Australian Defence Force", after: ".", line: "Patented independent suspension with up to 300 mm of usable wheel travel.", slot: "rockCrawl" },
 ];
 
 const centre = (file?: string) => {

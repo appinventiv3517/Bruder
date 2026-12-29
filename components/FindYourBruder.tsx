@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { MODELS, Model, formatMass } from "@/lib/data";
+import { SPECS, inRange } from "@/lib/specs";
 import { imageFor } from "@/lib/assets";
 import { subjectFor } from "@/lib/subjects";
 import { useRegion } from "./RegionProvider";
@@ -15,8 +16,8 @@ import styles from "./FindYourBruder.module.css";
  *
  * One question at a time, asked as a conversation. Each answer moves a live
  * shortlist of the six models, so the reader sees the effect of every choice.
- * The match is a transparent, rule-based score over the demo data (sleeping
- * places, terrain, trip length, the tow vehicle's rating and priorities). It
+ * The match is a transparent, rule-based score over Bruder's published
+ * specifications (berths, length, width, solar, water and loaded mass). It
  * is a starting point for a conversation with Bruder, not advice, and every
  * reason it gives is shown.
  */
@@ -99,13 +100,22 @@ const QUESTIONS: Question[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Scoring. DEMO weights, to be agreed with Bruder.                    */
+/* Scoring, from the published specifications in lib/specs. The weights */
+/* are a prototype choice, to be agreed with Bruder.                    */
 /* ------------------------------------------------------------------ */
 
-const LONGEST = Math.max(...MODELS.map((m) => m.lengthMm));
-const SHORTEST = Math.min(...MODELS.map((m) => m.lengthMm));
-/** 0 to 1, shorter is higher. */
-const compactness = (m: Model) => (LONGEST - m.lengthMm) / (LONGEST - SHORTEST);
+/** Ratings out of 5, worked out from where each published figure sits in the range. */
+function ratings(m: Model) {
+  const scale = (v: number) => 1 + 4 * v;
+  const compact = 1 - inRange(m.id, (s) => s.totalLength);
+  const narrow = 1 - inRange(m.id, (s) => s.width);
+  return {
+    space: scale(inRange(m.id, (s) => s.totalLength)),
+    offgrid: scale((inRange(m.id, (s) => s.solar) + inRange(m.id, (s) => s.water)) / 2),
+    light: scale(1 - inRange(m.id, (s) => s.atm[0])),
+    compact: scale((compact + narrow) / 2),
+  };
+}
 
 interface Scored {
   model: Model;
@@ -117,7 +127,8 @@ interface Scored {
 
 function score(a: Answers, units: "kg" | "lb"): Scored[] {
   return MODELS.map((m) => {
-    const s = m.scores;
+    const spec = SPECS[m.id];
+    const s = ratings(m);
     let total = 0;
     let max = 0;
     const fit: string[] = [];
@@ -129,56 +140,57 @@ function score(a: Answers, units: "kg" | "lb"): Scored[] {
     };
 
     if (a.crew != null) {
-      if (m.sleeps >= a.crew) {
-        // A close fit scores best; far more berths than needed costs a little.
-        const spare = m.sleeps - a.crew;
-        add(spare <= 1 ? 10 : spare === 2 ? 8 : 6, 10);
-        fit.push(`Sleeps ${m.sleeps}, ${a.crew === 1 ? "with room to spare for you" : `for the ${a.crew >= 5 ? "five or more" : a.crew === 4 ? "three or four" : "two"} of you`}.`);
+      if (spec.sleeps >= a.crew) {
+        add(10, 10);
+        fit.push(`${spec.sleepsLabel}, ${a.crew === 1 ? "with room to spare for you" : `for the ${a.crew >= 5 ? "five or more" : a.crew === 4 ? "three or four" : "two"} of you`}.`);
       } else {
-        add(0, 10);
-        watch.push(`Sleeps ${m.sleeps}, fewer than you need.`);
-        if (a.crew - m.sleeps >= 2) ruledOut = "Too few sleeping places";
+        // Only the EXP-4, whose extra berths are an optional rooftop tent.
+        add(3, 10);
+        watch.push("Sleeps 2 inside. More berths need the optional rooftop tent.");
       }
     }
 
     if (a.terrain) {
-      const t = { sealed: (s.space + s.towEase) / 2, corrugated: s.remote, remote: (s.remote + s.selfSufficiency) / 2, technical: (s.towEase + s.remote + compactness(m) * 5) / 3 }[a.terrain];
+      const t = { sealed: s.space, corrugated: (s.offgrid + 5) / 2, remote: s.offgrid, technical: s.compact }[a.terrain];
       add(t * 2, 10);
-      if (t >= 4.5) fit.push({ sealed: "Easy to live with on sealed touring roads.", corrugated: "Rated among the best in the range for corrugated roads.", remote: "Rated highest for remote travel and self-sufficiency.", technical: "Short and light enough for technical tracks." }[a.terrain]);
-      else if (t < 3) watch.push({ sealed: "More machine than sealed touring needs.", corrugated: "Less suited to sustained corrugations.", remote: "Less self-sufficient for long remote stretches.", technical: "Long for tight, technical tracks." }[a.terrain]);
+      if (a.terrain === "corrugated") fit.push("Patented suspension with up to 300 mm of wheel travel.");
+      else if (t >= 4) fit.push({ sealed: "Among the longest in the range, with room to live in.", remote: "Among the most solar and water in the range.", technical: "Short and narrow enough for technical tracks." }[a.terrain]);
+      else if (t < 2.5) watch.push({ sealed: "Among the smaller machines for long stays.", remote: "Carries less solar and water than others in the range.", technical: "Long and wide for tight, technical tracks." }[a.terrain]);
     }
 
     if (a.trips) {
-      const t = { weekends: (s.towEase + compactness(m) * 5) / 2, weeks: (s.selfSufficiency + s.space + s.towEase) / 3, months: (s.selfSufficiency + s.space) / 2 }[a.trips];
+      const t = { weekends: (s.light + s.compact) / 2, weeks: (s.offgrid + s.space + s.light) / 3, months: (s.offgrid + s.space) / 2 }[a.trips];
       add(t * 2, 10);
-      if (t >= 4.5) fit.push({ weekends: "Quick to hitch and easy to store between weekends.", weeks: "Balanced for weeks away.", months: "Space and supplies for months on the road." }[a.trips]);
-      else if (t < 3) watch.push({ weekends: "A lot to tow for short breaks.", weeks: "Tight for weeks at a time.", months: "Small for living on the road." }[a.trips]);
+      if (t >= 4) fit.push({ weekends: "Light and compact for short breaks.", weeks: "Balanced for weeks away.", months: "Space and supplies for months on the road." }[a.trips]);
+      else if (t < 2.5) watch.push({ weekends: "A lot to tow for short breaks.", weeks: "Tight for weeks at a time.", months: "Small for living on the road." }[a.trips]);
     }
 
     if (a.tow != null) {
       if (a.tow === "unsure") {
-        add(s.towEase * 1.6, 10);
-        if (s.towEase >= 4) fit.push("Tows behind a wide choice of vehicles.");
+        add(s.light * 2, 10);
+        if (s.light >= 4) fit.push("Tows behind a wide choice of vehicles.");
       } else {
-        const margin = (a.tow - m.atm) / a.tow;
-        if (m.atm > a.tow) {
+        // The lightest chassis offered decides whether a model can be towed.
+        const atm = spec.atm[0];
+        const margin = (a.tow - atm) / a.tow;
+        if (atm > a.tow) {
           add(0, 14);
-          ruledOut = ruledOut ?? "Above your vehicle's towing rating";
-          watch.push(`Loaded up to ${formatMass(m.atm, units)}, above your vehicle's ${formatMass(a.tow, units)}.`);
+          ruledOut = "Above your vehicle's towing rating";
+          watch.push(`Loaded up to ${formatMass(atm, units)}, above your vehicle's ${formatMass(a.tow, units)}.`);
         } else if (margin < 0.1) {
           add(7, 14);
-          watch.push(`Within your vehicle's rating, but with little margin.`);
+          watch.push(`Loaded up to ${formatMass(atm, units)}, right at your vehicle's rating.`);
         } else {
           add(14, 14);
-          fit.push(`Loaded up to ${formatMass(m.atm, units)}, within your vehicle's ${formatMass(a.tow, units)}.`);
+          fit.push(`Loaded up to ${formatMass(atm, units)}, within your vehicle's ${formatMass(a.tow, units)}.`);
         }
       }
     }
 
     for (const p of a.priorities ?? []) {
-      const t = { space: s.space, offgrid: s.selfSufficiency, light: s.towEase, compact: compactness(m) * 5 }[p];
+      const t = s[p];
       add(t * 3, 15);
-      if (t >= 4.5) fit.push({ space: "Among the most spacious in the range.", offgrid: "Among the most self-sufficient in the range.", light: "Among the lightest to tow.", compact: "Among the shortest in the range." }[p]);
+      if (t >= 4) fit.push({ space: "Among the longest in the range.", offgrid: "Among the most solar and water in the range.", light: "The lightest to tow in the range.", compact: "Among the shortest and narrowest in the range." }[p]);
     }
 
     const pct = max ? Math.round((total / max) * 100) : 50;
@@ -338,7 +350,7 @@ export function FindYourBruder() {
                 &rarr;
               </span>
             </button>
-            <p className={styles.introMeta}>Five questions, about a minute. A guided match on demo data, not advice.</p>
+            <p className={styles.introMeta}>Five questions, about a minute. Based on Bruder's published specifications.</p>
           </div>
         </div>
 
@@ -355,7 +367,7 @@ export function FindYourBruder() {
                   </span>
                   <span className={styles.tileName}>{m.id}</span>
                   <span className={styles.tileMeta}>
-                    Sleeps {m.sleeps} &middot; {m.family}
+                    {SPECS[m.id].sleepsLabel}
                   </span>
                 </li>
               );
@@ -524,7 +536,7 @@ export function FindYourBruder() {
             );
           })}
         </ol>
-        <p className={styles.fine}>Guided match on demo data and demo weights. A starting point, not advice. Confirm the tow check with your own vehicle.</p>
+        <p className={styles.fine}>Based on Bruder's published specifications. A starting point, not advice. Confirm the tow check with your own vehicle.</p>
       </aside>
     </div>
   );
@@ -542,7 +554,7 @@ function MatchCard({ r, big, headingRef }: { r: Scored; big?: boolean; headingRe
         </div>
       )}
       <div className={styles.cardBody}>
-        {big && img.src && <p className={styles.rep}>Representative image</p>}
+        {big && img.note && <p className={styles.rep}>{img.note}</p>}
         <div className={styles.cardHead}>
           <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={styles.cardName}>
             {r.model.id}
@@ -551,7 +563,7 @@ function MatchCard({ r, big, headingRef }: { r: Scored; big?: boolean; headingRe
             <strong>{r.score}%</strong> match
           </p>
         </div>
-        <p className={styles.cardLine}>{r.model.line}</p>
+        <p className={styles.cardLine}>{SPECS[r.model.id].line}</p>
         {big && (
           <ul className={styles.reasons}>
             {r.fit.slice(0, 4).map((t, i) => (

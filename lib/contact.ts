@@ -32,9 +32,14 @@ export const OFFICES: Array<{ country: string; offices: Office[] }> = [
   },
 ];
 
-/** Bruder's own profile addresses are still needed: these open each network's home page. */
+/** As linked from bruderrv.com. */
 export const SOCIAL = {
-  instagram: "https://www.instagram.com/",
-  facebook: "https://www.facebook.com/",
-  youtube: "https://www.youtube.com/",
+  instagram: "https://www.instagram.com/bruder_expedition/",
+  facebook: "https://www.facebook.com/Bruderrv/",
+  youtube: "https://www.youtube.com/c/BruderExpedition",
+};
+
+export const POLICIES = {
+  terms: "https://bruderrv.com/terms-of-use/",
+  privacy: "https://bruderrv.com/privacy-policy/",
 };

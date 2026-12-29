@@ -290,7 +290,9 @@ export function RegionFeature() {
             </ul>
             <div className={styles.ctas}>
               <CaptureButton id={c.cta.capture} className="btn" label={c.cta.label} />
-              <span className={styles.route}>Enquiries go to the {c.route}. Demo routing.</span>
+              <span className={styles.route}>
+                Or call {c.office.name} on <a href={`tel:${c.office.tel}`}>{c.office.phone}</a>
+              </span>
             </div>
           </div>
           <div className={styles.lead}>
