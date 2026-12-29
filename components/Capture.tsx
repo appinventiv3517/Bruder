@@ -80,8 +80,7 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
   if (done) {
     return (
       <div ref={doneRef} tabIndex={-1} className={styles.done} role="status">
-        <p className={styles.doneTitle}>{id === "community" || id === "journey" ? "You are on the list" : "Thank you. We have your request"}</p>
-        <p className={styles.doneBody}>Prototype only: nothing was sent. This is what the CRM would receive.</p>
+        <p className={styles.doneTitle}>{id === "community" || id === "journey" ? "You have subscribed to our mailing list" : "Thank you. We have your request"}</p>
         <dl className={styles.lead}>
           <div>
             <dt>Capture point</dt>
@@ -90,10 +89,8 @@ export function CaptureForm({ id, model, context, hasBuild, hasVehicle, inline }
             </dd>
           </div>
           <div>
-            <dt>Intent tier</dt>
-            <dd>
-              <span className={`${styles.tier} ${styles[`t${done.tier}`]}`}>{done.tier}</span> score {done.score}
-            </dd>
+            <dt>Intent score</dt>
+            <dd>{done.score}</dd>
           </div>
           <div>
             <dt>Track</dt>

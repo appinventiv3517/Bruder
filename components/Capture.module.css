@@ -86,10 +86,6 @@
   letter-spacing: 0.04em;
   font-size: 1.25rem;
 }
-.doneBody {
-  color: var(--text-muted);
-  font-size: var(--size-small);
-}
 .lead {
   margin: 0;
   display: grid;
